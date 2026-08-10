@@ -1,7 +1,8 @@
 # 📚 PaperShelf
 
-**PaperShelf** es una biblioteca personal para gestionar películas, series, anime, juegos y libros.  
-Con una interfaz limpia y portadas en ASCII art a color, te permite llevar el control de tu consumo de entretenimiento de forma minimalista.
+**PaperShelf** es una biblioteca personal minimalista para películas, series, anime, juegos y libros con portadas en ASCII art a color.
+
+> **Live:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
 
 ## 🚀 Stack Tecnológico
 
@@ -72,3 +73,29 @@ PaperShelf utiliza **Row Level Security (RLS)** de Supabase:
 - Solo el **propietario** puede agregar, editar o eliminar sus obras
 - Las políticas RLS se aplican automáticamente en cada consulta
 - Más detalles en [supabase/README.md](./supabase/README.md)
+
+## 🚀 Deploy
+
+PaperShelf se despliega automáticamente en [Cloudflare Pages](https://pages.cloudflare.com/).
+
+- **Cada push a `main`** → Deploy a producción
+- **Cada push a otra rama** → Preview deployment temporal
+- **URL de producción:** https://papershelf-bd5.pages.dev/
+
+### Configuración de Build
+
+| Setting | Value |
+|---------|-------|
+| Framework | SvelteKit |
+| Build command | `pnpm run build` |
+| Output directory | `.svelte-kit/cloudflare` |
+| Node version | 20 |
+
+### Variables de Entorno en Cloudflare
+
+Las siguientes variables deben estar configuradas en Cloudflare Pages → Settings → Environment variables:
+
+- `PUBLIC_SUPABASE_URL` — URL del proyecto Supabase
+- `PUBLIC_SUPABASE_ANON_KEY` — Clave pública de Supabase
+
+> ⚠️ Estas variables deben coincidir con las del archivo `.env` local.
