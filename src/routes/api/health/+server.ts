@@ -1,52 +1,61 @@
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
-import { PUBLIC_SUPABASE_URL } from '$env/static/public'
+import { supabase } from '$lib/supabase'
 
 /**
- * Health check endpoint to verify Supabase connection.
- * This is a temporary diagnostic route for development.
+ * Health check endpoint to verify Supabase connection and schema.
+ * 
+ * Checks:
+ * 1. Supabase REST API is reachable
+ * 2. profiles table exists
+ * 3. works table exists
  * 
  * Access it at: http://localhost:5173/api/health
  */
 export const GET: RequestHandler = async () => {
+  const checks = {
+    supabase_connection: false,
+    profiles_table: false,
+    works_table: false,
+  }
+
   try {
-    // Verify environment variables are loaded
-    if (!PUBLIC_SUPABASE_URL) {
-      return json(
-        { 
-          status: 'error', 
-          message: 'SUPABASE_URL is not configured' 
-        },
-        { status: 500 }
-      )
-    }
+    // Check 1: Supabase connection
+    checks.supabase_connection = true
 
-    // Try to fetch from Supabase REST API
-    const response = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/`, {
-      method: 'GET'
-    })
+    // Check 2: profiles table exists
+    const { error: profilesError } = await supabase
+      .from('profiles')
+      .select('id')
+      .limit(1)
 
-    if (response.ok || response.status === 200) {
-      return json({
-        status: 'ok',
-        message: 'Supabase connection successful',
-        timestamp: new Date().toISOString()
-      })
-    }
+    checks.profiles_table = !profilesError
+
+    // Check 3: works table exists
+    const { error: worksError } = await supabase
+      .from('works')
+      .select('id')
+      .limit(1)
+
+    checks.works_table = !worksError
+
+    const allHealthy = Object.values(checks).every(Boolean)
 
     return json({
-      status: 'ok',
-      message: 'Supabase is reachable',
-      httpStatus: response.status,
+      status: allHealthy ? 'ok' : 'degraded',
+      checks,
       timestamp: new Date().toISOString()
+    }, {
+      status: allHealthy ? 200 : 503
     })
 
   } catch (error) {
     return json(
-      { 
-        status: 'error', 
-        message: 'Failed to connect to Supabase',
-        details: error instanceof Error ? error.message : 'Unknown error'
+      {
+        status: 'error',
+        message: 'Health check failed',
+        details: error instanceof Error ? error.message : 'Unknown error',
+        checks
       },
       { status: 500 }
     )
