@@ -52,3 +52,45 @@ To apply a migration:
 - Row Level Security (RLS) is configured separately (see Issue #4)
 - The `updated_at` column is managed by a database trigger
 - ASCII art is stored as HTML with inline `<span style="color:rgb()">` elements
+
+## 🔐 Row Level Security (RLS)
+
+RLS is **enabled** on all tables. This means:
+
+### Access Matrix
+
+| Table | SELECT | INSERT | UPDATE | DELETE |
+|-------|--------|--------|--------|--------|
+| `profiles` | 🌐 Everyone | 👤 Own | 👤 Own | 👤 Own |
+| `works` | 🌐 Everyone | 👤 Own | 👤 Own | 👤 Own |
+
+- 🌐 **Everyone**: Any visitor (even anonymous) can read
+- 👤 **Own**: Only the authenticated user who owns the row
+
+### Key Security Rules
+
+1. **Public Read**: Libraries are public. Anyone can view `/@username`
+2. **Private Write**: Only the owner can add/edit/delete their works
+3. **Auto Profile**: A trigger creates the profile row when a user signs up
+4. **No Cross-Access**: User A cannot modify User B's data
+
+### Policies Defined
+
+| Policy Name | Table | Operation | Condition |
+|-------------|-------|-----------|-----------|
+| `profiles_select_all` | profiles | SELECT | Always allowed |
+| `profiles_insert_own` | profiles | INSERT | `auth.uid() = id` |
+| `profiles_update_own` | profiles | UPDATE | `auth.uid() = id` |
+| `profiles_delete_own` | profiles | DELETE | `auth.uid() = id` |
+| `works_select_all` | works | SELECT | Always allowed |
+| `works_insert_own` | works | INSERT | `auth.uid() = user_id` |
+| `works_update_own` | works | UPDATE | `auth.uid() = user_id` |
+| `works_delete_own` | works | DELETE | `auth.uid() = user_id` |
+
+### Trigger: `handle_new_user`
+
+Fires on `auth.users` INSERT. Creates a `profiles` row with:
+- `id` = the new user's UUID
+- `username` = email prefix (sanitized) or `user_` + short UUID
+
+Uses `SECURITY DEFINER` to bypass RLS during the signup process.
