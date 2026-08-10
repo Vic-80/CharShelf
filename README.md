@@ -64,3 +64,11 @@ El esquema SQL se encuentra en [`supabase/migrations/`](./supabase/).
 | Libro/Manga | `book` |
 
 Para más detalles, consulta [supabase/README.md](./supabase/README.md).
+
+## 🔐 Seguridad
+
+PaperShelf utiliza **Row Level Security (RLS)** de Supabase:
+- Las bibliotecas son **públicas** (cualquiera puede verlas en `/@username`)
+- Solo el **propietario** puede agregar, editar o eliminar sus obras
+- Las políticas RLS se aplican automáticamente en cada consulta
+- Más detalles en [supabase/README.md](./supabase/README.md)
