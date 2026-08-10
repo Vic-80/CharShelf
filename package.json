@@ -44,5 +44,8 @@
 	},
 	"dependencies": {
 		"@supabase/supabase-js": "^2.112.2"
-	}
+	},
+	"engines": {
+  		"node": ">=22"
+	}	
 }
