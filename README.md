@@ -41,3 +41,26 @@ PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 # Clave pública anónima (Settings → API Keys)
 PUBLIC_SUPABASE_ANON_KEY=tu-anon-key-aqui
 ```
+
+## 🗄️ Esquema de Base de Datos
+
+El esquema SQL se encuentra en [`supabase/migrations/`](./supabase/).
+
+### Tablas
+
+| Tabla | Descripción |
+|-------|-------------|
+| `profiles` | Perfiles públicos de usuario (vinculado a Supabase Auth) |
+| `works` | Obras de la biblioteca (películas, series, anime, juegos, libros) |
+
+### Tipos de contenido
+
+| Tipo | Valor en BD |
+|------|-------------|
+| Película | `movie` |
+| Serie | `series` |
+| Anime | `anime` |
+| Juego | `game` |
+| Libro/Manga | `book` |
+
+Para más detalles, consulta [supabase/README.md](./supabase/README.md).
