@@ -1,13 +1,21 @@
 <script lang="ts">
     import { onMount } from 'svelte'
 
+    interface HealthChecks {
+        supabase_connection: boolean
+        profiles_table: boolean
+        works_table: boolean
+    }
+
     interface HealthStatus {
-        status: 'ok' | 'error' | 'loading'
+        status: 'ok' | 'degraded' | 'error' | 'loading'
+        checks: HealthChecks | null
         message: string
     }
 
     let health = $state<HealthStatus>({ 
         status: 'loading', 
+        checks: null,
         message: 'Checking connection...' 
     })
 
@@ -15,11 +23,26 @@
         try {
             const response = await fetch('/api/health')
             const data = await response.json()
-            health = { status: data.status, message: data.message }
+
+            health = {
+                status: data.status,
+                checks: data.checks,
+                message: data.status === 'ok'
+                    ? 'All systems operational'
+                    : 'Some checks failed'
+            }
         } catch {
-            health = { status: 'error', message: 'Failed to reach API' }
+            health = {
+                status: 'error',
+                checks: null,
+                message: 'Failed to reach API'
+            }
         }
     })
+
+    function statusColor(ok: boolean): string {
+        return ok ? '#4caf50' : '#f44336'
+    }
 </script>
 
 <main>
@@ -27,8 +50,27 @@
     <p>Tu biblioteca personal minimalista.</p>
 
     <div class="status-card">
-        <span class="status-dot" class:ok={health.status === 'ok'} class:error={health.status === 'error'}></span>
-        <span class="status-text">{health.message}</span>
+        <div class="status-header">
+            <span class="status-dot" class:ok={health.status === 'ok'} class:error={health.status === 'error' || health.status === 'degraded'}></span>
+            <span class="status-text">{health.message}</span>
+        </div>
+
+        {#if health.checks}
+            <div class="checks-list">
+                <div class="check-item">
+                    <span class="check-dot" style="background: {statusColor(health.checks.supabase_connection)}"></span>
+                    <span>Supabase Connection</span>
+                </div>
+                <div class="check-item">
+                    <span class="check-dot" style="background: {statusColor(health.checks.profiles_table)}"></span>
+                    <span>Profiles Table</span>
+                </div>
+                <div class="check-item">
+                    <span class="check-dot" style="background: {statusColor(health.checks.works_table)}"></span>
+                    <span>Works Table</span>
+                </div>
+            </div>
+        {/if}
     </div>
 </main>
 
@@ -40,24 +82,31 @@
         justify-content: center;
         min-height: 100vh;
         font-family: Georgia, serif;
-        gap: 1rem;
+        gap: 1.5rem;
     }
 
     .status-card {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1.5rem;
+        padding: 1rem 1.5rem;
         border: 1px solid #e0e0e0;
         border-radius: 8px;
         font-family: 'Courier New', monospace;
         font-size: 0.85rem;
         background: #fafafa;
+        min-width: 280px;
+    }
+
+    .status-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #eee;
     }
 
     .status-dot {
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         background: #ccc;
         animation: pulse 1.5s infinite;
@@ -71,6 +120,24 @@
     .status-dot.error {
         background: #f44336;
         animation: none;
+    }
+
+    .checks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .check-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .check-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
     }
 
     @keyframes pulse {
