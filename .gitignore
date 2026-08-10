@@ -35,3 +35,6 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/settings.json
 .idea
+
+# Prevent pnpm workspace file from being committed
+pnpm-workspace.yaml
