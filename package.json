@@ -3,6 +3,9 @@
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
+	"engines": {
+    "node": ">=22"
+  	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -44,8 +47,5 @@
 	},
 	"dependencies": {
 		"@supabase/supabase-js": "^2.112.2"
-	},
-	"engines": {
-  		"node": ">=22"
-	}	
+	}
 }
