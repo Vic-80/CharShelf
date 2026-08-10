@@ -29,7 +29,7 @@ pnpm build
 
 1. Copia el archivo de ejemplo y completa con tus credenciales de Supabase:
 
-``` bash
+```bash
 cp .env.example .env
 ```
 
@@ -49,26 +49,27 @@ El esquema SQL se encuentra en [`supabase/migrations/`](./supabase/).
 
 ### Tablas
 
-| Tabla | Descripción |
-|-------|-------------|
-| `profiles` | Perfiles públicos de usuario (vinculado a Supabase Auth) |
-| `works` | Obras de la biblioteca (películas, series, anime, juegos, libros) |
+| Tabla      | Descripción                                                       |
+| ---------- | ----------------------------------------------------------------- |
+| `profiles` | Perfiles públicos de usuario (vinculado a Supabase Auth)          |
+| `works`    | Obras de la biblioteca (películas, series, anime, juegos, libros) |
 
 ### Tipos de contenido
 
-| Tipo | Valor en BD |
-|------|-------------|
-| Película | `movie` |
-| Serie | `series` |
-| Anime | `anime` |
-| Juego | `game` |
-| Libro/Manga | `book` |
+| Tipo        | Valor en BD |
+| ----------- | ----------- |
+| Película    | `movie`     |
+| Serie       | `series`    |
+| Anime       | `anime`     |
+| Juego       | `game`      |
+| Libro/Manga | `book`      |
 
 Para más detalles, consulta [supabase/README.md](./supabase/README.md).
 
 ## 🔐 Seguridad
 
 PaperShelf utiliza **Row Level Security (RLS)** de Supabase:
+
 - Las bibliotecas son **públicas** (cualquiera puede verlas en `/@username`)
 - Solo el **propietario** puede agregar, editar o eliminar sus obras
 - Las políticas RLS se aplican automáticamente en cada consulta
@@ -84,12 +85,12 @@ PaperShelf se despliega automáticamente en [Cloudflare Pages](https://pages.clo
 
 ### Configuración de Build
 
-| Setting | Value |
-|---------|-------|
-| Framework | SvelteKit |
-| Build command | `pnpm run build` |
+| Setting          | Value                    |
+| ---------------- | ------------------------ |
+| Framework        | SvelteKit                |
+| Build command    | `pnpm run build`         |
 | Output directory | `.svelte-kit/cloudflare` |
-| Node version | 20 |
+| Node version     | 20                       |
 
 ### Variables de Entorno en Cloudflare
 

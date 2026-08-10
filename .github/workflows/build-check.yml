@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           echo ""
           echo "pnpm-lock.yaml exists:"
           ls -la pnpm-lock.yaml || echo "pnpm-lock.yaml not found"
-          
+
       - name: Install dependencies
         run: pnpm install
 
