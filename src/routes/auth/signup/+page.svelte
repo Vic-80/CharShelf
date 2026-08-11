@@ -73,9 +73,17 @@
 		isLoading = true;
 
 		try {
+			// Build the callback URL from current origin
+			// - Dev: http://localhost:5173/auth/callback
+			// - Prod: https://xxxxxx.pages.dev/auth/callback
+			const origin = typeof window !== 'undefined' ? window.location.origin : '';
+
 			const { data, error } = await supabase.auth.signUp({
 				email: email.trim().toLowerCase(),
-				password: password
+				password: password,
+				options: {
+					emailRedirectTo: `${origin}/auth/callback`
+				}
 			});
 
 			if (error) {
