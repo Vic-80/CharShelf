@@ -195,7 +195,6 @@
 				class="form-input"
 				class:input-error={availabilityStatus === 'invalid' || availabilityStatus === 'taken'}
 				class:input-success={availabilityStatus === 'available'}
-				placeholder="ej: mi_biblioteca"
 				autocomplete="username"
 				required
 				disabled={isLoading}
