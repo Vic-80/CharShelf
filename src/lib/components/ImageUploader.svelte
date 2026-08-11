@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { onImageSelected }: { onImageSelected: (file: File | null, dataUrl: string) => void } =
+	let { onImageSelected }: { onImageSelected?: (file: File | null, dataUrl: string) => void } =
 		$props();
 
 	// ============================================
@@ -53,7 +53,7 @@
 			previewUrl = dataUrl;
 			fileName = file.name;
 			isLoading = false;
-			onImageSelected(file, dataUrl);
+			onImageSelected?.(file, dataUrl);
 		};
 
 		reader.onerror = () => {
@@ -71,7 +71,7 @@
 		previewUrl = null;
 		fileName = '';
 		errorMessage = '';
-		onImageSelected(null, '');
+		onImageSelected?.(null, '');
 	}
 </script>
 

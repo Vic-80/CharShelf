@@ -4,6 +4,7 @@
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import type { PageData } from './$types';
+	import ImageUploader from '$lib/components/ImageUploader.svelte';
 
 	// SvelteKit route components receive layout data via the `data` prop.
 	// The userId comes from +layout.server.ts automatically.
@@ -84,6 +85,12 @@
 			}
 
 			successMessage = '¡Obra agregada exitosamente!';
+			// Reset form
+			title = '';
+			type = 'movie';
+			synopsis = '';
+			notes = '';
+			year = '';
 
 			// Navigate to the newly created work's detail page.
 			// Full navigation because the id is runtime data.
@@ -210,6 +217,15 @@
 					rows="4"
 					disabled={isLoading}></textarea>
 				<span class="field-hint">Opcional. Espacio para tus reflexiones personales.</span>
+			</div>
+
+			<!-- Cover Image (ASCII Engine) -->
+			<div class="form-group">
+				<span class="form-label">Portada (ASCII art)</span>
+				<ImageUploader />
+				<span class="field-hint">
+					Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
+				</span>
 			</div>
 
 			<!-- Submit Button -->
