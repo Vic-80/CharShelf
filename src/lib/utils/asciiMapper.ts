@@ -1,0 +1,71 @@
+/**
+ * ASCII Engine — RGB to character mapping.
+ *
+ * Converts each pixel's brightness (luminance) into an ASCII character.
+ * Dense characters (@, %) represent dark pixels; sparse characters (., space)
+ * represent light pixels. This is the monochrome core of the engine.
+ * Color preservation is added in Issue #18.
+ */
+
+/** Default character ramp, ordered from darkest (dense) to lightest (sparse). */
+export const DEFAULT_CHARSET = '@%#*+=-:. ';
+
+/**
+ * Computes perceived brightness (luminance) of an RGB pixel.
+ * Uses the standard ITU-R BT.601 luma coefficients, which weight
+ * green highest because the human eye is most sensitive to it.
+ *
+ * @returns brightness in [0, 255]
+ */
+export function computeBrightness(r: number, g: number, b: number): number {
+	return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+/**
+ * Maps a brightness value [0, 255] to a character from the charset.
+ * 0 (black)  -> charset[0]      (densest, e.g. '@')
+ * 255 (white)-> charset[last]   (lightest, e.g. ' ')
+ */
+export function brightnessToChar(brightness: number, charset = DEFAULT_CHARSET): string {
+	const normalized = Math.min(1, Math.max(0, brightness / 255));
+	const index = Math.round(normalized * (charset.length - 1));
+	return charset[index];
+}
+
+/**
+ * Convenience: RGB -> character in one call.
+ */
+export function pixelToChar(r: number, g: number, b: number, charset = DEFAULT_CHARSET): string {
+	return brightnessToChar(computeBrightness(r, g, b), charset);
+}
+
+/**
+ * Converts a full ImageData grid into an array of ASCII rows.
+ * Transparent pixels (alpha = 0) are treated as light (background).
+ *
+ * @returns array of strings, one per row (length = grid height)
+ */
+export function imageDataToAscii(imageData: ImageData, charset = DEFAULT_CHARSET): string[] {
+	const { data, width, height } = imageData;
+	const lightChar = charset[charset.length - 1];
+	const rows: string[] = [];
+
+	for (let y = 0; y < height; y++) {
+		let line = '';
+		for (let x = 0; x < width; x++) {
+			const i = (y * width + x) * 4;
+			const alpha = data[i + 3];
+
+			// Fully transparent pixel -> background (light char)
+			if (alpha === 0) {
+				line += lightChar;
+				continue;
+			}
+
+			line += pixelToChar(data[i], data[i + 1], data[i + 2], charset);
+		}
+		rows.push(line);
+	}
+
+	return rows;
+}
