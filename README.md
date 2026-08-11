@@ -124,3 +124,21 @@ PaperShelf usa Supabase Auth con email y contraseña.
 | `/add`             | Agregar obra    | Solo autenticados |
 | `/works/[id]`      | Detalle de obra | Público           |
 | `/works/[id]/edit` | Editar obra     | Solo el dueño     |
+
+## 🔄 Ciclo CRUD Completo
+
+PaperShelf implementa operaciones completas sobre obras:
+
+| Operación  | Ruta               | Acceso            | Descripción                         |
+| ---------- | ------------------ | ----------------- | ----------------------------------- |
+| **Create** | `/add`             | Solo autenticados | Formulario para agregar nueva obra  |
+| **Read**   | `/works/[id]`      | Público           | Página de detalle (lectura pública) |
+| **Update** | `/works/[id]/edit` | Solo el dueño     | Formulario prellenado para editar   |
+| **Delete** | `/works/[id]/edit` | Solo el dueño     | Botón con modal de confirmación     |
+
+### Seguridad
+
+- **RLS (Row Level Security):** Políticas a nivel de base de datos aseguran que solo el propietario puede modificar/eliminar sus obras
+- **Ownership checks:** Guards en el servidor previenen acceso no autorizado
+- **Confirmación de delete:** Modal inline previene borrados accidentales
+- **404 vs 403:** No-dueños reciben 404 (no revela existencia de la obra)
