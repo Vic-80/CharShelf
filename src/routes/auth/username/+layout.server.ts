@@ -1,22 +1,14 @@
 import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
-import { createSupabaseServerClient } from '$lib/supabaseServer';
 
 /**
  * Server-side auth guard for /auth/username.
- * Redirects unauthenticated visitors to the login page.
- * The session is read from cookies via @supabase/ssr.
+ * The session is already loaded by hooks.server.ts.
  */
-export const load: LayoutServerLoad = async ({ cookies }) => {
-	const supabase = createSupabaseServerClient(cookies);
-
-	const {
-		data: { user }
-	} = await supabase.auth.getUser();
-
-	if (!user) {
+export const load: LayoutServerLoad = async ({ locals }) => {
+	if (!locals.user) {
 		redirect(303, '/auth/login');
 	}
 
-	return { userId: user.id };
+	return { userId: locals.user.id };
 };
