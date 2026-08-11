@@ -142,3 +142,27 @@ PaperShelf implementa operaciones completas sobre obras:
 - **Ownership checks:** Guards en el servidor previenen acceso no autorizado
 - **Confirmación de delete:** Modal inline previene borrados accidentales
 - **404 vs 403:** No-dueños reciben 404 (no revela existencia de la obra)
+
+## 🎨 Motor ASCII Art
+
+PaperShelf convierte imágenes de portada en ASCII art a color, **100% en el navegador**.
+
+### Principios:
+
+- **Privacidad:** Las imágenes nunca se suben al servidor; solo se guarda el texto ASCII
+- **Procesamiento local:** Canvas API lee los píxeles en el cliente
+- **Ligereza:** El ASCII se guarda como texto (HTML con colores)
+
+### Pipeline (Issues #15-#22):
+
+1. **Subida** (`ImageUploader`): input HTML5 con validación de tipo/tamaño
+2. **Canvas**: dibujar imagen y leer píxeles RGB
+3. **Mapeo**: luminosidad → carácter ASCII
+4. **Color**: preservar RGB en `<span style="color:rgb()">`
+5. **Controles**: columnas, contraste, charset, invertir
+6. **Preview**: vista previa en tiempo real
+7. **Serialización**: guardar HTML en `works.ascii_art`
+
+### Formatos soportados:
+
+JPG, PNG, WEBP, GIF · Máximo 5MB
