@@ -3,4 +3,11 @@
 	import '../app.css';
 </script>
 
-{@render children()}
+<div class="auth-container">
+	<div class="auth-card">
+		{@render children()}
+	</div>
+</div>
+
+<style>
+</style>
