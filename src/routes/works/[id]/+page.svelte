@@ -2,8 +2,13 @@
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import { WORK_TYPE_LABELS } from '$lib/types/database';
+	import type { WorkType } from '$lib/types/database';
 
 	let { data } = $props<{ data: PageData }>();
+
+	// Defensive cast: guarantees a valid WorkType for indexing,
+	// even if type precision is lost during serialization
+	let typeLabel = $derived(WORK_TYPE_LABELS[data.work.type as WorkType]);
 
 	function formatDate(iso: string): string {
 		return new Date(iso).toLocaleDateString('es-ES', {
@@ -23,7 +28,7 @@
 
 	<article class="work-card">
 		<header class="work-header">
-			<span class="work-type">{WORK_TYPE_LABELS[data.work.type]}</span>
+			<span class="work-type">{typeLabel}</span>
 
 			<h1 class="work-title">{data.work.title}</h1>
 
