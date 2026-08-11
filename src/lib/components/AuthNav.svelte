@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { supabase } from '$lib/supabase';
-	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
 	import type { User } from '@supabase/supabase-js';
 
 	let user = $state<User | null>(null);
@@ -14,7 +14,6 @@
 	}
 
 	onMount(() => {
-		// Initial session check
 		async function load() {
 			const { data } = await supabase.auth.getSession();
 			user = data.session?.user ?? null;
@@ -22,8 +21,6 @@
 		}
 		load();
 
-		// Listen for auth changes (login/logout in other tabs, token refresh)
-		// setTimeout avoids the Supabase onAuthStateChange lock deadlock
 		const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
 			setTimeout(async () => {
 				user = session?.user ?? null;
@@ -53,6 +50,8 @@
 			{#if username}
 				<span class="nav-user">@{username}</span>
 			{/if}
+
+			<a href={resolve('/add')} class="nav-add">+ Agregar</a>
 
 			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
 				{isSigningOut ? 'Saliendo...' : 'Salir'}
@@ -94,6 +93,22 @@
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
 		color: var(--text-muted);
+	}
+
+	.nav-add {
+		padding: 0.35rem 0.9rem;
+		background: var(--accent);
+		color: var(--accent-text);
+		border: 1px solid var(--accent);
+		border-radius: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		text-decoration: none;
+		transition: background-color 0.2s ease;
+	}
+
+	.nav-add:hover {
+		background: var(--accent-hover);
 	}
 
 	.nav-signout {
