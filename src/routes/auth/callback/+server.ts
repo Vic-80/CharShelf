@@ -2,39 +2,33 @@ import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 /**
- * Handles the email confirmation callback from Supabase.
- *
- * When a user clicks the confirmation link in their email,
- * Supabase redirects here with either:
- * - A 'code' parameter (PKCE flow - default in Supabase v2)
- * - 'access_token' and 'refresh_token' (implicit flow)
- * - 'error_description' (if confirmation failed)
+ * Handles the email confirmation callback from Supabase (PKCE flow).
+ * Exchanges the code for a real session on the server,
+ * so the user ends up logged in after confirming their email.
  */
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, locals }) => {
 	const code = url.searchParams.get('code');
-	const access_token = url.searchParams.get('access_token');
-	const error_description = url.searchParams.get('error_description');
+	const errorDescription = url.searchParams.get('error_description');
 
 	// Case 1: Confirmation failed
-	if (error_description) {
-		throw redirect(
-			303,
-			`/auth/login?error=confirmation_failed&message=${encodeURIComponent(error_description)}`
-		);
+	if (errorDescription) {
+		redirect(303, '/auth/login?error=confirmation_failed');
 	}
 
-	// Case 2: Success with PKCE code (Supabase v2 default)
+	// Case 2: PKCE code present → exchange for session
 	if (code) {
-		// The code will be exchanged for a session on the client side
-		// We just redirect to login with a success flag
-		throw redirect(303, '/auth/login?confirmed=true');
+		const { error } = await locals.supabase.auth.exchangeCodeForSession(code);
+
+		if (error) {
+			redirect(303, '/auth/login?error=confirmation_failed');
+		}
+
+		// Session established! Redirect to login page, which will
+		// detect the session and route to the appropriate place
+		// (/auth/username if temporary username, /@username otherwise)
+		redirect(303, '/auth/login?confirmed=true');
 	}
 
-	// Case 3: Success with implicit flow tokens (legacy)
-	if (access_token) {
-		throw redirect(303, '/auth/login?confirmed=true');
-	}
-
-	// Case 4: No tokens/code, redirect to signup
-	throw redirect(303, '/auth/signup');
+	// Case 3: Nothing to do
+	redirect(303, '/auth/signup');
 };
