@@ -3,8 +3,9 @@
 	import type { WorkCreateInput, WorkType } from '$lib/types/database';
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
-	import type { PageData } from './$types';
+	import { getImageData } from '$lib/utils/asciiCanvas';
 	import ImageUploader from '$lib/components/ImageUploader.svelte';
+	import type { PageData } from './$types';
 
 	// SvelteKit route components receive layout data via the `data` prop.
 	// The userId comes from +layout.server.ts automatically.
@@ -91,6 +92,7 @@
 			synopsis = '';
 			notes = '';
 			year = '';
+			gridInfo = null;
 
 			// Navigate to the newly created work's detail page.
 			// Full navigation because the id is runtime data.
@@ -106,6 +108,27 @@
 			errorMessage = 'Ocurrió un error inesperado. Intenta de nuevo.';
 		} finally {
 			isLoading = false;
+		}
+	}
+
+	// ASCII grid preview state (from hidden canvas)
+	const DEFAULT_COLUMNS = 70;
+	let gridInfo = $state<{ columns: number; rows: number } | null>(null);
+	let isProcessing = $state(false);
+
+	async function handleImageSelected(_file: File | null, dataUrl: string) {
+		gridInfo = null;
+		if (!dataUrl) return;
+
+		isProcessing = true;
+		try {
+			const imageData = await getImageData(dataUrl, DEFAULT_COLUMNS);
+			gridInfo = { columns: imageData.width, rows: imageData.height };
+		} catch (err) {
+			console.error('Error processing image:', err);
+			gridInfo = null;
+		} finally {
+			isProcessing = false;
 		}
 	}
 </script>
@@ -222,10 +245,19 @@
 			<!-- Cover Image (ASCII Engine) -->
 			<div class="form-group">
 				<span class="form-label">Portada (ASCII art)</span>
-				<ImageUploader />
-				<span class="field-hint">
-					Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
-				</span>
+				<ImageUploader onImageSelected={handleImageSelected} />
+
+				{#if isProcessing}
+					<span class="field-hint">Procesando imagen...</span>
+				{:else if gridInfo}
+					<span class="field-hint">
+						Portada lista: {gridInfo.columns} × {gridInfo.rows} celdas ASCII.
+					</span>
+				{:else}
+					<span class="field-hint">
+						Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
+					</span>
+				{/if}
 			</div>
 
 			<!-- Submit Button -->
