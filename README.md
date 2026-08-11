@@ -115,11 +115,12 @@ PaperShelf usa Supabase Auth con email y contraseña.
 
 ### Rutas de la aplicación:
 
-| Ruta             | Descripción     | Acceso            |
-| ---------------- | --------------- | ----------------- |
-| `/`              | Landing page    | Público           |
-| `/auth/signup`   | Crear cuenta    | Público           |
-| `/auth/login`    | Iniciar sesión  | Público           |
-| `/auth/username` | Elegir username | Solo autenticados |
-| `/add`           | Agregar obra    | Solo autenticados |
-| `/works/[id]`    | Detalle de obra | Público           |
+| Ruta               | Descripción     | Acceso            |
+| ------------------ | --------------- | ----------------- |
+| `/`                | Landing page    | Público           |
+| `/auth/signup`     | Crear cuenta    | Público           |
+| `/auth/login`      | Iniciar sesión  | Público           |
+| `/auth/username`   | Elegir username | Solo autenticados |
+| `/add`             | Agregar obra    | Solo autenticados |
+| `/works/[id]`      | Detalle de obra | Público           |
+| `/works/[id]/edit` | Editar obra     | Solo el dueño     |

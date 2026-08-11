@@ -43,6 +43,17 @@
 			</div>
 		</header>
 
+		{#if data.isOwner}
+			<div class="owner-actions">
+				<a
+					href={resolve('/works/[id]/edit', { id: data.work.id })}
+					class="btn btn-secondary btn-edit"
+				>
+					✎ Editar
+				</a>
+			</div>
+		{/if}
+
 		{#if data.work.synopsis}
 			<section class="work-section">
 				<h2 class="section-title">Sinopsis</h2>
@@ -183,5 +194,17 @@
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		color: var(--text-faint);
+	}
+
+	.owner-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: -1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.btn-edit {
+		font-size: 0.75rem;
+		padding: 0.4rem 0.9rem;
 	}
 </style>
