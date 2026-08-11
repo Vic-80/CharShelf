@@ -187,11 +187,15 @@
 	}
 
 	.preview-image {
-		width: 100%;
+		display: block;
+		max-width: 100%;
 		max-height: 220px;
-		object-fit: cover;
+		width: auto;
+		height: auto;
+		object-fit: contain;
 		border-radius: 8px;
 		border: 1px solid var(--border);
+		margin: 0 auto;
 	}
 
 	.preview-info {
