@@ -4,6 +4,7 @@
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import { getImageData } from '$lib/utils/asciiCanvas';
+	import { imageDataToAscii } from '$lib/utils/asciiMapper';
 	import ImageUploader from '$lib/components/ImageUploader.svelte';
 	import type { PageData } from './$types';
 
@@ -93,6 +94,7 @@
 			notes = '';
 			year = '';
 			gridInfo = null;
+			asciiPreview = null;
 
 			// Navigate to the newly created work's detail page.
 			// Full navigation because the id is runtime data.
@@ -115,18 +117,25 @@
 	const DEFAULT_COLUMNS = 70;
 	let gridInfo = $state<{ columns: number; rows: number } | null>(null);
 	let isProcessing = $state(false);
+	let asciiPreview = $state<string | null>(null);
 
 	async function handleImageSelected(_file: File | null, dataUrl: string) {
 		gridInfo = null;
+		asciiPreview = null;
 		if (!dataUrl) return;
 
 		isProcessing = true;
 		try {
 			const imageData = await getImageData(dataUrl, DEFAULT_COLUMNS);
 			gridInfo = { columns: imageData.width, rows: imageData.height };
+
+			// Monochrome ASCII preview (color arrives in Issue #18)
+			const rows = imageDataToAscii(imageData);
+			asciiPreview = rows.join('\n');
 		} catch (err) {
 			console.error('Error processing image:', err);
 			gridInfo = null;
+			asciiPreview = null;
 		} finally {
 			isProcessing = false;
 		}
@@ -248,7 +257,7 @@
 				<ImageUploader onImageSelected={handleImageSelected} />
 
 				{#if isProcessing}
-					<span class="field-hint">Procesando imagen...</span>
+					<span class="field-hint">Procesando imagen en el canvas…</span>
 				{:else if gridInfo}
 					<span class="field-hint">
 						Portada lista: {gridInfo.columns} × {gridInfo.rows} celdas ASCII.
@@ -257,6 +266,10 @@
 					<span class="field-hint">
 						Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
 					</span>
+				{/if}
+
+				{#if asciiPreview}
+					<pre class="ascii-debug" aria-label="Vista previa ASCII monocroma">{asciiPreview}</pre>
 				{/if}
 			</div>
 
@@ -317,5 +330,21 @@
 		min-height: 100px;
 		font-family: var(--font-serif);
 		line-height: 1.6;
+	}
+
+	.ascii-debug {
+		margin: 0.5rem 0 0;
+		padding: 0.75rem;
+		background: var(--input-bg);
+		border: 1px solid var(--border);
+		border-radius: 8px;
+		font-family: var(--font-mono);
+		font-size: 0.45rem;
+		line-height: 0.8;
+		color: var(--text);
+		overflow-x: auto;
+		max-height: 260px;
+		overflow-y: auto;
+		white-space: pre;
 	}
 </style>
