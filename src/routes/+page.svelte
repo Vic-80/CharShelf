@@ -1,93 +1,145 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import type { PageData } from './$types';
+	import WorkCard from '$lib/components/WorkCard.svelte';
 	import { resolve } from '$app/paths';
 
-	interface HealthChecks {
-		supabase_connection: boolean;
-		profiles_table: boolean;
-		works_table: boolean;
-	}
-
-	let health = $state<{
-		status: 'ok' | 'degraded' | 'error' | 'loading';
-		checks: HealthChecks | null;
-		message: string;
-	}>({
-		status: 'loading',
-		checks: null,
-		message: 'Checking connection...'
-	});
-
-	onMount(async () => {
-		try {
-			const response = await fetch('/api/health');
-			const data = await response.json();
-			health = {
-				status: data.status,
-				checks: data.checks,
-				message: data.status === 'ok' ? 'All systems operational' : 'Some checks failed'
-			};
-		} catch {
-			health = { status: 'error', checks: null, message: 'Failed to reach API' };
-		}
-	});
+	let { data } = $props<{ data: PageData }>();
 </script>
 
 <svelte:head>
-	<title>PaperShelf — Tu biblioteca personal minimalista</title>
+	<title>{data.user ? 'Mi biblioteca' : 'PaperShelf'} — Tu biblioteca personal minimalista</title>
 </svelte:head>
 
-<main class="landing">
-	<h1 class="brand">PaperShelf</h1>
-	<p class="tagline">Tu biblioteca personal minimalista.</p>
+{#if data.user}
+	<!-- Authenticated user → Library view -->
+	<main class="library">
+		<header class="library-header">
+			<h1 class="library-title">Mi biblioteca</h1>
+			<p class="library-subtitle">
+				{#if data.works.length === 0}
+					Aún no has agregado obras.
+				{:else}
+					{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en tu colección.
+				{/if}
+			</p>
+		</header>
 
-	<section class="status-card" aria-live="polite">
-		<div class="status-header">
-			<span
-				class="dot"
-				class:ok={health.status === 'ok'}
-				class:fail={health.status === 'error' || health.status === 'degraded'}
-			></span>
-			<span class="status-text">{health.message}</span>
-		</div>
-
-		{#if health.checks}
-			<ul class="checks-list">
-				<li class="check-item">
-					<span
-						class="dot small"
-						class:ok={health.checks.supabase_connection}
-						class:fail={!health.checks.supabase_connection}
-					></span>
-					Supabase Connection
-				</li>
-				<li class="check-item">
-					<span
-						class="dot small"
-						class:ok={health.checks.profiles_table}
-						class:fail={!health.checks.profiles_table}
-					></span>
-					Profiles Table
-				</li>
-				<li class="check-item">
-					<span
-						class="dot small"
-						class:ok={health.checks.works_table}
-						class:fail={!health.checks.works_table}
-					></span>
-					Works Table
-				</li>
-			</ul>
+		{#if data.works.length === 0}
+			<!-- Empty state -->
+			<div class="empty-state">
+				<div class="empty-icon">📚</div>
+				<h2 class="empty-title">Tu biblioteca está vacía</h2>
+				<p class="empty-text">
+					Comienza a construir tu colección personal de películas, series, anime, juegos y libros.
+				</p>
+				<a href={resolve('/add')} class="btn btn-primary btn-large"> + Agregar tu primera obra </a>
+			</div>
+		{:else}
+			<!-- Works grid -->
+			<div class="works-grid">
+				{#each data.works as work (work.id)}
+					<WorkCard {work} />
+				{/each}
+			</div>
 		{/if}
-	</section>
+	</main>
+{:else}
+	<!-- Anonymous visitor → Landing page -->
+	<main class="landing">
+		<h1 class="brand">PaperShelf</h1>
+		<p class="tagline">Tu biblioteca personal minimalista.</p>
 
-	<div class="auth-links">
-		<a href={resolve('/auth/signup')} class="btn btn-primary">Crear cuenta</a>
-		<a href={resolve('/auth/login')} class="btn btn-secondary">Iniciar sesión</a>
-	</div>
-</main>
+		<section class="status-card" aria-live="polite">
+			<div class="status-header">
+				<span class="dot ok"></span>
+				<span class="status-text">All systems operational</span>
+			</div>
+		</section>
+
+		<div class="auth-links">
+			<a href={resolve('/auth/signup')} class="btn btn-primary">Crear cuenta</a>
+			<a href={resolve('/auth/login')} class="btn btn-secondary">Iniciar sesión</a>
+		</div>
+	</main>
+{/if}
 
 <style>
+	/* Library View */
+	.library {
+		min-height: 100vh;
+		padding: 2rem 1.5rem;
+		max-width: 1200px;
+		margin: 0 auto;
+	}
+
+	.library-header {
+		margin-bottom: 2rem;
+	}
+
+	.library-title {
+		font-family: var(--font-serif);
+		font-size: 2rem;
+		font-weight: 700;
+		color: var(--text);
+		margin: 0 0 0.5rem;
+		letter-spacing: -0.02em;
+	}
+
+	.library-subtitle {
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		color: var(--text-muted);
+		font-style: italic;
+		margin: 0;
+	}
+
+	/* Empty State */
+	.empty-state {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 50vh;
+		text-align: center;
+		padding: 2rem;
+	}
+
+	.empty-icon {
+		font-size: 4rem;
+		margin-bottom: 1rem;
+		opacity: 0.6;
+	}
+
+	.empty-title {
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		font-weight: 700;
+		color: var(--text);
+		margin: 0 0 0.75rem;
+	}
+
+	.empty-text {
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		color: var(--text-muted);
+		margin: 0 0 2rem;
+		max-width: 400px;
+		line-height: 1.6;
+	}
+
+	.btn-large {
+		padding: 0.8rem 2rem;
+		font-size: 0.95rem;
+	}
+
+	/* Works Grid */
+	.works-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 1.25rem;
+	}
+
+	/* Landing View (simplified, no health check) */
 	.landing {
 		min-height: 100vh;
 		display: flex;
@@ -129,28 +181,21 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		margin-bottom: 0.75rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 1px solid var(--border-soft);
-	}
-
-	.checks-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.check-item {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
 	}
 
 	.auth-links {
 		display: flex;
 		gap: 1rem;
+	}
+
+	/* Responsive */
+	@media (max-width: 640px) {
+		.works-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.library-title {
+			font-size: 1.5rem;
+		}
 	}
 </style>

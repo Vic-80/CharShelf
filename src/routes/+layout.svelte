@@ -4,10 +4,10 @@
 	import { page } from '$app/stores';
 	import type { Snippet } from 'svelte';
 
-	// Svelte 5: children snippet instead of <slot />
 	let { children }: { children: Snippet } = $props();
 
 	// Hide the nav on auth pages (they have their own card layout)
+	// `page` store from $app/stores provides the current URL
 	let showNav = $derived(!$page.url.pathname.startsWith('/auth'));
 </script>
 

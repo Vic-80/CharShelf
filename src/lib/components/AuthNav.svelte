@@ -51,6 +51,7 @@
 				<span class="nav-user">@{username}</span>
 			{/if}
 
+			<a href={resolve('/')} class="nav-link">Mi biblioteca</a>
 			<a href={resolve('/add')} class="nav-add">+ Agregar</a>
 
 			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
@@ -92,6 +93,18 @@
 	.nav-user {
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.nav-link {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.nav-link:hover {
 		color: var(--text-muted);
 	}
 
