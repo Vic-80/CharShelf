@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { supabase } from '$lib/supabase';
-	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 
 	// ============================================
@@ -144,10 +143,11 @@
 				return;
 			}
 
-			// Success! Redirect to library
-			// Note: Using string literal instead of resolve() because /@username
-			// route doesn't exist yet (created in Issue #23)
-			await goto(`/@${username.toLowerCase()}`);
+			// Success! Full navigation to the library.
+			// window.location.href is used instead of goto() because the
+			// dynamic /@username route doesn't exist yet (Issue #23),
+			// so resolve() cannot verify it at compile time.
+			window.location.href = `/@${username.toLowerCase()}`;
 		} catch (err) {
 			console.error('Error updating username:', err);
 			errorMessage = 'Ocurrió un error. Intenta de nuevo.';
