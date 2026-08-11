@@ -10,6 +10,7 @@
 
 	// ============================================
 	// PREFILLED FORM STATE
+	// (Captures initial values; intentional for edit forms)
 	// ============================================
 	let title = $state(data.work.title);
 	let type = $state<WorkType>(data.work.type);
@@ -23,6 +24,8 @@
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let successMessage = $state('');
+	let showDeleteModal = $state(false);
+	let isDeleting = $state(false);
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
 
 	// ============================================
@@ -68,7 +71,6 @@
 
 			successMessage = '¡Cambios guardados!';
 
-			// Back to the detail page (full navigation, runtime id)
 			setTimeout(() => {
 				window.location.href = `/works/${data.work.id}`;
 			}, 800);
@@ -78,6 +80,41 @@
 		} finally {
 			isLoading = false;
 		}
+	}
+
+	// ============================================
+	// DELETE HANDLER
+	// ============================================
+	async function handleDelete() {
+		isDeleting = true;
+		errorMessage = '';
+
+		try {
+			const { error } = await supabase.from('works').delete().eq('id', data.work.id);
+
+			if (error) {
+				errorMessage = error.message;
+				showDeleteModal = false;
+				return;
+			}
+
+			// Redirect to home (user's library will be at /@username in Issue #23)
+			window.location.href = '/';
+		} catch (err) {
+			console.error('Error deleting work:', err);
+			errorMessage = 'Ocurrió un error al eliminar la obra.';
+			showDeleteModal = false;
+		} finally {
+			isDeleting = false;
+		}
+	}
+
+	function openDeleteModal() {
+		showDeleteModal = true;
+	}
+
+	function closeDeleteModal() {
+		showDeleteModal = false;
 	}
 </script>
 
@@ -192,8 +229,46 @@
 				</a>
 			</div>
 		</form>
+
+		<!-- Delete Section -->
+		<div class="delete-section">
+			<button type="button" class="btn-delete" onclick={openDeleteModal} disabled={isLoading}>
+				🗑️ Eliminar esta obra
+			</button>
+		</div>
 	</div>
 </main>
+
+<!-- Delete Confirmation Modal -->
+{#if showDeleteModal}
+	<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+		<div class="modal-content">
+			<h2 id="delete-modal-title" class="modal-title">¿Eliminar esta obra?</h2>
+			<p class="modal-text">
+				Estás a punto de eliminar <strong>"{data.work.title}"</strong>. Esta acción no se puede
+				deshacer.
+			</p>
+
+			<div class="modal-actions">
+				<button
+					type="button"
+					class="btn btn-secondary"
+					onclick={closeDeleteModal}
+					disabled={isDeleting}
+				>
+					Cancelar
+				</button>
+				<button type="button" class="btn btn-danger" onclick={handleDelete} disabled={isDeleting}>
+					{#if isDeleting}
+						<span class="btn-loading"><span class="spinner"></span>Eliminando...</span>
+					{:else}
+						Sí, eliminar
+					{/if}
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	.edit-container {
@@ -255,5 +330,106 @@
 
 	.btn-cancel {
 		text-align: center;
+	}
+
+	/* Delete Section */
+	.delete-section {
+		margin-top: 2rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--border-soft);
+		text-align: center;
+	}
+
+	.btn-delete {
+		padding: 0.5rem 1rem;
+		background: transparent;
+		color: var(--error);
+		border: 1px solid var(--error-border);
+		border-radius: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+
+	.btn-delete:hover:not(:disabled) {
+		background: var(--error-bg);
+		border-color: var(--error);
+	}
+
+	.btn-delete:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	/* Modal */
+	.modal-overlay {
+		position: fixed;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.5);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 1000;
+		padding: 1rem;
+	}
+
+	.modal-content {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		padding: 2rem;
+		max-width: 450px;
+		width: 100%;
+		box-shadow: var(--shadow);
+	}
+
+	.modal-title {
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: var(--text);
+		margin: 0 0 1rem;
+	}
+
+	.modal-text {
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: var(--text);
+		margin: 0 0 1.5rem;
+	}
+
+	.modal-text strong {
+		font-weight: 700;
+	}
+
+	.modal-actions {
+		display: flex;
+		gap: 0.75rem;
+		justify-content: flex-end;
+	}
+
+	.btn-danger {
+		background: var(--error);
+		color: white;
+		border: 1px solid var(--error);
+	}
+
+	.btn-danger:hover:not(:disabled) {
+		background: #dc2626;
+		border-color: #dc2626;
+	}
+
+	.btn-danger:disabled {
+		opacity: 0.7;
+		cursor: not-allowed;
+	}
+
+	/* Dark mode modal */
+	@media (prefers-color-scheme: dark) {
+		.modal-overlay {
+			background: rgba(0, 0, 0, 0.7);
+		}
 	}
 </style>
