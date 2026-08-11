@@ -100,3 +100,23 @@ Las siguientes variables deben estar configuradas en Cloudflare Pages → Settin
 - `PUBLIC_SUPABASE_ANON_KEY` — Clave pública de Supabase
 
 > ⚠️ Estas variables deben coincidir con las del archivo `.env` local.
+
+## 🔐 Autenticación
+
+PaperShelf usa Supabase Auth con email y contraseña.
+
+### Flujo de registro:
+
+1. Usuario llena el formulario en `/auth/signup`
+2. Supabase crea el usuario y envía email de confirmación
+3. Usuario confirma su email haciendo clic en el link
+4. Supabase redirige a `/auth/callback` → `/auth/login`
+5. Usuario inicia sesión
+
+### Rutas de autenticación:
+
+| Ruta             | Descripción                       |
+| ---------------- | --------------------------------- |
+| `/auth/signup`   | Crear cuenta                      |
+| `/auth/login`    | Iniciar sesión                    |
+| `/auth/callback` | Callback de confirmación de email |

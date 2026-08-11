@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 
 	interface HealthChecks {
 		supabase_connection: boolean;
@@ -55,6 +56,11 @@
 				class:error={health.status === 'error' || health.status === 'degraded'}
 			></span>
 			<span class="status-text">{health.message}</span>
+		</div>
+
+		<div class="auth-links">
+			<a href={resolve('/auth/signup')} class="btn-primary">Crear cuenta</a>
+			<a href={resolve('/auth/login')} class="btn-secondary">Iniciar sesión</a>
 		</div>
 
 		{#if health.checks}
@@ -154,6 +160,60 @@
 		}
 		50% {
 			opacity: 0.4;
+		}
+	}
+
+	.auth-links {
+		display: flex;
+		gap: 1rem;
+		margin-top: 1rem;
+	}
+
+	.btn-primary {
+		padding: 0.6rem 1.5rem;
+		background: #1a1a1a;
+		color: #fff;
+		text-decoration: none;
+		border-radius: 8px;
+		font-family: 'Courier New', monospace;
+		font-size: 0.85rem;
+		transition: background-color 0.2s ease;
+	}
+
+	.btn-primary:hover {
+		background: #333;
+	}
+
+	.btn-secondary {
+		padding: 0.6rem 1.5rem;
+		background: transparent;
+		color: #1a1a1a;
+		text-decoration: none;
+		border: 1px solid #ddd;
+		border-radius: 8px;
+		font-family: 'Courier New', monospace;
+		font-size: 0.85rem;
+		transition: border-color 0.2s ease;
+	}
+
+	.btn-secondary:hover {
+		border-color: #999;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.btn-primary {
+			background: #f0f0f0;
+			color: #1a1a1a;
+		}
+		.btn-primary:hover {
+			background: #ddd;
+		}
+		.btn-secondary {
+			color: #f0f0f0;
+			border-color: #444;
+		}
+		.btn-secondary:hover {
+			border-color: #888;
 		}
 	}
 </style>
