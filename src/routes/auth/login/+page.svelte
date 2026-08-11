@@ -1,10 +1,24 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { redirectToAppropriatePage } from '$lib/utils/auth';
 
-	// Check if user just confirmed their email
 	let confirmed = $derived($page.url.searchParams.get('confirmed') === 'true');
-	let hasError = $derived($page.url.searchParams.get('error'));
+	let hasError = $derived($page.url.searchParams.get('error') !== null);
+
+	onMount(async () => {
+		// If user is already logged in, redirect appropriately
+		const redirectUrl = await redirectToAppropriatePage();
+
+		if (redirectUrl !== '/auth/login') {
+			// Full page navigation: the target can be the dynamic
+			// /@username route, which typed goto() cannot verify yet.
+			// A full navigation is also safer for auth redirects
+			// (fresh session state).
+			window.location.href = redirectUrl;
+		}
+	});
 </script>
 
 <svelte:head>
@@ -17,7 +31,7 @@
 	{#if confirmed}
 		<div class="alert alert-success" role="alert">
 			<span class="alert-icon">✓</span>
-			<span>¡Email confirmado exitosamente! El login completo llega pronto.</span>
+			<span>¡Email confirmado exitosamente! El login completo llega en el Issue #8.</span>
 		</div>
 	{:else if hasError}
 		<div class="alert alert-error" role="alert">
@@ -28,7 +42,8 @@
 
 	<div class="coming-soon">
 		<p class="coming-soon-text">
-			<span class="dot" style="animation: none; background: var(--dot-warn);"></span>Próximamente
+			<span class="dot" style="animation: none; background: var(--dot-warn);"></span>
+			Próximamente
 		</p>
 		<p class="coming-soon-desc">El inicio de sesión se implementará en el Issue #8.</p>
 	</div>
