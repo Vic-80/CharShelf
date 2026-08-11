@@ -8,13 +8,11 @@
 		works_table: boolean;
 	}
 
-	interface HealthStatus {
+	let health = $state<{
 		status: 'ok' | 'degraded' | 'error' | 'loading';
 		checks: HealthChecks | null;
 		message: string;
-	}
-
-	let health = $state<HealthStatus>({
+	}>({
 		status: 'loading',
 		checks: null,
 		message: 'Checking connection...'
@@ -24,87 +22,106 @@
 		try {
 			const response = await fetch('/api/health');
 			const data = await response.json();
-
 			health = {
 				status: data.status,
 				checks: data.checks,
 				message: data.status === 'ok' ? 'All systems operational' : 'Some checks failed'
 			};
 		} catch {
-			health = {
-				status: 'error',
-				checks: null,
-				message: 'Failed to reach API'
-			};
+			health = { status: 'error', checks: null, message: 'Failed to reach API' };
 		}
 	});
-
-	function statusColor(ok: boolean): string {
-		return ok ? '#4caf50' : '#f44336';
-	}
 </script>
 
-<main>
-	<h1>PaperShelf</h1>
-	<p>Tu biblioteca personal minimalista.</p>
+<svelte:head>
+	<title>PaperShelf — Tu biblioteca personal minimalista</title>
+</svelte:head>
 
-	<div class="status-card">
+<main class="landing">
+	<h1 class="brand">PaperShelf</h1>
+	<p class="tagline">Tu biblioteca personal minimalista.</p>
+
+	<section class="status-card" aria-live="polite">
 		<div class="status-header">
 			<span
-				class="status-dot"
+				class="dot"
 				class:ok={health.status === 'ok'}
-				class:error={health.status === 'error' || health.status === 'degraded'}
+				class:fail={health.status === 'error' || health.status === 'degraded'}
 			></span>
 			<span class="status-text">{health.message}</span>
 		</div>
 
-		<div class="auth-links">
-			<a href={resolve('/auth/signup')} class="btn-primary">Crear cuenta</a>
-			<a href={resolve('/auth/login')} class="btn-secondary">Iniciar sesión</a>
-		</div>
-
 		{#if health.checks}
-			<div class="checks-list">
-				<div class="check-item">
+			<ul class="checks-list">
+				<li class="check-item">
 					<span
-						class="check-dot"
-						style="background: {statusColor(health.checks.supabase_connection)}"
+						class="dot small"
+						class:ok={health.checks.supabase_connection}
+						class:fail={!health.checks.supabase_connection}
 					></span>
-					<span>Supabase Connection</span>
-				</div>
-				<div class="check-item">
-					<span class="check-dot" style="background: {statusColor(health.checks.profiles_table)}"
+					Supabase Connection
+				</li>
+				<li class="check-item">
+					<span
+						class="dot small"
+						class:ok={health.checks.profiles_table}
+						class:fail={!health.checks.profiles_table}
 					></span>
-					<span>Profiles Table</span>
-				</div>
-				<div class="check-item">
-					<span class="check-dot" style="background: {statusColor(health.checks.works_table)}"
+					Profiles Table
+				</li>
+				<li class="check-item">
+					<span
+						class="dot small"
+						class:ok={health.checks.works_table}
+						class:fail={!health.checks.works_table}
 					></span>
-					<span>Works Table</span>
-				</div>
-			</div>
+					Works Table
+				</li>
+			</ul>
 		{/if}
+	</section>
+
+	<div class="auth-links">
+		<a href={resolve('/auth/signup')} class="btn btn-primary">Crear cuenta</a>
+		<a href={resolve('/auth/login')} class="btn btn-secondary">Iniciar sesión</a>
 	</div>
 </main>
 
 <style>
-	main {
+	.landing {
+		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-height: 100vh;
-		font-family: Georgia, serif;
 		gap: 1.5rem;
+		padding: 2rem;
+	}
+
+	.brand {
+		font-family: var(--font-serif);
+		font-size: 2.75rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--text);
+		margin: 0;
+	}
+
+	.tagline {
+		font-family: var(--font-serif);
+		font-style: italic;
+		color: var(--text-muted);
+		margin: 0;
 	}
 
 	.status-card {
 		padding: 1rem 1.5rem;
-		border: 1px solid #e0e0e0;
+		border: 1px solid var(--border);
 		border-radius: 8px;
-		font-family: 'Courier New', monospace;
+		font-family: var(--font-mono);
 		font-size: 0.85rem;
-		background: #fafafa;
+		background: var(--surface);
+		box-shadow: var(--shadow);
 		min-width: 280px;
 	}
 
@@ -114,28 +131,13 @@
 		gap: 0.5rem;
 		margin-bottom: 0.75rem;
 		padding-bottom: 0.75rem;
-		border-bottom: 1px solid #eee;
-	}
-
-	.status-dot {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: #ccc;
-		animation: pulse 1.5s infinite;
-	}
-
-	.status-dot.ok {
-		background: #4caf50;
-		animation: none;
-	}
-
-	.status-dot.error {
-		background: #f44336;
-		animation: none;
+		border-bottom: 1px solid var(--border-soft);
 	}
 
 	.checks-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -147,73 +149,8 @@
 		gap: 0.5rem;
 	}
 
-	.check-dot {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-	}
-
-	@keyframes pulse {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0.4;
-		}
-	}
-
 	.auth-links {
 		display: flex;
 		gap: 1rem;
-		margin-top: 1rem;
-	}
-
-	.btn-primary {
-		padding: 0.6rem 1.5rem;
-		background: #1a1a1a;
-		color: #fff;
-		text-decoration: none;
-		border-radius: 8px;
-		font-family: 'Courier New', monospace;
-		font-size: 0.85rem;
-		transition: background-color 0.2s ease;
-	}
-
-	.btn-primary:hover {
-		background: #333;
-	}
-
-	.btn-secondary {
-		padding: 0.6rem 1.5rem;
-		background: transparent;
-		color: #1a1a1a;
-		text-decoration: none;
-		border: 1px solid #ddd;
-		border-radius: 8px;
-		font-family: 'Courier New', monospace;
-		font-size: 0.85rem;
-		transition: border-color 0.2s ease;
-	}
-
-	.btn-secondary:hover {
-		border-color: #999;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.btn-primary {
-			background: #f0f0f0;
-			color: #1a1a1a;
-		}
-		.btn-primary:hover {
-			background: #ddd;
-		}
-		.btn-secondary {
-			color: #f0f0f0;
-			border-color: #444;
-		}
-		.btn-secondary:hover {
-			border-color: #888;
-		}
 	}
 </style>
