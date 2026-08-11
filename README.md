@@ -113,10 +113,13 @@ PaperShelf usa Supabase Auth con email y contraseña.
 4. Supabase redirige a `/auth/callback` → `/auth/login`
 5. Usuario inicia sesión
 
-### Rutas de autenticación:
+### Rutas de la aplicación:
 
-| Ruta             | Descripción                       |
-| ---------------- | --------------------------------- |
-| `/auth/signup`   | Crear cuenta                      |
-| `/auth/login`    | Iniciar sesión                    |
-| `/auth/callback` | Callback de confirmación de email |
+| Ruta             | Descripción     | Acceso            |
+| ---------------- | --------------- | ----------------- |
+| `/`              | Landing page    | Público           |
+| `/auth/signup`   | Crear cuenta    | Público           |
+| `/auth/login`    | Iniciar sesión  | Público           |
+| `/auth/username` | Elegir username | Solo autenticados |
+| `/add`           | Agregar obra    | Solo autenticados |
+| `/works/[id]`    | Detalle de obra | Público           |

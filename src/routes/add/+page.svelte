@@ -79,10 +79,14 @@
 				year: year === '' ? undefined : Number(year)
 			};
 
-			const { error } = await supabase.from('works').insert({
-				user_id: data.userId, // ← ahora viene de data, no de una prop custom
-				...workData
-			});
+			const { data: newWork, error } = await supabase
+				.from('works')
+				.insert({
+					user_id: data.userId,
+					...workData
+				})
+				.select('id')
+				.single();
 
 			if (error) {
 				if (error.code === '23505') {
@@ -95,18 +99,14 @@
 
 			successMessage = '¡Obra agregada exitosamente!';
 
-			// Reset form
-			title = '';
-			type = 'movie';
-			synopsis = '';
-			notes = '';
-			year = '';
-
-			// Redirect to user's library after a short delay
+			// Navigate to the newly created work's detail page.
+			// Full navigation because the id is runtime data.
 			setTimeout(() => {
-				// For now, redirect to home. Later we'll redirect to /@username
-				// when the public profile page is created (Issue #23)
-				window.location.href = '/';
+				if (newWork) {
+					window.location.href = `/works/${newWork.id}`;
+				} else {
+					window.location.href = '/';
+				}
 			}, 1500);
 		} catch (err) {
 			console.error('Error creating work:', err);
