@@ -1,9 +1,14 @@
-// See https://kit.svelte.dev/docs/types#app
-// for information about these interfaces
+// See https://svelte.dev/docs/kit/types#app.d.ts
+import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
+
 declare global {
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			supabase: SupabaseClient;
+			session: Session | null;
+			user: User | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}
@@ -14,11 +19,6 @@ declare global {
 declare module '$env/static/public' {
 	export const PUBLIC_SUPABASE_URL: string;
 	export const PUBLIC_SUPABASE_ANON_KEY: string;
-}
-
-declare module '$env/static/private' {
-	// Add private env vars here later if needed
-	// export const SUPABASE_SERVICE_ROLE_KEY: string
 }
 
 export {};

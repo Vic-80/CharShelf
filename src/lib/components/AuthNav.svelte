@@ -1,0 +1,119 @@
+<script lang="ts">
+	import { supabase } from '$lib/supabase';
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { User } from '@supabase/supabase-js';
+
+	let user = $state<User | null>(null);
+	let username = $state<string | null>(null);
+	let isSigningOut = $state(false);
+
+	async function loadUsername(userId: string) {
+		const { data } = await supabase.from('profiles').select('username').eq('id', userId).single();
+		username = data?.username ?? null;
+	}
+
+	onMount(() => {
+		// Initial session check
+		async function load() {
+			const { data } = await supabase.auth.getSession();
+			user = data.session?.user ?? null;
+			if (user) await loadUsername(user.id);
+		}
+		load();
+
+		// Listen for auth changes (login/logout in other tabs, token refresh)
+		// setTimeout avoids the Supabase onAuthStateChange lock deadlock
+		const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+			setTimeout(async () => {
+				user = session?.user ?? null;
+				if (user) {
+					await loadUsername(user.id);
+				} else {
+					username = null;
+				}
+			}, 0);
+		});
+
+		return () => sub.subscription.unsubscribe();
+	});
+
+	async function handleSignOut() {
+		isSigningOut = true;
+		await supabase.auth.signOut();
+		window.location.href = '/';
+	}
+</script>
+
+{#if user}
+	<nav class="auth-nav">
+		<a href={resolve('/')} class="nav-logo">PaperShelf</a>
+
+		<div class="nav-actions">
+			{#if username}
+				<span class="nav-user">@{username}</span>
+			{/if}
+
+			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
+				{isSigningOut ? 'Saliendo...' : 'Salir'}
+			</button>
+		</div>
+	</nav>
+{/if}
+
+<style>
+	.auth-nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.75rem 1.5rem;
+		border-bottom: 1px solid var(--border);
+		background: var(--surface);
+	}
+
+	.nav-logo {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: var(--text);
+		text-decoration: none;
+		letter-spacing: -0.02em;
+	}
+
+	.nav-logo:hover {
+		color: var(--text-muted);
+	}
+
+	.nav-actions {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.nav-user {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-muted);
+	}
+
+	.nav-signout {
+		padding: 0.35rem 0.9rem;
+		background: transparent;
+		color: var(--text);
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		cursor: pointer;
+		transition: border-color 0.2s ease;
+	}
+
+	.nav-signout:hover:not(:disabled) {
+		border-color: var(--text-faint);
+	}
+
+	.nav-signout:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+</style>
