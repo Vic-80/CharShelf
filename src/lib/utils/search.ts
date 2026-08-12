@@ -6,7 +6,37 @@ export interface LibraryWork {
 	type: WorkType;
 	year: number | null;
 	created_at: string;
+	updated_at: string;
 	ascii_art?: string | null;
+}
+
+export type SortKey = 'title' | 'added' | 'year' | 'updated';
+
+/**
+ * Returns a new array sorted by the given criterion.
+ * - title:   A→Z, case/diacritic-insensitive (localeCompare 'es')
+ * - added:   newest first (created_at desc)
+ * - updated: recently updated first (updated_at desc)
+ * - year:    oldest→newest; works without year go last
+ */
+export function sortWorks(works: LibraryWork[], sort: SortKey): LibraryWork[] {
+	const copy = [...works];
+
+	switch (sort) {
+		case 'title':
+			return copy.sort((a, b) => a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }));
+		case 'year':
+			return copy.sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
+		case 'updated':
+			return copy.sort(
+				(a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+			);
+		case 'added':
+		default:
+			return copy.sort(
+				(a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+			);
+	}
 }
 
 export function filterByTitle(works: LibraryWork[], query: string): LibraryWork[] {
