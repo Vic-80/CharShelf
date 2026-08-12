@@ -24,10 +24,6 @@
 				{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en esta colección.
 			{/if}
 		</p>
-
-		{#if data.isOwner}
-			<span class="owner-badge">Esta es tu biblioteca</span>
-		{/if}
 	</header>
 
 	{#if data.works.length > 0}
@@ -132,6 +128,11 @@
 		margin: 0 0 2rem;
 		max-width: 400px;
 		line-height: 1.6;
+	}
+
+	.search-bar {
+		margin-bottom: 1.5rem;
+		max-width: 420px;
 	}
 
 	.works-grid {
