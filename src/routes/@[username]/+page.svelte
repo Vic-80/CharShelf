@@ -84,19 +84,6 @@
 		margin: 0;
 	}
 
-	.owner-badge {
-		display: inline-block;
-		margin-top: 0.75rem;
-		padding: 0.2rem 0.6rem;
-		border: 1px solid var(--border);
-		border-radius: 4px;
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--text-muted);
-	}
-
 	.empty-state {
 		display: flex;
 		flex-direction: column;
