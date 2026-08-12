@@ -139,11 +139,6 @@
 		margin: 0 0 0.75rem;
 	}
 
-	.search-bar {
-		margin-bottom: 1.5rem;
-		max-width: 420px;
-	}
-
 	.works-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -151,34 +146,26 @@
 	}
 
 	.library-toolbar {
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: 1fr auto;
 		gap: 1rem;
 		margin-bottom: 1.5rem;
+		align-items: center;
 	}
 
 	.search-bar {
-		max-width: 420px;
-	}
-
-	.library-toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 1rem;
-		margin-bottom: 1.5rem;
-	}
-
-	.search-bar {
-		flex: 1;
 		min-width: 220px;
 		max-width: 420px;
+		grid-column: 1 / 2;
 	}
 
 	.sort-control {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
+		grid-column: 1 / 1;
+		grid-row: 2;
+		margin: 15px 0 15px 0;
 	}
 
 	.sort-select {
