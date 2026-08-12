@@ -51,7 +51,6 @@
 				<a href={resolve('/@[username]', { username })} class="nav-user">@{username}</a>
 			{/if}
 
-			<a href={resolve('/')} class="nav-link">Mi biblioteca</a>
 			<a href={resolve('/add')} class="nav-add">+ Agregar</a>
 
 			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
