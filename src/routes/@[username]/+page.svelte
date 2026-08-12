@@ -115,15 +115,6 @@
 		margin: 0 0 0.75rem;
 	}
 
-	.empty-text {
-		font-family: var(--font-serif);
-		font-size: 0.95rem;
-		color: var(--text-muted);
-		margin: 0 0 2rem;
-		max-width: 400px;
-		line-height: 1.6;
-	}
-
 	.search-bar {
 		margin-bottom: 1.5rem;
 		max-width: 420px;
