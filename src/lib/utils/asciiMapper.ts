@@ -69,3 +69,65 @@ export function imageDataToAscii(imageData: ImageData, charset = DEFAULT_CHARSET
 
 	return rows;
 }
+
+/**
+ * Escapes a character so it is safe to embed in HTML.
+ * Needed because we build HTML strings rendered via {@html}.
+ */
+function escapeHtml(char: string): string {
+	switch (char) {
+		case '&':
+			return '&amp;';
+		case '<':
+			return '&lt;';
+		case '>':
+			return '&gt;';
+		case '"':
+			return '&quot;';
+		case "'":
+			return '&#39;';
+		default:
+			return char;
+	}
+}
+
+/**
+ * Converts an ImageData grid into rows of COLORED ASCII HTML.
+ * Each character is wrapped in a <span> carrying its original RGB color,
+ * producing text-based pixel art.
+ *
+ * Transparent pixels (alpha = 0) become a plain space (no span) so the
+ * container background shows through.
+ *
+ * NOTE: One <span> per character. This is simple but verbose; run-length
+ * grouping of same-color chars (size optimization) is deferred to Issue #22.
+ *
+ * @returns array of HTML strings, one per row
+ */
+export function imageDataToColoredAscii(imageData: ImageData, charset = DEFAULT_CHARSET): string[] {
+	const { data, width, height } = imageData;
+	const rows: string[] = [];
+
+	for (let y = 0; y < height; y++) {
+		let line = '';
+		for (let x = 0; x < width; x++) {
+			const i = (y * width + x) * 4;
+			const r = data[i];
+			const g = data[i + 1];
+			const b = data[i + 2];
+			const a = data[i + 3];
+
+			// Transparent -> plain space, no span (background shows)
+			if (a === 0) {
+				line += ' ';
+				continue;
+			}
+
+			const char = escapeHtml(pixelToChar(r, g, b, charset));
+			line += `<span style="color:rgb(${r},${g},${b})">${char}</span>`;
+		}
+		rows.push(line);
+	}
+
+	return rows;
+}
