@@ -20,6 +20,7 @@
 	let synopsis = $state('');
 	let notes = $state('');
 	let year = $state<number | ''>('');
+	let inverted = $state(false);
 
 	// ============================================
 	// UI STATE
@@ -100,6 +101,7 @@
 			contrast = 1;
 			charsetName = 'default';
 			asciiHtml = null;
+			inverted = false;
 
 			// Navigate to the newly created work's detail page.
 			// Full navigation because the id is runtime data.
@@ -143,7 +145,7 @@
 			const imageData = await getImageData(coverDataUrl, columns);
 			gridInfo = { columns: imageData.width, rows: imageData.height };
 
-			const rows = imageDataToColoredAscii(imageData, CHARSETS[charsetName], contrast);
+			const rows = imageDataToColoredAscii(imageData, CHARSETS[charsetName], contrast, inverted);
 			asciiHtml = rows.join('\n');
 		} catch (err) {
 			console.error('Error processing image:', err);
@@ -325,6 +327,18 @@
 								{/each}
 							</select>
 						</div>
+
+						<div class="control-group control-toggle">
+							<label for="invert" class="toggle-label">
+								<input
+									type="checkbox"
+									bind:checked={inverted}
+									onchange={scheduleRegenerate}
+									class="checkbox-input"
+								/>
+								<span>Invertir colores</span>
+							</label>
+						</div>
 					</div>
 				{/if}
 
@@ -441,6 +455,27 @@
 
 	.range-input {
 		width: 100%;
+		accent-color: var(--accent);
+		cursor: pointer;
+	}
+
+	.control-toggle {
+		flex-direction: row;
+	}
+
+	.toggle-label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		cursor: pointer;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text);
+	}
+
+	.checkbox-input {
+		width: 1rem;
+		height: 1rem;
 		accent-color: var(--accent);
 		cursor: pointer;
 	}

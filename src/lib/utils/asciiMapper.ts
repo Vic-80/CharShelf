@@ -134,7 +134,8 @@ function escapeHtml(char: string): string {
 export function imageDataToColoredAscii(
 	imageData: ImageData,
 	charset = DEFAULT_CHARSET,
-	contrast = 1
+	contrast = 1,
+	inverted = false
 ): string[] {
 	const { data, width, height } = imageData;
 	const rows: string[] = [];
@@ -148,17 +149,31 @@ export function imageDataToColoredAscii(
 			const b = data[i + 2];
 			const a = data[i + 3];
 
-			// Transparent -> plain space, no span (background shows)
+			/// Transparent -> plain space, no span (background shows)
 			if (a === 0) {
 				line += ' ';
 				continue;
 			}
 
+			// Character shape stays based on ORIGINAL luminance;
+			// only the displayed COLOR is inverted.
+			const cr = inverted ? invertChannel(r) : r;
+			const cg = inverted ? invertChannel(g) : g;
+			const cb = inverted ? invertChannel(b) : b;
+
 			const char = escapeHtml(pixelToChar(r, g, b, charset, contrast));
-			line += `<span style="color:rgb(${r},${g},${b})">${char}</span>`;
+			line += `<span style="color:rgb(${cr},${cg},${cb})">${char}</span>`;
 		}
 		rows.push(line);
 	}
 
 	return rows;
+}
+
+/**
+ * Inverts a single color channel (0-255).
+ * 255 - value, per the original spec.
+ */
+export function invertChannel(value: number): number {
+	return 255 - value;
 }
