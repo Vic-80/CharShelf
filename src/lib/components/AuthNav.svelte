@@ -95,18 +95,6 @@
 		color: var(--text-muted);
 	}
 
-	.nav-link {
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		color: var(--text);
-		text-decoration: none;
-		transition: color 0.2s ease;
-	}
-
-	.nav-link:hover {
-		color: var(--text-muted);
-	}
-
 	.nav-add {
 		padding: 0.35rem 0.9rem;
 		background: var(--accent);
