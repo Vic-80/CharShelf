@@ -1,11 +1,16 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import WorkCard from '$lib/components/WorkCard.svelte';
-	import { filterByTitle } from '$lib/utils/search';
+	import TypeFilter from '$lib/components/TypeFilter.svelte';
+	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
+	import { applyFilters } from '$lib/utils/search';
 
 	let searchQuery = $state('');
+	let typeFilter = $state<TypeFilterValue>('all');
 	let { data } = $props<{ data: PageData }>();
-	let filteredWorks = $derived(filterByTitle(data.works, searchQuery));
+
+	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
+	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
 </script>
 
 <svelte:head>
@@ -16,25 +21,28 @@
 	<header class="library-header">
 		<h1 class="library-title">@{data.profile.username}</h1>
 		<p class="library-subtitle">
-			{#if searchQuery}
+			{#if isFiltering}
 				{filteredWorks.length} de {data.works.length} obras coinciden.
 			{:else if data.works.length === 0}
-				Aún no hay obras en esta biblioteca.
+				Aún no has agregado obras.
 			{:else}
-				{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en esta colección.
+				{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en tu colección.
 			{/if}
 		</p>
 	</header>
 
 	{#if data.works.length > 0}
-		<div class="search-bar">
-			<input
-				type="search"
-				class="form-input search-input"
-				placeholder="Buscar por título…"
-				bind:value={searchQuery}
-				aria-label="Buscar obras por título"
-			/>
+		<div class="library-toolbar">
+			<div class="search-bar">
+				<input
+					type="search"
+					class="form-input search-input"
+					placeholder="Buscar por título…"
+					bind:value={searchQuery}
+					aria-label="Buscar obras por título"
+				/>
+			</div>
+			<TypeFilter bind:value={typeFilter} />
 		</div>
 	{/if}
 
@@ -44,7 +52,6 @@
 		<div class="empty-state">
 			<div class="empty-icon">🔍</div>
 			<h2 class="empty-title">Sin resultados</h2>
-			<p class="empty-text">Ninguna obra coincide con “{searchQuery}”.</p>
 		</div>
 	{:else}
 		<div class="works-grid">
@@ -126,6 +133,17 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 		gap: 1.25rem;
+	}
+
+	.library-toolbar {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.search-bar {
+		max-width: 420px;
 	}
 
 	@media (max-width: 640px) {
