@@ -6,9 +6,17 @@
  * represent light pixels. This is the monochrome core of the engine.
  * Color preservation is added in Issue #18.
  */
-
 /** Default character ramp, ordered from darkest (dense) to lightest (sparse). */
 export const DEFAULT_CHARSET = '@%#*+=-:. ';
+
+/** Preset character sets the user can choose from. */
+export const CHARSETS: Record<string, string> = {
+	default: '@%#*+=-:. ',
+	detailed: '@%#*+=-:., ',
+	blocks: '█▓▒░ ',
+	binary: '10 ',
+	minimal: '@. '
+};
 
 /**
  * Computes perceived brightness (luminance) of an RGB pixel.
@@ -22,21 +30,40 @@ export function computeBrightness(r: number, g: number, b: number): number {
 }
 
 /**
- * Maps a brightness value [0, 255] to a character from the charset.
- * 0 (black)  -> charset[0]      (densest, e.g. '@')
- * 255 (white)-> charset[last]   (lightest, e.g. ' ')
+ * Adjusts brightness around the mid-point (128) by a contrast factor.
+ * contrast = 1 → no change; < 1 → flatter; > 1 → more separation.
  */
-export function brightnessToChar(brightness: number, charset = DEFAULT_CHARSET): string {
-	const normalized = Math.min(1, Math.max(0, brightness / 255));
+export function applyContrast(brightness: number, contrast: number): number {
+	const adjusted = (brightness - 128) * contrast + 128;
+	return Math.min(255, Math.max(0, adjusted));
+}
+
+/**
+ * Maps a brightness value [0, 255] to a character from the charset,
+ * applying contrast first.
+ */
+export function brightnessToChar(
+	brightness: number,
+	charset = DEFAULT_CHARSET,
+	contrast = 1
+): string {
+	const adjusted = applyContrast(brightness, contrast);
+	const normalized = Math.min(1, Math.max(0, adjusted / 255));
 	const index = Math.round(normalized * (charset.length - 1));
 	return charset[index];
 }
 
 /**
- * Convenience: RGB -> character in one call.
+ * Convenience: RGB -> character in one call (with contrast).
  */
-export function pixelToChar(r: number, g: number, b: number, charset = DEFAULT_CHARSET): string {
-	return brightnessToChar(computeBrightness(r, g, b), charset);
+export function pixelToChar(
+	r: number,
+	g: number,
+	b: number,
+	charset = DEFAULT_CHARSET,
+	contrast = 1
+): string {
+	return brightnessToChar(computeBrightness(r, g, b), charset, contrast);
 }
 
 /**
@@ -104,7 +131,11 @@ function escapeHtml(char: string): string {
  *
  * @returns array of HTML strings, one per row
  */
-export function imageDataToColoredAscii(imageData: ImageData, charset = DEFAULT_CHARSET): string[] {
+export function imageDataToColoredAscii(
+	imageData: ImageData,
+	charset = DEFAULT_CHARSET,
+	contrast = 1
+): string[] {
 	const { data, width, height } = imageData;
 	const rows: string[] = [];
 
@@ -123,7 +154,7 @@ export function imageDataToColoredAscii(imageData: ImageData, charset = DEFAULT_
 				continue;
 			}
 
-			const char = escapeHtml(pixelToChar(r, g, b, charset));
+			const char = escapeHtml(pixelToChar(r, g, b, charset, contrast));
 			line += `<span style="color:rgb(${r},${g},${b})">${char}</span>`;
 		}
 		rows.push(line);
