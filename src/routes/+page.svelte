@@ -347,12 +347,20 @@
 		gap: 1.25rem;
 	}
 
+	/* ---------- FEATURES ---------- */
 	.feature-card {
 		padding: 1.5rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: 10px;
 		box-shadow: var(--shadow);
+		transition: all 0.25s ease;
+	}
+
+	.feature-card:hover {
+		border-color: var(--text-faint);
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.feature-title {
@@ -394,10 +402,19 @@
 		margin-top: 2.5rem;
 	}
 
+	/* ---------- HOW ---------- */
 	.how-step {
 		padding: 1.5rem;
 		border: 1px dashed var(--border);
 		border-radius: 10px;
+		transition: all 0.25s ease;
+	}
+
+	.how-step:hover {
+		border-style: solid;
+		border-color: var(--text-faint);
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.how-number {
