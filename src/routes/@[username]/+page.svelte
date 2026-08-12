@@ -3,14 +3,22 @@
 	import WorkCard from '$lib/components/WorkCard.svelte';
 	import TypeFilter from '$lib/components/TypeFilter.svelte';
 	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
-	import { applyFilters } from '$lib/utils/search';
+	import { applyFilters, sortWorks } from '$lib/utils/search';
+	import type { SortKey } from '$lib/utils/search';
 
 	let searchQuery = $state('');
 	let typeFilter = $state<TypeFilterValue>('all');
+	let sortKey = $state<SortKey>('added');
 	let { data } = $props<{ data: PageData }>();
 
 	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
+	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
+
 	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
+
+	function handleSortChange(event: Event) {
+		sortKey = (event.currentTarget as HTMLSelectElement).value as SortKey;
+	}
 </script>
 
 <svelte:head>
@@ -42,7 +50,23 @@
 					aria-label="Buscar obras por título"
 				/>
 			</div>
+
 			<TypeFilter bind:value={typeFilter} />
+
+			<div class="sort-control">
+				<label for="sort" class="form-label">Ordenar por</label>
+				<select
+					id="sort"
+					class="form-input sort-select"
+					value={sortKey}
+					onchange={handleSortChange}
+				>
+					<option value="added">Fecha agregada</option>
+					<option value="updated">Última actualización</option>
+					<option value="title">Título</option>
+					<option value="year">Año</option>
+				</select>
+			</div>
 		</div>
 	{/if}
 
@@ -55,7 +79,7 @@
 		</div>
 	{:else}
 		<div class="works-grid">
-			{#each filteredWorks as work (work.id)}
+			{#each visibleWorks as work (work.id)}
 				<WorkCard {work} />
 			{/each}
 		</div>
@@ -135,6 +159,31 @@
 
 	.search-bar {
 		max-width: 420px;
+	}
+
+	.library-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+
+	.search-bar {
+		flex: 1;
+		min-width: 220px;
+		max-width: 420px;
+	}
+
+	.sort-control {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	.sort-select {
+		width: auto;
+		min-width: 180px;
 	}
 
 	@media (max-width: 640px) {
