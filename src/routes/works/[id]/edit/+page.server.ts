@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import type { WorkType } from '$lib/types/database';
+import type { AsciiMetadata } from '$lib/types/database';
 
 /**
  * Loads a work for editing.
@@ -31,7 +32,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			type: data.type as WorkType,
 			year: (data.year as number | null) ?? null,
 			synopsis: (data.synopsis as string | null) ?? null,
-			notes: (data.notes as string | null) ?? null
+			notes: (data.notes as string | null) ?? null,
+			ascii_art: (data.ascii_art as string | null) ?? null,
+			ascii_metadata: (data.ascii_metadata as AsciiMetadata | null) ?? null
 		}
 	};
 };

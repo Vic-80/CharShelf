@@ -5,6 +5,8 @@
 	import type { WorkType } from '$lib/types/database';
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
+	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
+	import type { AsciiMetadata } from '$lib/types/database';
 
 	let { data } = $props<{ data: PageData }>();
 
@@ -17,6 +19,9 @@
 	let year = $state<number | ''>(data.work.year ?? '');
 	let synopsis = $state(data.work.synopsis ?? '');
 	let notes = $state(data.work.notes ?? '');
+	// ASCII state (initialized from the saved work)
+	let asciiHtml = $state<string | null>(data.work.ascii_art);
+	let asciiMeta = $state<AsciiMetadata | null>(data.work.ascii_metadata);
 
 	// ============================================
 	// UI STATE
@@ -60,7 +65,9 @@
 					type,
 					year: year === '' ? null : Number(year),
 					synopsis: synopsis.trim() || null,
-					notes: notes.trim() || null
+					notes: notes.trim() || null,
+					ascii_art: asciiHtml,
+					ascii_metadata: asciiMeta
 				})
 				.eq('id', data.work.id);
 
@@ -80,6 +87,11 @@
 		} finally {
 			isLoading = false;
 		}
+	}
+
+	function handleAsciiChange(html: string | null, metadata: AsciiMetadata) {
+		asciiHtml = html;
+		asciiMeta = metadata;
 	}
 
 	// ============================================
@@ -213,6 +225,20 @@
 					class="form-input form-textarea"
 					rows="4"
 					disabled={isLoading}></textarea>
+			</div>
+
+			<!-- ASCII Art (Edit) -->
+			<div class="form-group">
+				<span class="form-label">Portada (ASCII art)</span>
+				<AsciiEditor
+					initialHtml={data.work.ascii_art}
+					initialMetadata={data.work.ascii_metadata ?? {}}
+					onChange={handleAsciiChange}
+				/>
+				<span class="field-hint">
+					Para regenerar el ASCII, vuelve a subir la imagen. Los parámetros se precargan de tu
+					última configuración.
+				</span>
 			</div>
 
 			<div class="form-actions">

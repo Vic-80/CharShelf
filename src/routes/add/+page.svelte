@@ -3,14 +3,10 @@
 	import type { WorkCreateInput, WorkType } from '$lib/types/database';
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
-	import { getImageData } from '$lib/utils/asciiCanvas';
-	import { imageDataToColoredAscii, CHARSETS } from '$lib/utils/asciiMapper';
-	import ImageUploader from '$lib/components/ImageUploader.svelte';
-	import AsciiPreview from '$lib/components/AsciiPreview.svelte';
+	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
+	import type { AsciiMetadata } from '$lib/types/database';
 	import type { PageData } from './$types';
 
-	// SvelteKit route components receive layout data via the `data` prop.
-	// The userId comes from +layout.server.ts automatically.
 	let { data } = $props<{ data: PageData }>();
 
 	// ============================================
@@ -21,7 +17,6 @@
 	let synopsis = $state('');
 	let notes = $state('');
 	let year = $state<number | ''>('');
-	let inverted = $state(false);
 
 	// ============================================
 	// UI STATE
@@ -29,22 +24,25 @@
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let successMessage = $state('');
-	let fieldErrors = $state<{
-		title?: string;
-		type?: string;
-		year?: string;
-	}>({});
+	let fieldErrors = $state<{ title?: string; year?: string }>({});
+
+	// ASCII state (managed by AsciiEditor, reported via onChange)
+	let asciiHtml = $state<string | null>(null);
+	let asciiMeta = $state<AsciiMetadata | null>(null);
+
+	function handleAsciiChange(html: string | null, metadata: AsciiMetadata) {
+		asciiHtml = html;
+		asciiMeta = metadata;
+	}
 
 	// ============================================
 	// VALIDATION
 	// ============================================
-
 	function validateForm(): boolean {
 		fieldErrors = {
 			title: validateTitle(title) ?? undefined,
 			year: validateYear(year) ?? undefined
 		};
-
 		return !fieldErrors.title && !fieldErrors.year;
 	}
 
@@ -69,14 +67,7 @@
 				notes: notes.trim() || undefined,
 				year: year === '' ? undefined : Number(year),
 				ascii_art: asciiHtml || undefined,
-				ascii_metadata: asciiHtml
-					? {
-							columns,
-							charset: charsetName,
-							contrast,
-							inverted
-						}
-					: undefined
+				ascii_metadata: asciiHtml ? (asciiMeta ?? undefined) : undefined
 			};
 
 			const { data: newWork, error } = await supabase
@@ -105,12 +96,8 @@
 			synopsis = '';
 			notes = '';
 			year = '';
-			coverDataUrl = '';
 			asciiHtml = null;
-			columns = DEFAULT_COLUMNS;
-			contrast = 1;
-			charsetName = 'default';
-			inverted = false;
+			asciiMeta = null;
 
 			// Navigate to the newly created work's detail page
 			setTimeout(() => {
@@ -127,58 +114,13 @@
 			isLoading = false;
 		}
 	}
-
-	// ASCII parameters (user-adjustable)
-	const DEFAULT_COLUMNS = 70;
-	let columns = $state(DEFAULT_COLUMNS);
-	let contrast = $state(1);
-	let charsetName = $state<keyof typeof CHARSETS>('default');
-
-	// Cover image + preview state
-	let coverDataUrl = $state('');
-	let isProcessing = $state(false);
-	let asciiHtml = $state<string | null>(null);
-
-	let regenTimeout: ReturnType<typeof setTimeout> | null = null;
-
-	// ============================================
-	// REGENERATION (debounced)
-	// ============================================
-	async function regenerate() {
-		if (!coverDataUrl) return;
-
-		isProcessing = true;
-		try {
-			const imageData = await getImageData(coverDataUrl, columns);
-
-			const rows = imageDataToColoredAscii(imageData, CHARSETS[charsetName], contrast, inverted);
-			asciiHtml = rows.join('\n');
-		} catch (err) {
-			console.error('Error processing image:', err);
-			asciiHtml = null;
-		} finally {
-			isProcessing = false;
-		}
-	}
-
-	function scheduleRegenerate() {
-		if (regenTimeout) clearTimeout(regenTimeout);
-		regenTimeout = setTimeout(() => regenerate(), 150);
-	}
-
-	async function handleImageSelected(_file: File | null, dataUrl: string) {
-		coverDataUrl = dataUrl;
-		asciiHtml = null;
-		if (!dataUrl) return;
-		await regenerate();
-	}
 </script>
 
 <svelte:head>
 	<title>Agregar obra — PaperShelf</title>
 </svelte:head>
 
-<div class="add-work-container">
+<main class="add-work-container">
 	<div class="add-work-card">
 		<h1 class="page-title">Agregar obra</h1>
 		<p class="page-subtitle">Añade una nueva obra a tu biblioteca personal.</p>
@@ -286,67 +228,10 @@
 			<!-- Cover Image (ASCII Engine) -->
 			<div class="form-group">
 				<span class="form-label">Portada (ASCII art)</span>
-				<ImageUploader onImageSelected={handleImageSelected} />
-
-				{#if coverDataUrl}
-					<div class="ascii-controls">
-						<div class="control-group">
-							<label for="columns" class="form-label">Columnas: {columns}</label>
-							<input
-								type="range"
-								id="columns"
-								min="30"
-								max="100"
-								step="1"
-								bind:value={columns}
-								oninput={scheduleRegenerate}
-								class="range-input"
-							/>
-						</div>
-
-						<div class="control-group">
-							<label for="contrast" class="form-label">Contraste: {contrast.toFixed(1)}</label>
-							<input
-								type="range"
-								id="contrast"
-								min="0.5"
-								max="2"
-								step="0.1"
-								bind:value={contrast}
-								oninput={scheduleRegenerate}
-								class="range-input"
-							/>
-						</div>
-
-						<div class="control-group">
-							<label for="charset" class="form-label">Set de caracteres</label>
-							<select
-								id="charset"
-								bind:value={charsetName}
-								onchange={scheduleRegenerate}
-								class="form-input"
-							>
-								{#each Object.keys(CHARSETS) as name (name)}
-									<option value={name}>{name}</option>
-								{/each}
-							</select>
-						</div>
-
-						<div class="control-group control-toggle">
-							<label class="toggle-label">
-								<input
-									type="checkbox"
-									bind:checked={inverted}
-									onchange={scheduleRegenerate}
-									class="checkbox-input"
-								/>
-								<span>Invertir colores</span>
-							</label>
-						</div>
-					</div>
-				{/if}
-
-				<AsciiPreview html={asciiHtml} {isProcessing} />
+				<AsciiEditor onChange={handleAsciiChange} />
+				<span class="field-hint">
+					Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
+				</span>
 			</div>
 
 			<!-- Submit Button -->
@@ -359,7 +244,7 @@
 			</button>
 		</form>
 	</div>
-</div>
+</main>
 
 <style>
 	.add-work-container {
@@ -406,49 +291,5 @@
 		min-height: 100px;
 		font-family: var(--font-serif);
 		line-height: 1.6;
-	}
-
-	.ascii-controls {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		margin-top: 1rem;
-		padding: 1rem;
-		background: var(--input-bg);
-		border: 1px solid var(--border);
-		border-radius: 8px;
-	}
-
-	.control-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-	}
-
-	.range-input {
-		width: 100%;
-		accent-color: var(--accent);
-		cursor: pointer;
-	}
-
-	.control-toggle {
-		flex-direction: row;
-	}
-
-	.toggle-label {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		cursor: pointer;
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		color: var(--text);
-	}
-
-	.checkbox-input {
-		width: 1rem;
-		height: 1rem;
-		accent-color: var(--accent);
-		cursor: pointer;
 	}
 </style>
