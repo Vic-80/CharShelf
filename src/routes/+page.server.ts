@@ -1,39 +1,26 @@
 import type { PageServerLoad } from './$types';
-import type { WorkType } from '$lib/types/database';
 
 /**
- * Loads either:
- * - All works for the authenticated user (library view)
- * - Nothing (landing page for anonymous visitors)
+ * Landing page load.
+ * Only needs to know if the visitor is logged in and their username,
+ * so the hero/nav can show "Ir a mi biblioteca" vs "Crear cuenta".
+ * The library itself lives at /@username.
  */
 export const load: PageServerLoad = async ({ parent, locals }) => {
 	const { user } = await parent();
 
 	if (!user) {
-		// Anonymous visitor → landing page (no data needed)
-		return { user: null, works: [] };
+		return { user: null, username: null };
 	}
 
-	// Authenticated user → load their library
-	const { data, error } = await locals.supabase
-		.from('works')
-		.select('*')
-		.eq('user_id', user.id)
-		.order('created_at', { ascending: false });
+	const { data } = await locals.supabase
+		.from('profiles')
+		.select('username')
+		.eq('id', user.id)
+		.maybeSingle();
 
-	if (error) {
-		console.error('Error loading works:', error);
-		return { user, works: [] };
-	}
-
-	const works = (data ?? []).map((work) => ({
-		id: work.id as string,
-		title: work.title as string,
-		type: work.type as WorkType,
-		year: (work.year as number | null) ?? null,
-		created_at: work.created_at as string,
-		ascii_art: (work.ascii_art as string | null) ?? null
-	}));
-
-	return { user, works };
+	return {
+		user,
+		username: (data?.username as string | null) ?? null
+	};
 };

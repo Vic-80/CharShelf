@@ -1,249 +1,495 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import WorkCard from '$lib/components/WorkCard.svelte';
 	import { resolve } from '$app/paths';
-	import TypeFilter from '$lib/components/TypeFilter.svelte';
-	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
-	import { applyFilters } from '$lib/utils/search';
-
-	let searchQuery = $state('');
-	let typeFilter = $state<TypeFilterValue>('all');
 
 	let { data } = $props<{ data: PageData }>();
-
-	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
-	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
 </script>
 
 <svelte:head>
-	<title>{data.user ? 'Mi biblioteca' : 'PaperShelf'} — Tu biblioteca personal minimalista</title>
+	<title>PaperShelf — Tu biblioteca personal, hecha de texto</title>
 </svelte:head>
 
-{#if data.user}
-	<main class="library">
-		<header class="library-header">
-			<h1 class="library-title">Mi biblioteca</h1>
-			<p class="library-subtitle">
-				{#if isFiltering}
-					{filteredWorks.length} de {data.works.length} obras coinciden.
-				{:else if data.works.length === 0}
-					Aún no has agregado obras.
-				{:else}
-					{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en tu colección.
-				{/if}
-			</p>
-		</header>
+<!-- ============ NAV ============ -->
+<header class="landing-nav">
+	<a href={resolve('/')} class="nav-logo">PaperShelf</a>
 
-		{#if data.works.length > 0}
-			<div class="library-toolbar">
-				<div class="search-bar">
-					<input
-						type="search"
-						class="form-input search-input"
-						placeholder="Buscar por título…"
-						bind:value={searchQuery}
-						aria-label="Buscar obras por título"
-					/>
-				</div>
-				<TypeFilter bind:value={typeFilter} />
-			</div>
-		{/if}
+	<nav class="nav-links">
+		<a href="#caracteristicas" class="nav-link">Características</a>
+		<a href="#como-funciona" class="nav-link">Cómo funciona</a>
+	</nav>
 
-		{#if data.works.length === 0}
-			<div class="empty-state">
-				<div class="empty-icon">📚</div>
-				<h2 class="empty-title">Tu biblioteca está vacía</h2>
-				<p class="empty-text">
-					Comienza a construir tu colección personal de películas, series, anime, juegos y libros.
-				</p>
-				<a href={resolve('/add')} class="btn btn-primary btn-large">+ Agregar tu primera obra</a>
-			</div>
-		{:else if filteredWorks.length === 0}
-			<div class="empty-state">
-				<div class="empty-icon">🔍</div>
-				<h2 class="empty-title">Sin resultados</h2>
-			</div>
+	<div class="nav-auth">
+		{#if data.user}
+			<a href={resolve('/@[username]', { username: data.username ?? '' })} class="nav-cta">
+				@{data.username}
+			</a>
 		{:else}
-			<div class="works-grid">
-				{#each filteredWorks as work (work.id)}
-					<WorkCard {work} />
-				{/each}
-			</div>
+			<a href={resolve('/auth/login')} class="nav-link">Iniciar sesión</a>
+			<a href={resolve('/auth/signup')} class="nav-cta">Crear cuenta</a>
 		{/if}
-	</main>
-{:else}
-	<!-- Anonymous visitor → Landing page -->
-	<main class="landing">
-		<h1 class="brand">PaperShelf</h1>
-		<p class="tagline">Tu biblioteca personal minimalista.</p>
+	</div>
+</header>
 
-		<section class="status-card" aria-live="polite">
-			<div class="status-header">
-				<span class="dot ok"></span>
-				<span class="status-text">All systems operational</span>
-			</div>
-		</section>
+<!-- ============ HERO ============ -->
+<section class="hero">
+	<p class="hero-eyebrow">Tu biblioteca personal minimalista</p>
+	<h1 class="hero-title">Tu estantería,<br />hecha de texto.</h1>
+	<p class="hero-subtitle">
+		Convierte películas, series, anime, juegos y libros en arte ASCII a color. Una colección
+		pública, ligera y hecha de puro texto.
+	</p>
 
-		<div class="auth-links">
-			<a href={resolve('/auth/signup')} class="btn btn-primary">Crear cuenta</a>
-			<a href={resolve('/auth/login')} class="btn btn-secondary">Iniciar sesión</a>
+	<div class="hero-ctas">
+		{#if data.user}
+			<a
+				href={resolve('/@[username]', { username: data.username ?? '' })}
+				class="btn btn-primary btn-large"
+			>
+				Ir a mi biblioteca
+			</a>
+			<a href={resolve('/add')} class="btn btn-secondary btn-large">+ Agregar obra</a>
+		{:else}
+			<a href={resolve('/auth/signup')} class="btn btn-primary btn-large">Comenzar ahora</a>
+			<a href="#como-funciona" class="btn btn-secondary btn-large">Ver cómo funciona</a>
+		{/if}
+	</div>
+
+	<div class="hero-stats">
+		<div class="stat">
+			<span class="stat-value">100%</span><span class="stat-label">en tu navegador</span>
 		</div>
-	</main>
-{/if}
+		<div class="stat">
+			<span class="stat-value">0</span><span class="stat-label">imágenes en servidores</span>
+		</div>
+		<div class="stat">
+			<span class="stat-value">5</span><span class="stat-label">tipos de obra</span>
+		</div>
+	</div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="caracteristicas" class="features">
+	<h2 class="section-heading">Todo lo que una estantería debe ser.</h2>
+	<p class="section-subheading">Usa una parte o todo. Integrado como una plataforma.</p>
+
+	<div class="features-grid">
+		<article class="feature-card">
+			<h3 class="feature-title">Motor ASCII art</h3>
+			<p class="feature-text">
+				Cada portada se convierte en pixel art de texto a color, generado píxel a píxel en tu
+				navegador.
+			</p>
+		</article>
+
+		<article class="feature-card">
+			<h3 class="feature-title">Biblioteca pública</h3>
+			<p class="feature-text">
+				Tu colección vive en <code class="inline-code">/@username</code>, lista para compartirse y
+				visitarse.
+			</p>
+		</article>
+
+		<article class="feature-card">
+			<h3 class="feature-title">Privacidad primero</h3>
+			<p class="feature-text">
+				Las imágenes nunca se suben. Solo se guarda el texto ASCII resultante.
+			</p>
+		</article>
+
+		<article class="feature-card">
+			<h3 class="feature-title">Auth con RLS</h3>
+			<p class="feature-text">
+				Cuentas con email y contraseña, protegidas por Row Level Security de Supabase.
+			</p>
+		</article>
+
+		<article class="feature-card">
+			<h3 class="feature-title">Búsqueda y filtros</h3>
+			<p class="feature-text">Encuentra cualquier obra por título o por tipo al instante.</p>
+		</article>
+
+		<article class="feature-card">
+			<h3 class="feature-title">ASCII ajustable</h3>
+			<p class="feature-text">
+				Columnas, contraste, set de caracteres e inversión de color, en tiempo real.
+			</p>
+		</article>
+	</div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="como-funciona" class="how">
+	<h2 class="section-heading">De imagen a estantería en tres pasos.</h2>
+
+	<div class="how-grid">
+		<div class="how-step">
+			<span class="how-number">1</span>
+			<h3 class="feature-title">Sube una imagen</h3>
+			<p class="feature-text">Elige la portada de tu obra. Se procesa localmente, sin subirse.</p>
+		</div>
+		<div class="how-step">
+			<span class="how-number">2</span>
+			<h3 class="feature-title">Ajusta el ASCII</h3>
+			<p class="feature-text">Mueve columnas, contraste y colores hasta que se vea perfecto.</p>
+		</div>
+		<div class="how-step">
+			<span class="how-number">3</span>
+			<h3 class="feature-title">Comparte tu estantería</h3>
+			<p class="feature-text">
+				Tu biblioteca pública queda lista en <code class="inline-code">/@username</code>.
+			</p>
+		</div>
+	</div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="landing-footer">
+	<div class="footer-grid">
+		<div class="footer-col">
+			<span class="footer-logo">PaperShelf</span>
+			<p class="footer-tag">Una biblioteca personal minimalista, hecha de texto.</p>
+		</div>
+
+		<div class="footer-col">
+			<span class="footer-heading">Producto</span>
+			<a href="#caracteristicas" class="footer-link">Características</a>
+			<a href="#como-funciona" class="footer-link">Cómo funciona</a>
+		</div>
+
+		<div class="footer-col">
+			<span class="footer-heading">Cuenta</span>
+			{#if data.user}
+				<a href={resolve('/@[username]', { username: data.username ?? '' })} class="footer-link"
+					>Mi biblioteca</a
+				>
+				<a href={resolve('/add')} class="footer-link">Agregar obra</a>
+			{:else}
+				<a href={resolve('/auth/signup')} class="footer-link">Crear cuenta</a>
+				<a href={resolve('/auth/login')} class="footer-link">Iniciar sesión</a>
+			{/if}
+		</div>
+	</div>
+
+	<div class="footer-bottom">
+		<span>© 2026 PaperShelf. Hecho con SvelteKit + Supabase.</span>
+	</div>
+</footer>
 
 <style>
-	/* Library View */
-	.library {
-		min-height: 100vh;
-		padding: 2rem 1.5rem;
+	/* ---------- NAV ---------- */
+	.landing-nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1rem 1.5rem;
 		max-width: 1200px;
 		margin: 0 auto;
 	}
 
-	.library-header {
-		margin-bottom: 2rem;
-	}
-
-	.library-title {
+	.nav-logo {
 		font-family: var(--font-serif);
-		font-size: 2rem;
+		font-size: 1.25rem;
 		font-weight: 700;
 		color: var(--text);
-		margin: 0 0 0.5rem;
+		text-decoration: none;
 		letter-spacing: -0.02em;
 	}
 
-	.library-subtitle {
-		font-family: var(--font-serif);
-		font-size: 0.95rem;
-		color: var(--text-muted);
-		font-style: italic;
-		margin: 0;
+	.nav-links {
+		display: flex;
+		gap: 1.25rem;
 	}
 
-	/* Empty State */
-	.empty-state {
+	.nav-link {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.nav-link:hover {
+		color: var(--text);
+	}
+
+	.nav-auth {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.nav-cta {
+		padding: 0.4rem 1rem;
+		background: var(--accent);
+		color: var(--accent-text);
+		border: 1px solid var(--accent);
+		border-radius: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		text-decoration: none;
+		transition: background-color 0.2s ease;
+	}
+
+	.nav-cta:hover {
+		background: var(--accent-hover);
+	}
+
+	/* ---------- HERO ---------- */
+	.hero {
+		max-width: 800px;
+		margin: 0 auto;
+		padding: 5rem 1.5rem 4rem;
+		text-align: center;
+	}
+
+	.hero-eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--text-muted);
+		margin: 0 0 1rem;
+	}
+
+	.hero-title {
+		font-family: var(--font-serif);
+		font-size: 3.25rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		color: var(--text);
+		margin: 0 0 1.25rem;
+	}
+
+	.hero-subtitle {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		line-height: 1.6;
+		color: var(--text-muted);
+		margin: 0 auto 2rem;
+		max-width: 560px;
+	}
+
+	.hero-ctas {
+		display: flex;
+		justify-content: center;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+		margin-bottom: 3rem;
+	}
+
+	.btn-large {
+		padding: 0.8rem 1.75rem;
+		font-size: 0.9rem;
+	}
+
+	.hero-stats {
+		display: flex;
+		justify-content: center;
+		gap: 3rem;
+		flex-wrap: wrap;
+	}
+
+	.stat {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		min-height: 50vh;
-		text-align: center;
-		padding: 2rem;
+		gap: 0.25rem;
 	}
 
-	.empty-icon {
-		font-size: 4rem;
-		margin-bottom: 1rem;
-		opacity: 0.6;
-	}
-
-	.empty-title {
+	.stat-value {
 		font-family: var(--font-serif);
 		font-size: 1.5rem;
 		font-weight: 700;
 		color: var(--text);
-		margin: 0 0 0.75rem;
 	}
 
-	.empty-text {
+	.stat-label {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--text-faint);
+	}
+
+	/* ---------- SECTIONS ---------- */
+	.section-heading {
 		font-family: var(--font-serif);
-		font-size: 0.95rem;
-		color: var(--text-muted);
-		margin: 0 0 2rem;
-		max-width: 400px;
-		line-height: 1.6;
-	}
-
-	.btn-large {
-		padding: 0.8rem 2rem;
-		font-size: 0.95rem;
-	}
-
-	/* Works Grid */
-	.works-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-		gap: 1.25rem;
-	}
-
-	/* Landing View (simplified, no health check) */
-	.landing {
-		min-height: 100vh;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 1.5rem;
-		padding: 2rem;
-	}
-
-	.brand {
-		font-family: var(--font-serif);
-		font-size: 2.75rem;
+		font-size: 2rem;
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		color: var(--text);
-		margin: 0;
+		text-align: center;
+		margin: 0 0 0.5rem;
 	}
 
-	.tagline {
+	.section-subheading {
 		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		color: var(--text-muted);
+		text-align: center;
 		font-style: italic;
+		margin: 0 0 2.5rem;
+	}
+
+	/* ---------- FEATURES ---------- */
+	.features {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 3rem 1.5rem;
+	}
+
+	.features-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 1.25rem;
+	}
+
+	.feature-card {
+		padding: 1.5rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		box-shadow: var(--shadow);
+	}
+
+	.feature-title {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: var(--text);
+		margin: 0 0 0.5rem;
+	}
+
+	.feature-text {
+		font-family: var(--font-serif);
+		font-size: 0.9rem;
+		line-height: 1.6;
 		color: var(--text-muted);
 		margin: 0;
 	}
 
-	.status-card {
-		padding: 1rem 1.5rem;
-		border: 1px solid var(--border);
-		border-radius: 8px;
+	.inline-code {
 		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		background: var(--surface);
-		box-shadow: var(--shadow);
-		min-width: 280px;
+		font-size: 0.85em;
+		background: var(--input-bg);
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		padding: 0.05rem 0.3rem;
 	}
 
-	.status-header {
-		display: flex;
+	/* ---------- HOW ---------- */
+	.how {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 3rem 1.5rem 4rem;
+	}
+
+	.how-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1.25rem;
+		margin-top: 2.5rem;
+	}
+
+	.how-step {
+		padding: 1.5rem;
+		border: 1px dashed var(--border);
+		border-radius: 10px;
+	}
+
+	.how-number {
+		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--accent);
+		color: var(--accent-text);
+		font-family: var(--font-mono);
+		font-weight: 700;
+		margin-bottom: 0.75rem;
 	}
 
-	.auth-links {
-		display: flex;
-		gap: 1rem;
+	/* ---------- FOOTER ---------- */
+	.landing-footer {
+		border-top: 1px solid var(--border);
+		background: var(--surface);
 	}
 
-	.search-bar {
-		margin-bottom: 1.5rem;
-		max-width: 420px;
+	.footer-grid {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 2.5rem 1.5rem;
+		display: grid;
+		grid-template-columns: 2fr 1fr 1fr;
+		gap: 2rem;
 	}
 
-	.search-input {
-		width: 100%;
+	.footer-logo {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		font-weight: 700;
+		color: var(--text);
 	}
 
-	.library-toolbar {
+	.footer-tag {
+		font-family: var(--font-serif);
+		font-size: 0.85rem;
+		color: var(--text-muted);
+		margin: 0.5rem 0 0;
+		max-width: 280px;
+	}
+
+	.footer-heading {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--text-faint);
+		margin-bottom: 0.75rem;
+	}
+
+	.footer-col {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		margin-bottom: 1.5rem;
+		gap: 0.5rem;
+		align-items: flex-start;
 	}
 
-	.search-bar {
-		max-width: 420px;
+	.footer-link {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		transition: color 0.2s ease;
 	}
 
-	/* Responsive */
-	@media (max-width: 640px) {
-		.works-grid {
-			grid-template-columns: 1fr;
+	.footer-link:hover {
+		color: var(--text);
+	}
+
+	.footer-bottom {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 1rem 1.5rem;
+		border-top: 1px solid var(--border-soft);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--text-faint);
+	}
+
+	@media (max-width: 720px) {
+		.nav-links {
+			display: none;
 		}
 
-		.library-title {
-			font-size: 1.5rem;
+		.hero-title {
+			font-size: 2.25rem;
+		}
+
+		.footer-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>
