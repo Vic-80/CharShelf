@@ -408,21 +408,6 @@
 		line-height: 1.6;
 	}
 
-	.ascii-preview {
-		margin: 0.5rem 0 0;
-		padding: 0.75rem;
-		background: #101010; /* terminal dark, independent of theme */
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		font-family: var(--font-mono);
-		font-size: 0.45rem;
-		line-height: 0.8;
-		overflow-x: auto;
-		max-height: 280px;
-		overflow-y: auto;
-		white-space: pre;
-	}
-
 	.ascii-controls {
 		display: flex;
 		flex-direction: column;
