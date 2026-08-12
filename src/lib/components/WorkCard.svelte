@@ -60,14 +60,14 @@
 		border: 1px solid var(--border);
 		border-radius: 8px;
 		text-decoration: none;
-		transition: all 0.2s ease;
+		transition: all 0.25s ease;
 		box-shadow: var(--shadow);
 	}
 
 	.work-card:hover {
 		border-color: var(--text-faint);
-		transform: translateY(-2px);
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+		transform: translateY(-3px);
+		box-shadow: var(--shadow-hover);
 	}
 
 	.card-header {
