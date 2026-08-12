@@ -35,8 +35,8 @@
 	<p class="hero-eyebrow">Tu biblioteca personal minimalista</p>
 	<h1 class="hero-title">Tu estantería,<br />hecha de texto.</h1>
 	<p class="hero-subtitle">
-		Convierte películas, series, anime, juegos y libros en arte ASCII a color. Una colección
-		pública, ligera y hecha de puro texto.
+		Convierte portadas de películas, series, anime, juegos y libros en arte ASCII a color. Una
+		colección pública y ligera.
 	</p>
 
 	<div class="hero-ctas">
@@ -470,6 +470,8 @@
 	}
 
 	.footer-bottom {
+		display: flex;
+		justify-content: center;
 		max-width: 1100px;
 		margin: 0 auto;
 		padding: 1rem 1.5rem;
