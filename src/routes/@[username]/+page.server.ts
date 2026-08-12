@@ -37,7 +37,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		title: w.title as string,
 		type: w.type as WorkType,
 		year: (w.year as number | null) ?? null,
-		created_at: w.created_at as string
+		created_at: w.created_at as string,
+		ascii_art: (w.ascii_art as string | null) ?? null
 	}));
 
 	return {
