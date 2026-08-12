@@ -8,7 +8,7 @@
 
 	// Hide the nav on auth pages (they have their own card layout)
 	// `page` store from $app/stores provides the current URL
-	let showNav = $derived(!$page.url.pathname.startsWith('/auth'));
+	let showNav = $derived(!$page.url.pathname.startsWith('/auth') && $page.url.pathname !== '/');
 </script>
 
 {#if showNav}
