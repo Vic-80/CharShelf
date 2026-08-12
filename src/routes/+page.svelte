@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>PaperShelf — Tu biblioteca personal, hecha de texto</title>
+	<title>PaperShelf — Tu biblioteca personal</title>
 </svelte:head>
 
 <!-- ============ NAV ============ -->
