@@ -119,15 +119,54 @@ function escapeHtml(char: string): string {
 }
 
 /**
+ * Quantizes a single color channel (0-255) to a fixed number of levels.
+ * With levels=16, output is one of 16 discrete values (step = 17).
+ *
+ * More levels = more fidelity, less compression.
+ * Fewer levels = more compression, more banding.
+ *
+ * 16 levels (4 bits per channel) is a good balance: 4096 possible colors,
+ * visually indistinguishable from full 24-bit for most imagery,
+ * and enough compression to achieve ~70-80% size reduction.
+ */
+export function quantizeChannel(value: number, levels = 16): number {
+	const step = 255 / (levels - 1);
+	return Math.round(value / step) * step;
+}
+
+/**
+ * Groups consecutive characters with the same color into a single span.
+ * This is run-length encoding for HTML: reduces ~2800 spans to ~500-800.
+ *
+ * @param spans Array of { char, color } objects
+ * @returns Array of { text, color } with runs merged
+ */
+function compressRuns(
+	spans: Array<{ char: string; color: string | null }>
+): Array<{ text: string; color: string | null }> {
+	const runs: Array<{ text: string; color: string | null }> = [];
+
+	for (const span of spans) {
+		const lastRun = runs[runs.length - 1];
+
+		if (lastRun && lastRun.color === span.color) {
+			// Same color: append to existing run
+			lastRun.text += span.char;
+		} else {
+			// New color: start new run
+			runs.push({ text: span.char, color: span.color });
+		}
+	}
+
+	return runs;
+}
+
+/**
  * Converts an ImageData grid into rows of COLORED ASCII HTML.
  * Each character is wrapped in a <span> carrying its original RGB color,
- * producing text-based pixel art.
+ * with run-length compression to reduce HTML size.
  *
- * Transparent pixels (alpha = 0) become a plain space (no span) so the
- * container background shows through.
- *
- * NOTE: One <span> per character. This is simple but verbose; run-length
- * grouping of same-color chars (size optimization) is deferred to Issue #22.
+ * Transparent pixels (alpha = 0) become plain spaces (no span).
  *
  * @returns array of HTML strings, one per row
  */
@@ -135,13 +174,15 @@ export function imageDataToColoredAscii(
 	imageData: ImageData,
 	charset = DEFAULT_CHARSET,
 	contrast = 1,
-	inverted = false
+	inverted = false,
+	colorLevels = 16
 ): string[] {
 	const { data, width, height } = imageData;
 	const rows: string[] = [];
 
 	for (let y = 0; y < height; y++) {
-		let line = '';
+		const spans: Array<{ char: string; color: string | null }> = [];
+
 		for (let x = 0; x < width; x++) {
 			const i = (y * width + x) * 4;
 			const r = data[i];
@@ -149,21 +190,35 @@ export function imageDataToColoredAscii(
 			const b = data[i + 2];
 			const a = data[i + 3];
 
-			/// Transparent -> plain space, no span (background shows)
 			if (a === 0) {
-				line += ' ';
+				spans.push({ char: ' ', color: null });
 				continue;
 			}
 
-			// Character shape stays based on ORIGINAL luminance;
-			// only the displayed COLOR is inverted.
-			const cr = inverted ? invertChannel(r) : r;
-			const cg = inverted ? invertChannel(g) : g;
-			const cb = inverted ? invertChannel(b) : b;
+			// Apply inversion, then quantize so nearby colors collapse
+			const cr = quantizeChannel(inverted ? invertChannel(r) : r, colorLevels);
+			const cg = quantizeChannel(inverted ? invertChannel(g) : g, colorLevels);
+			const cb = quantizeChannel(inverted ? invertChannel(b) : b, colorLevels);
 
+			// Character shape is based on ORIGINAL luminance (before quantization)
+			// so the ASCII "silhouette" doesn't change when color levels change.
 			const char = escapeHtml(pixelToChar(r, g, b, charset, contrast));
-			line += `<span style="color:rgb(${cr},${cg},${cb})">${char}</span>`;
+			const color = `rgb(${cr},${cg},${cb})`;
+
+			spans.push({ char, color });
 		}
+
+		const runs = compressRuns(spans);
+
+		let line = '';
+		for (const run of runs) {
+			if (run.color === null) {
+				line += run.text;
+			} else {
+				line += `<span style="color:${run.color}">${run.text}</span>`;
+			}
+		}
+
 		rows.push(line);
 	}
 
