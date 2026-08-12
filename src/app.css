@@ -67,25 +67,33 @@
 
 @media (prefers-color-scheme: dark) {
 	:root[data-theme='dark'] {
-		--bg: #2a2118;
-		--surface: #332a20;
-		--input-bg: #2e261c;
-		--text: #e8e0d4;
-		--text-muted: #a89f90;
-		--text-faint: #7a7264;
-		--border: #4a4032;
-		--border-soft: #3e362a;
-		--accent: #d4a95a;
-		--accent-text: #2a2118;
-		--accent-hover: #e0b86a;
+		--bg: #121212;
+		--surface: #1e1e1e;
+		--input-bg: #1a1a1a;
+
+		--text: #f5f5f5;
+		--text-muted: #a0a0a0;
+		--text-faint: #707070;
+
+		--border: #333333;
+		--border-soft: #2a2a2a;
+
+		/* Accent (white on black) */
+		--accent: #f5f5f5;
+		--accent-text: #121212;
+		--accent-hover: #ffffff;
+
 		--error: #ef6a6a;
 		--error-bg: rgba(239, 106, 106, 0.15);
 		--error-border: rgba(239, 106, 106, 0.3);
 		--success-bg: rgba(90, 200, 130, 0.15);
 		--success-border: rgba(90, 200, 130, 0.3);
+
 		--dot-ok: #5ac882;
 		--dot-warn: #f0b429;
 		--dot-err: #ef6a6a;
+
+		--shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 	}
 }
 
@@ -127,10 +135,13 @@ body {
 	border-radius: var(--radius-sm);
 }
 
-@media (prefers-color-scheme: dark) {
-	::selection {
-		background: rgba(255, 214, 102, 0.3);
-	}
+::selection {
+	background: rgba(0, 0, 0, 0.12);
+	color: var(--text);
+}
+
+:root[data-theme='dark'] ::selection {
+	background: rgba(255, 255, 255, 0.18);
 }
 
 /* ---------- 3. SHARED COMPONENTS ---------- */
