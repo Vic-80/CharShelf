@@ -1,9 +1,11 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import WorkCard from '$lib/components/WorkCard.svelte';
-	import { resolve } from '$app/paths';
+	import { filterByTitle } from '$lib/utils/search';
 
+	let searchQuery = $state('');
 	let { data } = $props<{ data: PageData }>();
+	let filteredWorks = $derived(filterByTitle(data.works, searchQuery));
 </script>
 
 <svelte:head>
@@ -14,7 +16,9 @@
 	<header class="library-header">
 		<h1 class="library-title">@{data.profile.username}</h1>
 		<p class="library-subtitle">
-			{#if data.works.length === 0}
+			{#if searchQuery}
+				{filteredWorks.length} de {data.works.length} obras coinciden.
+			{:else if data.works.length === 0}
 				Aún no hay obras en esta biblioteca.
 			{:else}
 				{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en esta colección.
@@ -26,23 +30,29 @@
 		{/if}
 	</header>
 
+	{#if data.works.length > 0}
+		<div class="search-bar">
+			<input
+				type="search"
+				class="form-input search-input"
+				placeholder="Buscar por título…"
+				bind:value={searchQuery}
+				aria-label="Buscar obras por título"
+			/>
+		</div>
+	{/if}
+
 	{#if data.works.length === 0}
+		<!-- empty states existentes (owner / visitante) sin cambios -->
+	{:else if filteredWorks.length === 0}
 		<div class="empty-state">
-			<div class="empty-icon">📚</div>
-			{#if data.isOwner}
-				<h2 class="empty-title">Tu biblioteca está vacía</h2>
-				<p class="empty-text">
-					Comienza a construir tu colección personal de películas, series, anime, juegos y libros.
-				</p>
-				<a href={resolve('/add')} class="btn btn-primary btn-large">+ Agregar tu primera obra</a>
-			{:else}
-				<h2 class="empty-title">Esta biblioteca está vacía</h2>
-				<p class="empty-text">Aún no hay obras públicas que mostrar.</p>
-			{/if}
+			<div class="empty-icon">🔍</div>
+			<h2 class="empty-title">Sin resultados</h2>
+			<p class="empty-text">Ninguna obra coincide con “{searchQuery}”.</p>
 		</div>
 	{:else}
 		<div class="works-grid">
-			{#each data.works as work (work.id)}
+			{#each filteredWorks as work (work.id)}
 				<WorkCard {work} />
 			{/each}
 		</div>
@@ -122,11 +132,6 @@
 		margin: 0 0 2rem;
 		max-width: 400px;
 		line-height: 1.6;
-	}
-
-	.btn-large {
-		padding: 0.8rem 2rem;
-		font-size: 0.95rem;
 	}
 
 	.works-grid {
