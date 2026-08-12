@@ -48,7 +48,7 @@
 
 		<div class="nav-actions">
 			{#if username}
-				<span class="nav-user">@{username}</span>
+				<a href={resolve('/@[username]', { username })} class="nav-user">@{username}</a>
 			{/if}
 
 			<a href={resolve('/')} class="nav-link">Mi biblioteca</a>
@@ -143,5 +143,17 @@
 	.nav-signout:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
+	}
+
+	.nav-user {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.nav-user:hover {
+		color: var(--text);
 	}
 </style>
