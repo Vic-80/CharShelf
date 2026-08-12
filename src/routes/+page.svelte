@@ -180,7 +180,6 @@
 	.landing-nav {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1.5rem;
 		max-width: 1200px;
@@ -192,8 +191,11 @@
 		font-size: 1.25rem;
 		font-weight: 700;
 		color: var(--text);
+		display: flex;
+		flex: 1;
 		text-decoration: none;
 		letter-spacing: -0.02em;
+		justify-content: flex-start;
 	}
 
 	.nav-links {
@@ -217,6 +219,8 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
+		flex: 1;
+		justify-content: end;
 	}
 
 	.nav-cta {
