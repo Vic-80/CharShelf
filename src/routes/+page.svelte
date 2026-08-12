@@ -171,7 +171,7 @@
 	</div>
 
 	<div class="footer-bottom">
-		<span>© 2026 PaperShelf. Hecho con SvelteKit + Supabase.</span>
+		<span>© 2026 PaperShelf.</span>
 	</div>
 </footer>
 
