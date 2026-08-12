@@ -1,7 +1,7 @@
 <script lang="ts">
+	import '../app.css';
 	import '@fontsource-variable/newsreader';
 	import '@fontsource-variable/jetbrains-mono';
-	import '../app.css';
 	import AuthNav from '$lib/components/AuthNav.svelte';
 	import { page } from '$app/stores';
 	import type { Snippet } from 'svelte';
