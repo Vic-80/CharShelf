@@ -216,6 +216,71 @@ const dictionaries: Record<Locale, Dictionary> = {
 			anime: 'Anime',
 			game: 'Game',
 			book: 'Book'
+		},
+
+		workForm: {
+			fields: {
+				title: 'Title',
+				type: 'Type',
+				year: 'Year',
+				synopsis: 'Synopsis',
+				notes: 'Personal notes',
+				cover: 'Cover (ASCII art)'
+			},
+			placeholders: {
+				title: 'E.g. Blade Runner 2049',
+				year: 'E.g. 2017',
+				synopsis: 'Brief description of the work...',
+				notes: 'Your thoughts, opinions, memories...'
+			},
+			hints: {
+				year: 'Optional. Between 1900 and 2100.',
+				synopsis: 'Optional. Describe what the work is about.',
+				notes: 'Optional. Space for your personal reflections.',
+				coverAdd:
+					'Optional. The image is converted to ASCII art in your browser; it is never uploaded to the server.',
+				coverEdit:
+					'To regenerate the ASCII, upload the image again. Parameters are preloaded from your last configuration.'
+			},
+			buttons: {
+				saving: 'Saving...'
+			},
+			errors: {
+				duplicate: 'A work with this data already exists',
+				unexpected: 'An unexpected error occurred. Please try again.',
+				deleteFailed: 'An error occurred while deleting the work.'
+			},
+			delete: {
+				button: 'Delete this work',
+				title: 'Delete this work?',
+				textStart: 'You are about to delete',
+				textEnd: '. This action cannot be undone.',
+				cancel: 'Cancel',
+				confirm: 'Yes, delete',
+				deleting: 'Deleting...'
+			},
+			validation: {
+				titleRequired: 'Title is required',
+				titleMax: 'Maximum 500 characters',
+				yearInvalid: 'Enter a valid year',
+				yearTooOld: 'Year is too early',
+				yearTooFuture: 'Year is too far in the future',
+				yearInteger: 'Year must be an integer'
+			}
+		},
+		addWork: {
+			metaTitle: 'Add work — PaperShelf',
+			title: 'Add work',
+			subtitle: 'Add a new work to your personal library.',
+			submit: 'Add work',
+			success: 'Work added successfully!'
+		},
+		editWork: {
+			metaTitle: 'Edit: {title} — PaperShelf',
+			title: 'Edit work',
+			subtitle: 'Modify the details of your work.',
+			submit: 'Save changes',
+			success: 'Changes saved!'
 		}
 	},
 	es: {
@@ -431,6 +496,71 @@ const dictionaries: Record<Locale, Dictionary> = {
 			anime: 'Anime',
 			game: 'Juego',
 			book: 'Libro'
+		},
+
+		workForm: {
+			fields: {
+				title: 'Título',
+				type: 'Tipo',
+				year: 'Año',
+				synopsis: 'Sinopsis',
+				notes: 'Notas personales',
+				cover: 'Portada (ASCII art)'
+			},
+			placeholders: {
+				title: 'Ej: Blade Runner 2049',
+				year: 'Ej: 2017',
+				synopsis: 'Breve descripción de la obra...',
+				notes: 'Tus pensamientos, opiniones, recuerdos...'
+			},
+			hints: {
+				year: 'Opcional. Entre 1900 y 2100.',
+				synopsis: 'Opcional. Describe de qué trata la obra.',
+				notes: 'Opcional. Espacio para tus reflexiones personales.',
+				coverAdd:
+					'Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.',
+				coverEdit:
+					'Para regenerar el ASCII, vuelve a subir la imagen. Los parámetros se precargan de tu última configuración.'
+			},
+			buttons: {
+				saving: 'Guardando...'
+			},
+			errors: {
+				duplicate: 'Ya existe una obra con estos datos',
+				unexpected: 'Ocurrió un error inesperado. Intenta de nuevo.',
+				deleteFailed: 'Ocurrió un error al eliminar la obra.'
+			},
+			delete: {
+				button: 'Eliminar esta obra',
+				title: '¿Eliminar esta obra?',
+				textStart: 'Estás a punto de eliminar',
+				textEnd: '. Esta acción no se puede deshacer.',
+				cancel: 'Cancelar',
+				confirm: 'Sí, eliminar',
+				deleting: 'Eliminando...'
+			},
+			validation: {
+				titleRequired: 'El título es obligatorio',
+				titleMax: 'Máximo 500 caracteres',
+				yearInvalid: 'Ingresa un año válido',
+				yearTooOld: 'Año muy antiguo',
+				yearTooFuture: 'Año muy futuro',
+				yearInteger: 'El año debe ser un número entero'
+			}
+		},
+		addWork: {
+			metaTitle: 'Agregar obra — PaperShelf',
+			title: 'Agregar obra',
+			subtitle: 'Añade una nueva obra a tu biblioteca personal.',
+			submit: 'Agregar obra',
+			success: '¡Obra agregada exitosamente!'
+		},
+		editWork: {
+			metaTitle: 'Editar: {title} — PaperShelf',
+			title: 'Editar obra',
+			subtitle: 'Modifica los detalles de tu obra.',
+			submit: 'Guardar cambios',
+			success: '¡Cambios guardados!'
 		}
 	}
 };
