@@ -4,6 +4,10 @@
 	import ImageUploader from '$lib/components/ImageUploader.svelte';
 	import AsciiPreview from '$lib/components/AsciiPreview.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import type { TranslateParams } from '$lib/i18n/types';
 
 	interface Props {
 		initialHtml?: string | null;
@@ -19,12 +23,19 @@
 	let contrast = $state(initialMetadata.contrast ?? 1);
 	let charsetName = $state<string>(initialMetadata.charset ?? 'default');
 	let inverted = $state(initialMetadata.inverted ?? false);
-
 	let coverDataUrl = $state('');
 	let isProcessing = $state(false);
 	let asciiHtml = $state<string | null>(initialHtml);
-
 	let regenTimeout: ReturnType<typeof setTimeout> | null = null;
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 
 	function emitChange() {
 		onChange(asciiHtml, { columns, charset: charsetName, contrast, inverted });
@@ -32,7 +43,9 @@
 
 	async function regenerate() {
 		if (!coverDataUrl) return;
+
 		isProcessing = true;
+
 		try {
 			const imageData = await getImageData(coverDataUrl, columns);
 			const rows = imageDataToColoredAscii(imageData, CHARSETS[charsetName], contrast, inverted);
@@ -55,10 +68,12 @@
 	async function handleImageSelected(_file: File | null, dataUrl: string) {
 		coverDataUrl = dataUrl;
 		asciiHtml = null;
+
 		if (!dataUrl) {
 			emitChange();
 			return;
 		}
+
 		await regenerate();
 	}
 </script>
@@ -69,7 +84,9 @@
 	{#if coverDataUrl}
 		<div class="ascii-controls">
 			<div class="control-group">
-				<label for="columns" class="form-label">Columnas: {columns}</label>
+				<label for="columns" class="form-label">
+					{translate('ascii.controls.columns', { count: columns })}
+				</label>
 				<input
 					type="range"
 					id="columns"
@@ -83,7 +100,9 @@
 			</div>
 
 			<div class="control-group">
-				<label for="contrast" class="form-label">Contraste: {contrast.toFixed(1)}</label>
+				<label for="contrast" class="form-label">
+					{translate('ascii.controls.contrast', { value: contrast.toFixed(1) })}
+				</label>
 				<input
 					type="range"
 					id="contrast"
@@ -97,7 +116,7 @@
 			</div>
 
 			<div class="control-group">
-				<label for="charset" class="form-label">Set de caracteres</label>
+				<label for="charset" class="form-label">{translate('ascii.controls.charset')}</label>
 				<select
 					id="charset"
 					bind:value={charsetName}
@@ -105,7 +124,7 @@
 					class="form-input"
 				>
 					{#each Object.keys(CHARSETS) as name (name)}
-						<option value={name}>{name}</option>
+						<option value={name}>{translate(`ascii.charset.${name}`)}</option>
 					{/each}
 				</select>
 			</div>
@@ -118,7 +137,7 @@
 						onchange={scheduleRegenerate}
 						class="checkbox-input"
 					/>
-					<span>Invertir colores</span>
+					<span>{translate('ascii.controls.invertColors')}</span>
 				</label>
 			</div>
 		</div>
