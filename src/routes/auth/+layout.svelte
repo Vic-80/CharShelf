@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	// Shared layout for all auth pages (signup, login, etc.)
 	// Provides consistent styling and structure
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { children } = $props();
 </script>
@@ -9,6 +10,9 @@
 <div class="auth-container">
 	<div class="auth-card">
 		<header class="auth-header">
+			<span class="auth-header-toggle">
+				<LanguageToggle />
+			</span>
 			<a href={resolve('/')} class="auth-logo">PaperShelf</a>
 		</header>
 
@@ -45,8 +49,15 @@
 	}
 
 	.auth-header {
+		position: relative;
 		text-align: center;
 		margin-bottom: 2rem;
+	}
+
+	.auth-header-toggle {
+		position: absolute;
+		top: 0;
+		right: 0;
 	}
 
 	.auth-logo {
