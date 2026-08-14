@@ -17,6 +17,7 @@
 	);
 
 	let targetCode = $derived(currentLocale === 'en' ? 'ES' : 'EN');
+	let targetFlag = $derived(currentLocale === 'en' ? '🇪🇸' : '🇺🇸');
 
 	onMount(() => {
 		const unsubscribe = locale.subscribe((value) => {
@@ -34,12 +35,17 @@
 	aria-label={label}
 	title={label}
 >
+	<span class="flag" aria-hidden="true">{targetFlag}</span>
 	<span aria-hidden="true">{targetCode}</span>
 </button>
 
 <style>
 	.language-toggle {
-		min-width: 3rem;
+		min-width: 4.25rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
 		padding: 0.35rem 0.75rem;
 		background: transparent;
 		color: var(--text);
@@ -54,5 +60,10 @@
 
 	.language-toggle:hover {
 		border-color: var(--text-faint);
+	}
+
+	.flag {
+		font-size: 0.85rem;
+		line-height: 1;
 	}
 </style>
