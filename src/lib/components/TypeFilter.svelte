@@ -1,25 +1,36 @@
 <script lang="ts">
 	import { WORK_TYPES } from '$lib/types/database';
 	import type { WorkType } from '$lib/types/database';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 
 	export type TypeFilterValue = 'all' | WorkType;
 
 	let { value = $bindable('all') } = $props<{ value: TypeFilterValue }>();
+	let translate = $state<(key: string) => string>(get(t));
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((translateFn) => {
+			translate = translateFn;
+		});
+
+		return unsubscribe;
+	});
 </script>
 
-<div class="type-filter" role="group" aria-label="Filtrar por tipo">
+<div class="type-filter" role="group" aria-label={translate('library.filters.ariaLabel')}>
 	<button type="button" class="chip" class:active={value === 'all'} onclick={() => (value = 'all')}>
-		Todas
+		{translate('library.filters.all')}
 	</button>
-
-	{#each WORK_TYPES as t (t.value)}
+	{#each WORK_TYPES as workType (workType.value)}
 		<button
 			type="button"
 			class="chip"
-			class:active={value === t.value}
-			onclick={() => (value = t.value)}
+			class:active={value === workType.value}
+			onclick={() => (value = workType.value)}
 		>
-			{t.label}
+			{translate(`workType.${workType.value}`)}
 		</button>
 	{/each}
 </div>
