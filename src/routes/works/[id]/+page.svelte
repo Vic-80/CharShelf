@@ -1,22 +1,48 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import { WORK_TYPE_LABELS } from '$lib/types/database';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { locale, t } from '$lib/i18n';
+	import type { Locale, TranslateParams } from '$lib/i18n/types';
 	import type { WorkType } from '$lib/types/database';
 
 	let { data } = $props<{ data: PageData }>();
 
-	// Defensive cast: guarantees a valid WorkType for indexing,
-	// even if type precision is lost during serialization
-	let typeLabel = $derived(WORK_TYPE_LABELS[data.work.type as WorkType]);
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
+	let currentLocale = $state<Locale>('en');
 
-	function formatDate(iso: string): string {
-		return new Date(iso).toLocaleDateString('es-ES', {
-			day: 'numeric',
-			month: 'long',
-			year: 'numeric'
+	onMount(() => {
+		const unsubscribeT = t.subscribe((value) => {
+			translate = value;
 		});
+
+		const unsubscribeLocale = locale.subscribe((value) => {
+			currentLocale = value;
+		});
+
+		return () => {
+			unsubscribeT();
+			unsubscribeLocale();
+		};
+	});
+
+	let typeLabel = $derived(translate(`workType.${data.work.type as WorkType}`));
+
+	function formatDate(iso: string, localeValue: Locale): string {
+		try {
+			return new Intl.DateTimeFormat(localeValue, {
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric'
+			}).format(new Date(iso));
+		} catch {
+			return iso;
+		}
 	}
+
+	let createdDate = $derived(formatDate(data.work.created_at, currentLocale));
+	let updatedDate = $derived(formatDate(data.work.updated_at, currentLocale));
 </script>
 
 <svelte:head>
@@ -24,14 +50,12 @@
 </svelte:head>
 
 <main class="work-detail">
-	<a href={resolve('/')} class="back-link">← Volver</a>
+	<a href={resolve('/')} class="back-link">← {translate('workDetail.back')}</a>
 
 	<article class="work-card">
 		<header class="work-header">
 			<span class="work-type">{typeLabel}</span>
-
 			<h1 class="work-title">{data.work.title}</h1>
-
 			<div class="work-meta">
 				{#if data.work.year}
 					<span class="work-year">{data.work.year}</span>
@@ -49,29 +73,29 @@
 					href={resolve('/works/[id]/edit', { id: data.work.id })}
 					class="btn btn-secondary btn-edit"
 				>
-					✎ Editar
+					✎ {translate('workDetail.edit')}
 				</a>
 			</div>
 		{/if}
 
 		{#if data.work.synopsis}
 			<section class="work-section">
-				<h2 class="section-title">Sinopsis</h2>
+				<h2 class="section-title">{translate('workDetail.synopsis')}</h2>
 				<p class="section-body">{data.work.synopsis}</p>
 			</section>
 		{/if}
 
 		{#if data.work.notes}
 			<section class="work-section">
-				<h2 class="section-title">Notas personales</h2>
+				<h2 class="section-title">{translate('workDetail.notes')}</h2>
 				<p class="section-body notes-body">{data.work.notes}</p>
 			</section>
 		{/if}
 
 		<footer class="work-footer">
-			<span>Agregada el {formatDate(data.work.created_at)}</span>
+			<span>{translate('workDetail.addedOn', { date: createdDate })}</span>
 			{#if data.work.updated_at !== data.work.created_at}
-				<span>· Actualizada el {formatDate(data.work.updated_at)}</span>
+				<span>· {translate('workDetail.updatedOn', { date: updatedDate })}</span>
 			{/if}
 		</footer>
 	</article>

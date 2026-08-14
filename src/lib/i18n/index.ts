@@ -319,6 +319,15 @@ const dictionaries: Record<Locale, Dictionary> = {
 		theme: {
 			toggleToDark: 'Switch to dark mode',
 			toggleToLight: 'Switch to light mode'
+		},
+
+		workDetail: {
+			back: 'Back',
+			edit: 'Edit',
+			synopsis: 'Synopsis',
+			notes: 'Personal notes',
+			addedOn: 'Added on {date}',
+			updatedOn: 'Updated on {date}'
 		}
 	},
 	es: {
@@ -637,6 +646,15 @@ const dictionaries: Record<Locale, Dictionary> = {
 		theme: {
 			toggleToDark: 'Cambiar a modo oscuro',
 			toggleToLight: 'Cambiar a modo claro'
+		},
+
+		workDetail: {
+			back: 'Volver',
+			edit: 'Editar',
+			synopsis: 'Sinopsis',
+			notes: 'Notas personales',
+			addedOn: 'Agregada el {date}',
+			updatedOn: 'Actualizada el {date}'
 		}
 	}
 };
