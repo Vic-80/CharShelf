@@ -2,12 +2,15 @@
 	import { supabase } from '$lib/supabase';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import type { User } from '@supabase/supabase-js';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
+	import type { User } from '@supabase/supabase-js';
 
 	let user = $state<User | null>(null);
 	let username = $state<string | null>(null);
 	let isSigningOut = $state(false);
+	let translate = $state<(key: string) => string>(get(t));
 
 	async function loadUsername(userId: string) {
 		const { data } = await supabase.from('profiles').select('username').eq('id', userId).single();
@@ -20,6 +23,7 @@
 			user = data.session?.user ?? null;
 			if (user) await loadUsername(user.id);
 		}
+
 		load();
 
 		const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -33,7 +37,14 @@
 			}, 0);
 		});
 
-		return () => sub.subscription.unsubscribe();
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return () => {
+			sub.subscription.unsubscribe();
+			unsubscribe();
+		};
 	});
 
 	async function handleSignOut() {
@@ -46,15 +57,14 @@
 {#if user}
 	<nav class="auth-nav">
 		<a href={resolve('/')} class="nav-logo">PaperShelf</a>
-
 		<div class="nav-actions">
 			{#if username}
 				<a href={resolve('/@[username]', { username })} class="nav-user">@{username}</a>
 			{/if}
 			<LanguageToggle />
-			<a href={resolve('/add')} class="nav-add">+ Agregar</a>
+			<a href={resolve('/add')} class="nav-add">{translate('nav.auth.addWork')}</a>
 			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
-				{isSigningOut ? 'Saliendo...' : 'Salir'}
+				{isSigningOut ? translate('nav.auth.signingOut') : translate('nav.auth.signOut')}
 			</button>
 		</div>
 	</nav>

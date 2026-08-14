@@ -96,6 +96,14 @@ const dictionaries: Record<Locale, Dictionary> = {
 				login: 'Log in',
 				rights: '© 2026 PaperShelf.'
 			}
+		},
+
+		nav: {
+			auth: {
+				addWork: '+ Add work',
+				signOut: 'Sign out',
+				signingOut: 'Signing out...'
+			}
 		}
 	},
 	es: {
@@ -189,6 +197,14 @@ const dictionaries: Record<Locale, Dictionary> = {
 				createAccount: 'Crear cuenta',
 				login: 'Iniciar sesión',
 				rights: '© 2026 PaperShelf.'
+			}
+		},
+
+		nav: {
+			auth: {
+				addWork: '+ Agregar',
+				signOut: 'Salir',
+				signingOut: 'Saliendo...'
 			}
 		}
 	}
