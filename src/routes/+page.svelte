@@ -1,21 +1,34 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { data } = $props<{ data: PageData }>();
+
+	let translate = $state<(key: string) => string>(get(t));
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 </script>
 
 <svelte:head>
-	<title>PaperShelf — Tu biblioteca personal</title>
+	<title>{translate('landing.meta.title')}</title>
 </svelte:head>
 
 <!-- ============ NAV ============ -->
 <header class="landing-nav">
 	<a href={resolve('/')} class="nav-logo">PaperShelf</a>
 	<nav class="nav-links">
-		<a href="#caracteristicas" class="nav-link">Características</a>
-		<a href="#como-funciona" class="nav-link">Cómo funciona</a>
+		<a href="#caracteristicas" class="nav-link">{translate('landing.nav.features')}</a>
+		<a href="#como-funciona" class="nav-link">{translate('landing.nav.howItWorks')}</a>
 	</nav>
 	<div class="nav-auth">
 		<LanguageToggle />
@@ -24,119 +37,113 @@
 				@{data.username}
 			</a>
 		{:else}
-			<a href={resolve('/auth/login')} class="nav-link">Iniciar sesión</a>
-			<a href={resolve('/auth/signup')} class="nav-cta">Crear cuenta</a>
+			<a href={resolve('/auth/login')} class="nav-link">{translate('landing.nav.login')}</a>
+			<a href={resolve('/auth/signup')} class="nav-cta">{translate('landing.nav.signup')}</a>
 		{/if}
 	</div>
 </header>
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-	<p class="hero-eyebrow">Tu biblioteca personal minimalista</p>
-	<h1 class="hero-title">Tu estantería,<br />hecha de texto.</h1>
-	<p class="hero-subtitle">
-		Convierte portadas de películas, series, anime, juegos y libros en arte ASCII a color. Una
-		colección pública y ligera.
-	</p>
-
+	<p class="hero-eyebrow">{translate('landing.hero.eyebrow')}</p>
+	<h1 class="hero-title">
+		{translate('landing.hero.titleLine1')}<br />
+		{translate('landing.hero.titleLine2')}
+	</h1>
+	<p class="hero-subtitle">{translate('landing.hero.subtitle')}</p>
 	<div class="hero-ctas">
 		{#if data.user}
 			<a
 				href={resolve('/@[username]', { username: data.username ?? '' })}
 				class="btn btn-primary btn-large"
 			>
-				Ir a mi biblioteca
+				{translate('landing.hero.goToLibrary')}
 			</a>
-			<a href={resolve('/add')} class="btn btn-secondary btn-large">+ Agregar obra</a>
+			<a href={resolve('/add')} class="btn btn-secondary btn-large">
+				{translate('landing.hero.addWork')}
+			</a>
 		{:else}
-			<a href={resolve('/auth/signup')} class="btn btn-primary btn-large">Comenzar ahora</a>
-			<a href="#como-funciona" class="btn btn-secondary btn-large">Ver cómo funciona</a>
+			<a href={resolve('/auth/signup')} class="btn btn-primary btn-large">
+				{translate('landing.hero.getStarted')}
+			</a>
+			<a href="#como-funciona" class="btn btn-secondary btn-large">
+				{translate('landing.hero.seeHowItWorks')}
+			</a>
 		{/if}
 	</div>
-
 	<div class="hero-stats">
 		<div class="stat">
-			<span class="stat-value">100%</span><span class="stat-label">en tu navegador</span>
+			<span class="stat-value">100%</span>
+			<span class="stat-label">{translate('landing.hero.statsBrowser')}</span>
 		</div>
 		<div class="stat">
-			<span class="stat-value">0</span><span class="stat-label">imágenes en servidores</span>
+			<span class="stat-value">0</span>
+			<span class="stat-label">{translate('landing.hero.statsImages')}</span>
 		</div>
 		<div class="stat">
-			<span class="stat-value">5</span><span class="stat-label">tipos de obra</span>
+			<span class="stat-value">5</span>
+			<span class="stat-label">{translate('landing.hero.statsTypes')}</span>
 		</div>
 	</div>
 </section>
 
 <!-- ============ FEATURES ============ -->
 <section id="caracteristicas" class="features">
-	<h2 class="section-heading">Todo lo que una estantería debe ser.</h2>
-	<p class="section-subheading">Usa una parte o todo. Integrado como una plataforma.</p>
-
+	<h2 class="section-heading">{translate('landing.features.heading')}</h2>
+	<p class="section-subheading">{translate('landing.features.subheading')}</p>
 	<div class="features-grid">
 		<article class="feature-card">
-			<h3 class="feature-title">Motor ASCII art</h3>
+			<h3 class="feature-title">{translate('landing.features.asciiEngineTitle')}</h3>
+			<p class="feature-text">{translate('landing.features.asciiEngineText')}</p>
+		</article>
+		<article class="feature-card">
+			<h3 class="feature-title">{translate('landing.features.publicLibraryTitle')}</h3>
 			<p class="feature-text">
-				Cada portada se convierte en pixel art de texto a color, generado píxel a píxel en tu
-				navegador.
+				{translate('landing.features.publicLibraryTextStart')}
+				<code class="inline-code">{translate('landing.features.publicLibraryCode')}</code>
+				{translate('landing.features.publicLibraryTextEnd')}
 			</p>
 		</article>
-
 		<article class="feature-card">
-			<h3 class="feature-title">Biblioteca pública</h3>
-			<p class="feature-text">
-				Tu colección vive en <code class="inline-code">/@username</code>, lista para compartirse y
-				visitarse.
-			</p>
+			<h3 class="feature-title">{translate('landing.features.privacyTitle')}</h3>
+			<p class="feature-text">{translate('landing.features.privacyText')}</p>
 		</article>
-
 		<article class="feature-card">
-			<h3 class="feature-title">Privacidad primero</h3>
-			<p class="feature-text">
-				Las imágenes nunca se suben. Solo se guarda el texto ASCII resultante.
-			</p>
+			<h3 class="feature-title">{translate('landing.features.authTitle')}</h3>
+			<p class="feature-text">{translate('landing.features.authText')}</p>
 		</article>
-
 		<article class="feature-card">
-			<h3 class="feature-title">Auth con RLS</h3>
-			<p class="feature-text">
-				Cuentas con email y contraseña, protegidas por Row Level Security de Supabase.
-			</p>
+			<h3 class="feature-title">{translate('landing.features.searchTitle')}</h3>
+			<p class="feature-text">{translate('landing.features.searchText')}</p>
 		</article>
-
 		<article class="feature-card">
-			<h3 class="feature-title">Búsqueda y filtros</h3>
-			<p class="feature-text">Encuentra cualquier obra por título o por tipo al instante.</p>
-		</article>
-
-		<article class="feature-card">
-			<h3 class="feature-title">ASCII ajustable</h3>
-			<p class="feature-text">
-				Columnas, contraste, set de caracteres e inversión de color, en tiempo real.
-			</p>
+			<h3 class="feature-title">{translate('landing.features.adjustableTitle')}</h3>
+			<p class="feature-text">{translate('landing.features.adjustableText')}</p>
 		</article>
 	</div>
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
 <section id="como-funciona" class="how">
-	<h2 class="section-heading">De imagen a estantería en tres pasos.</h2>
-
+	<h2 class="section-heading">{translate('landing.how.heading')}</h2>
 	<div class="how-grid">
 		<div class="how-step">
 			<span class="how-number">1</span>
-			<h3 class="feature-title">Sube una imagen</h3>
-			<p class="feature-text">Elige la portada de tu obra. Se procesa localmente, sin subirse.</p>
+			<h3 class="feature-title">{translate('landing.how.uploadTitle')}</h3>
+			<p class="feature-text">{translate('landing.how.uploadText')}</p>
 		</div>
 		<div class="how-step">
 			<span class="how-number">2</span>
-			<h3 class="feature-title">Ajusta el ASCII</h3>
-			<p class="feature-text">Mueve columnas, contraste y colores hasta que se vea perfecto.</p>
+			<h3 class="feature-title">{translate('landing.how.adjustTitle')}</h3>
+			<p class="feature-text">{translate('landing.how.adjustText')}</p>
 		</div>
 		<div class="how-step">
 			<span class="how-number">3</span>
-			<h3 class="feature-title">Comparte tu estantería</h3>
+			<h3 class="feature-title">{translate('landing.how.shareTitle')}</h3>
 			<p class="feature-text">
-				Tu biblioteca pública queda lista en <code class="inline-code">/@username</code>.
+				{translate('landing.how.shareTextStart')}
+				<code class="inline-code">{translate('landing.how.shareCode')}</code>
+				{translate('landing.how.shareTextEnd')}
 			</p>
 		</div>
 	</div>
@@ -147,31 +154,32 @@
 	<div class="footer-grid">
 		<div class="footer-col">
 			<span class="footer-logo">PaperShelf</span>
-			<p class="footer-tag">Una biblioteca personal minimalista, hecha de texto.</p>
+			<p class="footer-tag">{translate('landing.footer.tagline')}</p>
 		</div>
-
 		<div class="footer-col">
-			<span class="footer-heading">Producto</span>
-			<a href="#caracteristicas" class="footer-link">Características</a>
-			<a href="#como-funciona" class="footer-link">Cómo funciona</a>
+			<span class="footer-heading">{translate('landing.footer.product')}</span>
+			<a href="#caracteristicas" class="footer-link">{translate('landing.footer.features')}</a>
+			<a href="#como-funciona" class="footer-link">{translate('landing.footer.howItWorks')}</a>
 		</div>
-
 		<div class="footer-col">
-			<span class="footer-heading">Cuenta</span>
+			<span class="footer-heading">{translate('landing.footer.account')}</span>
 			{#if data.user}
-				<a href={resolve('/@[username]', { username: data.username ?? '' })} class="footer-link"
-					>Mi biblioteca</a
-				>
-				<a href={resolve('/add')} class="footer-link">Agregar obra</a>
+				<a href={resolve('/@[username]', { username: data.username ?? '' })} class="footer-link">
+					{translate('landing.footer.myLibrary')}
+				</a>
+				<a href={resolve('/add')} class="footer-link">{translate('landing.footer.addWork')}</a>
 			{:else}
-				<a href={resolve('/auth/signup')} class="footer-link">Crear cuenta</a>
-				<a href={resolve('/auth/login')} class="footer-link">Iniciar sesión</a>
+				<a href={resolve('/auth/signup')} class="footer-link">
+					{translate('landing.footer.createAccount')}
+				</a>
+				<a href={resolve('/auth/login')} class="footer-link">
+					{translate('landing.footer.login')}
+				</a>
 			{/if}
 		</div>
 	</div>
-
 	<div class="footer-bottom">
-		<span>© 2026 PaperShelf.</span>
+		<span>{translate('landing.footer.rights')}</span>
 	</div>
 </footer>
 
