@@ -185,6 +185,37 @@ const dictionaries: Record<Locale, Dictionary> = {
 				available: 'Available',
 				taken: 'Already in use'
 			}
+		},
+
+		library: {
+			subtitle: {
+				empty: 'You have not added any works yet.',
+				one: '{count} work in your collection.',
+				other: '{count} works in your collection.',
+				filteredOne: '{visible} of {total} works matches.',
+				filteredOther: '{visible} of {total} works match.'
+			},
+			searchPlaceholder: 'Search by title…',
+			searchAriaLabel: 'Search works by title',
+			sortLabel: 'Sort by',
+			sort: {
+				added: 'Date added',
+				updated: 'Last updated',
+				title: 'Title',
+				year: 'Year'
+			},
+			noResults: 'No results',
+			filters: {
+				ariaLabel: 'Filter by type',
+				all: 'All'
+			}
+		},
+		workType: {
+			movie: 'Movie',
+			series: 'Series',
+			anime: 'Anime',
+			game: 'Game',
+			book: 'Book'
 		}
 	},
 	es: {
@@ -369,6 +400,37 @@ const dictionaries: Record<Locale, Dictionary> = {
 				available: 'Disponible',
 				taken: 'Ya está en uso'
 			}
+		},
+
+		library: {
+			subtitle: {
+				empty: 'Aún no has agregado obras.',
+				one: '{count} obra en tu colección.',
+				other: '{count} obras en tu colección.',
+				filteredOne: '{visible} de {total} obras coincide.',
+				filteredOther: '{visible} de {total} obras coinciden.'
+			},
+			searchPlaceholder: 'Buscar por título…',
+			searchAriaLabel: 'Buscar obras por título',
+			sortLabel: 'Ordenar por',
+			sort: {
+				added: 'Fecha agregada',
+				updated: 'Última actualización',
+				title: 'Título',
+				year: 'Año'
+			},
+			noResults: 'Sin resultados',
+			filters: {
+				ariaLabel: 'Filtrar por tipo',
+				all: 'Todas'
+			}
+		},
+		workType: {
+			movie: 'Película',
+			series: 'Serie',
+			anime: 'Anime',
+			game: 'Juego',
+			book: 'Libro'
 		}
 	}
 };
