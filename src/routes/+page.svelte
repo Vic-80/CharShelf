@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { data } = $props<{ data: PageData }>();
 </script>
@@ -12,13 +13,12 @@
 <!-- ============ NAV ============ -->
 <header class="landing-nav">
 	<a href={resolve('/')} class="nav-logo">PaperShelf</a>
-
 	<nav class="nav-links">
 		<a href="#caracteristicas" class="nav-link">Características</a>
 		<a href="#como-funciona" class="nav-link">Cómo funciona</a>
 	</nav>
-
 	<div class="nav-auth">
+		<LanguageToggle />
 		{#if data.user}
 			<a href={resolve('/@[username]', { username: data.username ?? '' })} class="nav-cta">
 				@{data.username}

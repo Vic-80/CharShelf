@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import type { User } from '@supabase/supabase-js';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let user = $state<User | null>(null);
 	let username = $state<string | null>(null);
@@ -50,9 +51,8 @@
 			{#if username}
 				<a href={resolve('/@[username]', { username })} class="nav-user">@{username}</a>
 			{/if}
-
+			<LanguageToggle />
 			<a href={resolve('/add')} class="nav-add">+ Agregar</a>
-
 			<button class="nav-signout" onclick={handleSignOut} disabled={isSigningOut}>
 				{isSigningOut ? 'Saliendo...' : 'Salir'}
 			</button>
