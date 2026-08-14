@@ -281,6 +281,44 @@ const dictionaries: Record<Locale, Dictionary> = {
 			subtitle: 'Modify the details of your work.',
 			submit: 'Save changes',
 			success: 'Changes saved!'
+		},
+
+		ascii: {
+			controls: {
+				columns: 'Columns: {count}',
+				contrast: 'Contrast: {value}',
+				charset: 'Character set',
+				invertColors: 'Invert colors'
+			},
+			charset: {
+				default: 'Default',
+				detailed: 'Detailed',
+				blocks: 'Blocks',
+				binary: 'Binary',
+				minimal: 'Minimal'
+			},
+			preview: {
+				processing: 'Processing image in canvas…',
+				finalPreview: 'Final preview',
+				savedHint: 'This is how it will be saved in your library',
+				ariaLabel: 'Color ASCII preview'
+			}
+		},
+		uploader: {
+			previewAlt: 'Cover preview',
+			remove: 'Remove',
+			reading: 'Reading image...',
+			uploadText: 'Upload cover image',
+			uploadHint: 'JPG, PNG, WEBP or GIF · Max. {max}MB',
+			errors: {
+				unsupportedFormat: 'Unsupported format. Use JPG, PNG, WEBP or GIF.',
+				tooLarge: 'Image too large ({size}MB). Maximum {max}MB.',
+				readError: 'Error reading the file. Please try again.'
+			}
+		},
+		theme: {
+			toggleToDark: 'Switch to dark mode',
+			toggleToLight: 'Switch to light mode'
 		}
 	},
 	es: {
@@ -561,6 +599,44 @@ const dictionaries: Record<Locale, Dictionary> = {
 			subtitle: 'Modifica los detalles de tu obra.',
 			submit: 'Guardar cambios',
 			success: '¡Cambios guardados!'
+		},
+
+		ascii: {
+			controls: {
+				columns: 'Columnas: {count}',
+				contrast: 'Contraste: {value}',
+				charset: 'Set de caracteres',
+				invertColors: 'Invertir colores'
+			},
+			charset: {
+				default: 'Predeterminado',
+				detailed: 'Detallado',
+				blocks: 'Bloques',
+				binary: 'Binario',
+				minimal: 'Mínimo'
+			},
+			preview: {
+				processing: 'Procesando imagen en el canvas…',
+				finalPreview: 'Vista previa final',
+				savedHint: 'Así se guardará en tu biblioteca',
+				ariaLabel: 'Vista previa ASCII a color'
+			}
+		},
+		uploader: {
+			previewAlt: 'Vista previa de la portada',
+			remove: 'Quitar',
+			reading: 'Leyendo imagen...',
+			uploadText: 'Subir imagen de portada',
+			uploadHint: 'JPG, PNG, WEBP o GIF · Máx. {max}MB',
+			errors: {
+				unsupportedFormat: 'Formato no soportado. Usa JPG, PNG, WEBP o GIF.',
+				tooLarge: 'Imagen muy pesada ({size}MB). Máximo {max}MB.',
+				readError: 'Error al leer el archivo. Intenta de nuevo.'
+			}
+		},
+		theme: {
+			toggleToDark: 'Cambiar a modo oscuro',
+			toggleToLight: 'Cambiar a modo claro'
 		}
 	}
 };
