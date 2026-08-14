@@ -5,16 +5,29 @@
 	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
 	import { applyFilters, sortWorks } from '$lib/utils/search';
 	import type { SortKey } from '$lib/utils/search';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import type { TranslateParams } from '$lib/i18n/types';
 
 	let searchQuery = $state('');
 	let typeFilter = $state<TypeFilterValue>('all');
 	let sortKey = $state<SortKey>('added');
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
+
 	let { data } = $props<{ data: PageData }>();
 
 	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
 	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
-
 	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 
 	function handleSortChange(event: Event) {
 		sortKey = (event.currentTarget as HTMLSelectElement).value as SortKey;
@@ -30,11 +43,23 @@
 		<h1 class="library-title">@{data.profile.username}</h1>
 		<p class="library-subtitle">
 			{#if isFiltering}
-				{filteredWorks.length} de {data.works.length} obras coinciden.
+				{#if filteredWorks.length === 1}
+					{translate('library.subtitle.filteredOne', {
+						visible: filteredWorks.length,
+						total: data.works.length
+					})}
+				{:else}
+					{translate('library.subtitle.filteredOther', {
+						visible: filteredWorks.length,
+						total: data.works.length
+					})}
+				{/if}
 			{:else if data.works.length === 0}
-				Aún no has agregado obras.
+				{translate('library.subtitle.empty')}
+			{:else if data.works.length === 1}
+				{translate('library.subtitle.one', { count: data.works.length })}
 			{:else}
-				{data.works.length} {data.works.length === 1 ? 'obra' : 'obras'} en tu colección.
+				{translate('library.subtitle.other', { count: data.works.length })}
 			{/if}
 		</p>
 	</header>
@@ -45,37 +70,35 @@
 				<input
 					type="search"
 					class="form-input search-input"
-					placeholder="Buscar por título…"
+					placeholder={translate('library.searchPlaceholder')}
 					bind:value={searchQuery}
-					aria-label="Buscar obras por título"
+					aria-label={translate('library.searchAriaLabel')}
 				/>
 			</div>
-
 			<TypeFilter bind:value={typeFilter} />
-
 			<div class="sort-control">
-				<label for="sort" class="form-label">Ordenar por</label>
+				<label for="sort" class="form-label">{translate('library.sortLabel')}</label>
 				<select
 					id="sort"
 					class="form-input sort-select"
 					value={sortKey}
 					onchange={handleSortChange}
 				>
-					<option value="added">Fecha agregada</option>
-					<option value="updated">Última actualización</option>
-					<option value="title">Título</option>
-					<option value="year">Año</option>
+					<option value="added">{translate('library.sort.added')}</option>
+					<option value="updated">{translate('library.sort.updated')}</option>
+					<option value="title">{translate('library.sort.title')}</option>
+					<option value="year">{translate('library.sort.year')}</option>
 				</select>
 			</div>
 		</div>
 	{/if}
 
 	{#if data.works.length === 0}
-		<!-- empty states existentes (owner / visitante) sin cambios -->
+		<!-- existing empty states (owner / visitor) unchanged -->
 	{:else if filteredWorks.length === 0}
 		<div class="empty-state">
 			<div class="empty-icon">🔍</div>
-			<h2 class="empty-title">Sin resultados</h2>
+			<h2 class="empty-title">{translate('library.noResults')}</h2>
 		</div>
 	{:else}
 		<div class="works-grid">

@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { WORK_TYPE_LABELS } from '$lib/types/database';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { locale, t } from '$lib/i18n';
+	import type { Locale } from '$lib/i18n/types';
 	import type { WorkType } from '$lib/types/database';
 
 	interface WorkSummary {
@@ -14,19 +17,52 @@
 
 	let { work }: { work: WorkSummary } = $props();
 
-	function formatRelativeDate(iso: string): string {
+	let translate = $state<(key: string) => string>(get(t));
+	let currentLocale = $state<Locale>('en');
+
+	type RelativeUnit = 'day' | 'week' | 'month' | 'year';
+
+	onMount(() => {
+		const unsubscribeT = t.subscribe((translateFn) => {
+			translate = translateFn;
+		});
+
+		const unsubscribeLocale = locale.subscribe((value) => {
+			currentLocale = value;
+		});
+
+		return () => {
+			unsubscribeT();
+			unsubscribeLocale();
+		};
+	});
+
+	function getRelativeTimeParts(iso: string): { value: number; unit: RelativeUnit } {
 		const date = new Date(iso);
 		const now = new Date();
 		const diffMs = now.getTime() - date.getTime();
 		const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-		if (diffDays === 0) return 'Hoy';
-		if (diffDays === 1) return 'Ayer';
-		if (diffDays < 7) return `Hace ${diffDays} días`;
-		if (diffDays < 30) return `Hace ${Math.floor(diffDays / 7)} semanas`;
-		if (diffDays < 365) return `Hace ${Math.floor(diffDays / 30)} meses`;
-		return `Hace ${Math.floor(diffDays / 365)} años`;
+		if (diffDays <= 0) return { value: 0, unit: 'day' };
+		if (diffDays < 7) return { value: -diffDays, unit: 'day' };
+		if (diffDays < 30) return { value: -Math.floor(diffDays / 7), unit: 'week' };
+		if (diffDays < 365) return { value: -Math.floor(diffDays / 30), unit: 'month' };
+
+		return { value: -Math.floor(diffDays / 365), unit: 'year' };
 	}
+
+	function formatRelativeDate(iso: string, localeValue: Locale): string {
+		try {
+			const rtf = new Intl.RelativeTimeFormat(localeValue, { numeric: 'auto' });
+			const { value, unit } = getRelativeTimeParts(iso);
+			return rtf.format(value, unit);
+		} catch {
+			return iso;
+		}
+	}
+
+	let typeLabel = $derived(translate(`workType.${work.type}`));
+	let relativeDate = $derived(formatRelativeDate(work.created_at, currentLocale));
 </script>
 
 <a href={resolve('/works/[id]', { id: work.id })} class="work-card">
@@ -38,7 +74,7 @@
 	{/if}
 
 	<header class="card-header">
-		<span class="card-type">{WORK_TYPE_LABELS[work.type]}</span>
+		<span class="card-type">{typeLabel}</span>
 		{#if work.year}
 			<span class="card-year">{work.year}</span>
 		{/if}
@@ -47,7 +83,7 @@
 	<h3 class="card-title">{work.title}</h3>
 
 	<footer class="card-footer">
-		<span class="card-date">{formatRelativeDate(work.created_at)}</span>
+		<span class="card-date">{relativeDate}</span>
 	</footer>
 </a>
 

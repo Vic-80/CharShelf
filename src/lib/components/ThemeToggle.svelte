@@ -1,19 +1,31 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 
 	type Theme = 'light' | 'dark';
 
 	let theme = $state<Theme>('light');
+	let translate = $state<(key: string) => string>(get(t));
 
 	function getCurrentTheme(): Theme {
 		if (typeof window === 'undefined') return 'light';
+
 		const stored = localStorage.getItem('theme');
+
 		if (stored === 'light' || stored === 'dark') return stored;
+
 		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 	}
 
 	onMount(() => {
 		theme = getCurrentTheme();
+
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
 	});
 
 	function toggle() {
@@ -22,7 +34,9 @@
 		document.documentElement.dataset.theme = theme;
 	}
 
-	let label = $derived(theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+	let label = $derived(
+		theme === 'light' ? translate('theme.toggleToDark') : translate('theme.toggleToLight')
+	);
 </script>
 
 <button type="button" class="theme-toggle" onclick={toggle} aria-label={label} title={label}>

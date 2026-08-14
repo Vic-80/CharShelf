@@ -1,49 +1,40 @@
 <script lang="ts">
 	import { supabase } from '$lib/supabase';
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 
-	// ============================================
-	// STATE
-	// ============================================
 	let username = $state('');
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let availabilityStatus = $state<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
 	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+	let translate = $state<(key: string) => string>(get(t));
 
-	// ============================================
-	// VALIDATION
-	// ============================================
 	function validateUsername(value: string): { valid: boolean; message?: string } {
 		if (!value.trim()) {
-			return { valid: false, message: 'El username es obligatorio' };
+			return { valid: false, message: 'auth.validation.usernameRequired' };
 		}
 
 		if (value.length < 3) {
-			return { valid: false, message: 'Mínimo 3 caracteres' };
+			return { valid: false, message: 'auth.validation.usernameMin' };
 		}
 
 		if (value.length > 30) {
-			return { valid: false, message: 'Máximo 30 caracteres' };
+			return { valid: false, message: 'auth.validation.usernameMax' };
 		}
 
-		// Only lowercase alphanumeric, underscores, hyphens
-		// Must start with alphanumeric
 		const usernameRegex = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 		if (!usernameRegex.test(value)) {
 			return {
 				valid: false,
-				message:
-					'Solo minúsculas, números, guiones y guiones bajos. Debe empezar con letra o número.'
+				message: 'auth.validation.usernameFormat'
 			};
 		}
 
 		return { valid: true };
 	}
 
-	// ============================================
-	// CHECK AVAILABILITY (debounced)
-	// ============================================
 	async function checkAvailability(value: string) {
 		const validation = validateUsername(value);
 
@@ -67,7 +58,7 @@
 
 			if (data) {
 				availabilityStatus = 'taken';
-				errorMessage = 'Este username ya está en uso';
+				errorMessage = 'auth.validation.usernameTaken';
 			} else {
 				availabilityStatus = 'available';
 				errorMessage = '';
@@ -75,18 +66,15 @@
 		} catch (err) {
 			console.error('Error checking username:', err);
 			availabilityStatus = 'invalid';
-			errorMessage = 'Error al verificar disponibilidad';
+			errorMessage = 'auth.validation.usernameCheckError';
 		}
 	}
 
 	function handleUsernameInput() {
-		// Clear previous timeout
 		if (debounceTimeout) clearTimeout(debounceTimeout);
 
-		// Normalize to lowercase
 		username = username.toLowerCase();
 
-		// Debounce the check
 		debounceTimeout = setTimeout(() => {
 			if (username.length >= 3) {
 				checkAvailability(username);
@@ -103,14 +91,11 @@
 		}, 500);
 	}
 
-	// ============================================
-	// SUBMIT HANDLER
-	// ============================================
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
 
 		if (availabilityStatus !== 'available') {
-			errorMessage = 'Elige un username válido y disponible';
+			errorMessage = 'auth.validation.usernameChooseAvailable';
 			return;
 		}
 
@@ -123,7 +108,7 @@
 			} = await supabase.auth.getUser();
 
 			if (!user) {
-				errorMessage = 'No estás autenticado';
+				errorMessage = 'auth.validation.notAuthenticated';
 				return;
 			}
 
@@ -134,8 +119,7 @@
 
 			if (error) {
 				if (error.code === '23505') {
-					// Unique violation
-					errorMessage = 'Este username ya fue tomado. Elige otro.';
+					errorMessage = 'auth.validation.usernameTaken';
 					availabilityStatus = 'taken';
 				} else {
 					throw error;
@@ -143,49 +127,48 @@
 				return;
 			}
 
-			// Success! Full navigation to the library.
-			// window.location.href is used instead of goto() because the
-			// dynamic /@username route doesn't exist yet (Issue #23),
-			// so resolve() cannot verify it at compile time.
 			window.location.href = `/@${username.toLowerCase()}`;
 		} catch (err) {
 			console.error('Error updating username:', err);
-			errorMessage = 'Ocurrió un error. Intenta de nuevo.';
+			errorMessage = 'auth.errors.unexpected';
 		} finally {
 			isLoading = false;
 		}
 	}
 
-	// ============================================
-	// CLEANUP
-	// ============================================
 	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
 		return () => {
 			if (debounceTimeout) clearTimeout(debounceTimeout);
+			unsubscribe();
 		};
 	});
 </script>
 
 <svelte:head>
-	<title>Elige tu username — PaperShelf</title>
+	<title>{translate('auth.username.metaTitle')}</title>
 </svelte:head>
 
 <div class="username-content">
-	<h1 class="page-title">Elige tu username</h1>
+	<h1 class="page-title">{translate('auth.username.title')}</h1>
 	<p class="page-subtitle">
-		Este será tu identificador público: <code class="url-preview">/@{username || 'username'}</code>
+		{translate('auth.username.subtitleStart')}
+		<code class="url-preview">/@{username || translate('auth.username.placeholder')}</code>
 	</p>
 
 	{#if errorMessage}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{errorMessage}</span>
+			<span>{translate(errorMessage)}</span>
 		</div>
 	{/if}
 
 	<form onsubmit={handleSubmit} class="stack-form" novalidate>
 		<div class="form-group">
-			<label for="username" class="form-label">Username</label>
+			<label for="username" class="form-label">{translate('auth.common.username')}</label>
 			<input
 				type="text"
 				id="username"
@@ -201,19 +184,18 @@
 				spellcheck="false"
 				autocapitalize="none"
 			/>
-
 			<div class="status-indicator">
 				{#if availabilityStatus === 'checking'}
 					<span class="status-text checking">
 						<span class="spinner small"></span>
-						Verificando disponibilidad...
+						{translate('auth.username.checking')}
 					</span>
 				{:else if availabilityStatus === 'available'}
-					<span class="status-text available">✓ Disponible</span>
+					<span class="status-text available">✓ {translate('auth.username.available')}</span>
 				{:else if availabilityStatus === 'taken'}
-					<span class="status-text taken">✕ Ya está en uso</span>
+					<span class="status-text taken">✕ {translate('auth.username.taken')}</span>
 				{:else if availabilityStatus === 'invalid' && errorMessage}
-					<span class="status-text invalid">⚠ {errorMessage}</span>
+					<span class="status-text invalid">⚠ {translate(errorMessage)}</span>
 				{/if}
 			</div>
 		</div>
@@ -224,9 +206,11 @@
 			disabled={isLoading || availabilityStatus !== 'available'}
 		>
 			{#if isLoading}
-				<span class="btn-loading"><span class="spinner"></span>Guardando...</span>
+				<span class="btn-loading"
+					><span class="spinner"></span>{translate('auth.username.submitting')}</span
+				>
 			{:else}
-				Continuar
+				{translate('auth.username.submit')}
 			{/if}
 		</button>
 	</form>

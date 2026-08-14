@@ -7,35 +7,38 @@
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import type { TranslateParams } from '$lib/i18n/types';
 
 	let { data } = $props<{ data: PageData }>();
 
-	// ============================================
-	// PREFILLED FORM STATE
-	// (Captures initial values; intentional for edit forms)
-	// ============================================
 	let title = $state(data.work.title);
 	let type = $state<WorkType>(data.work.type);
 	let year = $state<number | ''>(data.work.year ?? '');
 	let synopsis = $state(data.work.synopsis ?? '');
 	let notes = $state(data.work.notes ?? '');
-	// ASCII state (initialized from the saved work)
+
 	let asciiHtml = $state<string | null>(data.work.ascii_art);
 	let asciiMeta = $state<AsciiMetadata | null>(data.work.ascii_metadata);
 
-	// ============================================
-	// UI STATE
-	// ============================================
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let successMessage = $state('');
 	let showDeleteModal = $state(false);
 	let isDeleting = $state(false);
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
-	// ============================================
-	// VALIDATION
-	// ============================================
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
+
 	function validateForm(): boolean {
 		fieldErrors = {
 			title: validateTitle(title) ?? undefined,
@@ -44,12 +47,8 @@
 		return !fieldErrors.title && !fieldErrors.year;
 	}
 
-	// ============================================
-	// SUBMIT HANDLER (UPDATE)
-	// ============================================
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
-
 		errorMessage = '';
 		successMessage = '';
 
@@ -76,14 +75,14 @@
 				return;
 			}
 
-			successMessage = '¡Cambios guardados!';
+			successMessage = 'editWork.success';
 
 			setTimeout(() => {
 				window.location.href = `/works/${data.work.id}`;
 			}, 800);
 		} catch (err) {
 			console.error('Error updating work:', err);
-			errorMessage = 'Ocurrió un error inesperado. Intenta de nuevo.';
+			errorMessage = 'workForm.errors.unexpected';
 		} finally {
 			isLoading = false;
 		}
@@ -94,9 +93,6 @@
 		asciiMeta = metadata;
 	}
 
-	// ============================================
-	// DELETE HANDLER
-	// ============================================
 	async function handleDelete() {
 		isDeleting = true;
 		errorMessage = '';
@@ -110,11 +106,10 @@
 				return;
 			}
 
-			// Redirect to home (user's library will be at /@username in Issue #23)
 			window.location.href = '/';
 		} catch (err) {
 			console.error('Error deleting work:', err);
-			errorMessage = 'Ocurrió un error al eliminar la obra.';
+			errorMessage = 'workForm.errors.deleteFailed';
 			showDeleteModal = false;
 		} finally {
 			isDeleting = false;
@@ -131,31 +126,33 @@
 </script>
 
 <svelte:head>
-	<title>Editar: {data.work.title} — PaperShelf</title>
+	<title>{translate('editWork.metaTitle', { title: data.work.title })}</title>
 </svelte:head>
 
 <main class="edit-container">
 	<div class="edit-card">
-		<h1 class="page-title">Editar obra</h1>
-		<p class="page-subtitle">Modifica los detalles de tu obra.</p>
+		<h1 class="page-title">{translate('editWork.title')}</h1>
+		<p class="page-subtitle">{translate('editWork.subtitle')}</p>
 
 		{#if successMessage}
 			<div class="alert alert-success" role="alert">
 				<span class="alert-icon">✓</span>
-				<span>{successMessage}</span>
+				<span>{translate(successMessage)}</span>
 			</div>
 		{/if}
 
 		{#if errorMessage}
 			<div class="alert alert-error" role="alert">
 				<span class="alert-icon">✕</span>
-				<span>{errorMessage}</span>
+				<span>{translate(errorMessage)}</span>
 			</div>
 		{/if}
 
 		<form onsubmit={handleSubmit} class="stack-form" novalidate>
 			<div class="form-group">
-				<label for="title" class="form-label">Título *</label>
+				<label for="title" class="form-label">
+					{translate('workForm.fields.title')} *
+				</label>
 				<input
 					type="text"
 					id="title"
@@ -167,12 +164,12 @@
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.title}
-					<span class="field-error">{fieldErrors.title}</span>
+					<span class="field-error">{translate(fieldErrors.title)}</span>
 				{/if}
 			</div>
 
 			<div class="form-group">
-				<label for="type" class="form-label">Tipo *</label>
+				<label for="type" class="form-label">{translate('workForm.fields.type')} *</label>
 				<select
 					id="type"
 					name="type"
@@ -182,13 +179,15 @@
 					disabled={isLoading}
 				>
 					{#each WORK_TYPES as workType (workType.value)}
-						<option value={workType.value}>{workType.label}</option>
+						<option value={workType.value}>
+							{translate(`workType.${workType.value}`)}
+						</option>
 					{/each}
 				</select>
 			</div>
 
 			<div class="form-group">
-				<label for="year" class="form-label">Año</label>
+				<label for="year" class="form-label">{translate('workForm.fields.year')}</label>
 				<input
 					type="number"
 					id="year"
@@ -201,12 +200,12 @@
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.year}
-					<span class="field-error">{fieldErrors.year}</span>
+					<span class="field-error">{translate(fieldErrors.year)}</span>
 				{/if}
 			</div>
 
 			<div class="form-group">
-				<label for="synopsis" class="form-label">Sinopsis</label>
+				<label for="synopsis" class="form-label">{translate('workForm.fields.synopsis')}</label>
 				<textarea
 					id="synopsis"
 					name="synopsis"
@@ -217,7 +216,7 @@
 			</div>
 
 			<div class="form-group">
-				<label for="notes" class="form-label">Notas personales</label>
+				<label for="notes" class="form-label">{translate('workForm.fields.notes')}</label>
 				<textarea
 					id="notes"
 					name="notes"
@@ -227,54 +226,50 @@
 					disabled={isLoading}></textarea>
 			</div>
 
-			<!-- ASCII Art (Edit) -->
 			<div class="form-group">
-				<span class="form-label">Portada (ASCII art)</span>
+				<span class="form-label">{translate('workForm.fields.cover')}</span>
 				<AsciiEditor
 					initialHtml={data.work.ascii_art}
 					initialMetadata={data.work.ascii_metadata ?? {}}
 					onChange={handleAsciiChange}
 				/>
-				<span class="field-hint">
-					Para regenerar el ASCII, vuelve a subir la imagen. Los parámetros se precargan de tu
-					última configuración.
-				</span>
+				<span class="field-hint">{translate('workForm.hints.coverEdit')}</span>
 			</div>
 
 			<div class="form-actions">
 				<button type="submit" class="btn-submit" disabled={isLoading}>
 					{#if isLoading}
-						<span class="btn-loading"><span class="spinner"></span>Guardando...</span>
+						<span class="btn-loading"
+							><span class="spinner"></span>{translate('workForm.buttons.saving')}</span
+						>
 					{:else}
-						Guardar cambios
+						{translate('editWork.submit')}
 					{/if}
 				</button>
-
 				<a href={resolve('/works/[id]', { id: data.work.id })} class="btn btn-secondary btn-cancel">
-					Cancelar
+					{translate('common.cancel')}
 				</a>
 			</div>
 		</form>
 
-		<!-- Delete Section -->
 		<div class="delete-section">
 			<button type="button" class="btn-delete" onclick={openDeleteModal} disabled={isLoading}>
-				🗑️ Eliminar esta obra
+				🗑️ {translate('workForm.delete.button')}
 			</button>
 		</div>
 	</div>
 </main>
 
-<!-- Delete Confirmation Modal -->
 {#if showDeleteModal}
 	<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
 		<div class="modal-content">
-			<h2 id="delete-modal-title" class="modal-title">¿Eliminar esta obra?</h2>
+			<h2 id="delete-modal-title" class="modal-title">
+				{translate('workForm.delete.title')}
+			</h2>
 			<p class="modal-text">
-				Estás a punto de eliminar <strong>"{data.work.title}"</strong>. Esta acción no se puede
-				deshacer.
+				{translate('workForm.delete.textStart')}
+				<strong>"{data.work.title}"</strong>{translate('workForm.delete.textEnd')}
 			</p>
-
 			<div class="modal-actions">
 				<button
 					type="button"
@@ -282,13 +277,15 @@
 					onclick={closeDeleteModal}
 					disabled={isDeleting}
 				>
-					Cancelar
+					{translate('common.cancel')}
 				</button>
 				<button type="button" class="btn btn-danger" onclick={handleDelete} disabled={isDeleting}>
 					{#if isDeleting}
-						<span class="btn-loading"><span class="spinner"></span>Eliminando...</span>
+						<span class="btn-loading"
+							><span class="spinner"></span>{translate('workForm.delete.deleting')}</span
+						>
 					{:else}
-						Sí, eliminar
+						{translate('workForm.delete.confirm')}
 					{/if}
 				</button>
 			</div>

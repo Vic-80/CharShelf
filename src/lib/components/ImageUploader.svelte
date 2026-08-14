@@ -1,51 +1,68 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import type { TranslateParams } from '$lib/i18n/types';
+
 	let { onImageSelected }: { onImageSelected?: (file: File | null, dataUrl: string) => void } =
 		$props();
 
-	// ============================================
-	// STATE
-	// ============================================
 	let previewUrl = $state<string | null>(null);
 	let fileName = $state('');
-	let errorMessage = $state('');
+	let errorKey = $state('');
+	let errorParams = $state<TranslateParams | undefined>(undefined);
 	let isLoading = $state(false);
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
-	// ============================================
-	// CONSTANTS
-	// ============================================
 	const MAX_SIZE_MB = 5;
 	const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 	const ACCEPT_ATTR = ACCEPTED_TYPES.join(',');
 
-	// ============================================
-	// FILE HANDLER
-	// ============================================
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
+
+	function setError(key: string, params?: TranslateParams) {
+		errorKey = key;
+		errorParams = params;
+	}
+
+	function clearError() {
+		errorKey = '';
+		errorParams = undefined;
+	}
+
 	function handleFileChange(event: Event) {
 		const input = event.target as HTMLInputElement;
 		const file = input.files?.[0];
 
 		if (!file) return;
 
-		errorMessage = '';
+		clearError();
 
-		// Validate type
 		if (!ACCEPTED_TYPES.includes(file.type)) {
-			errorMessage = 'Formato no soportado. Usa JPG, PNG, WEBP o GIF.';
+			setError('uploader.errors.unsupportedFormat');
 			input.value = '';
 			return;
 		}
 
-		// Validate size
 		const sizeMB = file.size / (1000 * 1000);
+
 		if (sizeMB > MAX_SIZE_MB) {
-			errorMessage = `Imagen muy pesada (${sizeMB.toFixed(1)}MB). Máximo ${MAX_SIZE_MB}MB.`;
+			setError('uploader.errors.tooLarge', {
+				size: sizeMB.toFixed(1),
+				max: MAX_SIZE_MB
+			});
 			input.value = '';
 			return;
 		}
 
 		isLoading = true;
 
-		// Read file as DataURL (used for preview + canvas processing)
 		const reader = new FileReader();
 
 		reader.onload = () => {
@@ -57,46 +74,47 @@
 		};
 
 		reader.onerror = () => {
-			errorMessage = 'Error al leer el archivo. Intenta de nuevo.';
+			setError('uploader.errors.readError');
 			isLoading = false;
 		};
 
 		reader.readAsDataURL(file);
 	}
 
-	// ============================================
-	// CLEAR
-	// ============================================
 	function clearImage() {
 		previewUrl = null;
 		fileName = '';
-		errorMessage = '';
+		clearError();
 		onImageSelected?.(null, '');
 	}
 </script>
 
 <div class="uploader">
 	{#if previewUrl}
-		<!-- Preview State -->
 		<div class="preview-container">
-			<img src={previewUrl} alt="Vista previa de la portada" class="preview-image" />
+			<img src={previewUrl} alt={translate('uploader.previewAlt')} class="preview-image" />
 			<div class="preview-info">
 				<span class="preview-name">{fileName}</span>
-				<button type="button" class="btn-remove" onclick={clearImage}>✕ Quitar</button>
+				<button type="button" class="btn-remove" onclick={clearImage}>
+					✕ {translate('uploader.remove')}
+				</button>
 			</div>
 		</div>
 	{:else}
-		<!-- Upload State -->
 		<label class="upload-area" for="cover-upload">
 			{#if isLoading}
-				<span class="upload-loading"><span class="spinner"></span> Leyendo imagen...</span>
+				<span class="upload-loading">
+					<span class="spinner"></span>
+					{translate('uploader.reading')}
+				</span>
 			{:else}
 				<span class="upload-icon">🖼️</span>
-				<span class="upload-text">Subir imagen de portada</span>
-				<span class="upload-hint">JPG, PNG, WEBP o GIF · Máx. {MAX_SIZE_MB}MB</span>
+				<span class="upload-text">{translate('uploader.uploadText')}</span>
+				<span class="upload-hint">
+					{translate('uploader.uploadHint', { max: MAX_SIZE_MB })}
+				</span>
 			{/if}
 		</label>
-
 		<input
 			type="file"
 			id="cover-upload"
@@ -108,8 +126,8 @@
 		/>
 	{/if}
 
-	{#if errorMessage}
-		<span class="field-error">{errorMessage}</span>
+	{#if errorKey}
+		<span class="field-error">{translate(errorKey, errorParams)}</span>
 	{/if}
 </div>
 

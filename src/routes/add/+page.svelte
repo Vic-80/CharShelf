@@ -6,38 +6,41 @@
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
 	import type { PageData } from './$types';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import type { TranslateParams } from '$lib/i18n/types';
 
 	let { data } = $props<{ data: PageData }>();
 
-	// ============================================
-	// FORM STATE
-	// ============================================
 	let title = $state('');
 	let type = $state<WorkType>('movie');
 	let synopsis = $state('');
 	let notes = $state('');
 	let year = $state<number | ''>('');
 
-	// ============================================
-	// UI STATE
-	// ============================================
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let successMessage = $state('');
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
+	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
-	// ASCII state (managed by AsciiEditor, reported via onChange)
 	let asciiHtml = $state<string | null>(null);
 	let asciiMeta = $state<AsciiMetadata | null>(null);
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 
 	function handleAsciiChange(html: string | null, metadata: AsciiMetadata) {
 		asciiHtml = html;
 		asciiMeta = metadata;
 	}
 
-	// ============================================
-	// VALIDATION
-	// ============================================
 	function validateForm(): boolean {
 		fieldErrors = {
 			title: validateTitle(title) ?? undefined,
@@ -46,12 +49,8 @@
 		return !fieldErrors.title && !fieldErrors.year;
 	}
 
-	// ============================================
-	// SUBMIT HANDLER
-	// ============================================
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
-
 		errorMessage = '';
 		successMessage = '';
 
@@ -81,16 +80,15 @@
 
 			if (error) {
 				if (error.code === '23505') {
-					errorMessage = 'Ya existe una obra con estos datos';
+					errorMessage = 'workForm.errors.duplicate';
 				} else {
 					errorMessage = error.message;
 				}
 				return;
 			}
 
-			successMessage = '¡Obra agregada exitosamente!';
+			successMessage = 'addWork.success';
 
-			// Reset form
 			title = '';
 			type = 'movie';
 			synopsis = '';
@@ -99,7 +97,6 @@
 			asciiHtml = null;
 			asciiMeta = null;
 
-			// Navigate to the newly created work's detail page
 			setTimeout(() => {
 				if (newWork) {
 					window.location.href = `/works/${newWork.id}`;
@@ -109,7 +106,7 @@
 			}, 1500);
 		} catch (err) {
 			console.error('Error creating work:', err);
-			errorMessage = 'Ocurrió un error inesperado. Intenta de nuevo.';
+			errorMessage = 'workForm.errors.unexpected';
 		} finally {
 			isLoading = false;
 		}
@@ -117,32 +114,33 @@
 </script>
 
 <svelte:head>
-	<title>Agregar obra — PaperShelf</title>
+	<title>{translate('addWork.metaTitle')}</title>
 </svelte:head>
 
 <main class="add-work-container">
 	<div class="add-work-card">
-		<h1 class="page-title">Agregar obra</h1>
-		<p class="page-subtitle">Añade una nueva obra a tu biblioteca personal.</p>
+		<h1 class="page-title">{translate('addWork.title')}</h1>
+		<p class="page-subtitle">{translate('addWork.subtitle')}</p>
 
 		{#if successMessage}
 			<div class="alert alert-success" role="alert">
 				<span class="alert-icon">✓</span>
-				<span>{successMessage}</span>
+				<span>{translate(successMessage)}</span>
 			</div>
 		{/if}
 
 		{#if errorMessage}
 			<div class="alert alert-error" role="alert">
 				<span class="alert-icon">✕</span>
-				<span>{errorMessage}</span>
+				<span>{translate(errorMessage)}</span>
 			</div>
 		{/if}
 
 		<form onsubmit={handleSubmit} class="stack-form" novalidate>
-			<!-- Title Field -->
 			<div class="form-group">
-				<label for="title" class="form-label">Título *</label>
+				<label for="title" class="form-label">
+					{translate('workForm.fields.title')} *
+				</label>
 				<input
 					type="text"
 					id="title"
@@ -150,18 +148,17 @@
 					bind:value={title}
 					class="form-input"
 					class:input-error={fieldErrors.title}
-					placeholder="Ej: Blade Runner 2049"
+					placeholder={translate('workForm.placeholders.title')}
 					required
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.title}
-					<span class="field-error">{fieldErrors.title}</span>
+					<span class="field-error">{translate(fieldErrors.title)}</span>
 				{/if}
 			</div>
 
-			<!-- Type Field -->
 			<div class="form-group">
-				<label for="type" class="form-label">Tipo *</label>
+				<label for="type" class="form-label">{translate('workForm.fields.type')} *</label>
 				<select
 					id="type"
 					name="type"
@@ -171,14 +168,15 @@
 					disabled={isLoading}
 				>
 					{#each WORK_TYPES as workType (workType.value)}
-						<option value={workType.value}>{workType.label}</option>
+						<option value={workType.value}>
+							{translate(`workType.${workType.value}`)}
+						</option>
 					{/each}
 				</select>
 			</div>
 
-			<!-- Year Field -->
 			<div class="form-group">
-				<label for="year" class="form-label">Año</label>
+				<label for="year" class="form-label">{translate('workForm.fields.year')}</label>
 				<input
 					type="number"
 					id="year"
@@ -186,60 +184,56 @@
 					bind:value={year}
 					class="form-input"
 					class:input-error={fieldErrors.year}
-					placeholder="Ej: 2017"
+					placeholder={translate('workForm.placeholders.year')}
 					min="1900"
 					max="2100"
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.year}
-					<span class="field-error">{fieldErrors.year}</span>
+					<span class="field-error">{translate(fieldErrors.year)}</span>
 				{/if}
-				<span class="field-hint">Opcional. Entre 1900 y 2100.</span>
+				<span class="field-hint">{translate('workForm.hints.year')}</span>
 			</div>
 
-			<!-- Synopsis Field -->
 			<div class="form-group">
-				<label for="synopsis" class="form-label">Sinopsis</label>
+				<label for="synopsis" class="form-label">{translate('workForm.fields.synopsis')}</label>
 				<textarea
 					id="synopsis"
 					name="synopsis"
 					bind:value={synopsis}
 					class="form-input form-textarea"
-					placeholder="Breve descripción de la obra..."
+					placeholder={translate('workForm.placeholders.synopsis')}
 					rows="4"
 					disabled={isLoading}></textarea>
-				<span class="field-hint">Opcional. Describe de qué trata la obra.</span>
+				<span class="field-hint">{translate('workForm.hints.synopsis')}</span>
 			</div>
 
-			<!-- Notes Field -->
 			<div class="form-group">
-				<label for="notes" class="form-label">Notas personales</label>
+				<label for="notes" class="form-label">{translate('workForm.fields.notes')}</label>
 				<textarea
 					id="notes"
 					name="notes"
 					bind:value={notes}
 					class="form-input form-textarea"
-					placeholder="Tus pensamientos, opiniones, recuerdos..."
+					placeholder={translate('workForm.placeholders.notes')}
 					rows="4"
 					disabled={isLoading}></textarea>
-				<span class="field-hint">Opcional. Espacio para tus reflexiones personales.</span>
+				<span class="field-hint">{translate('workForm.hints.notes')}</span>
 			</div>
 
-			<!-- Cover Image (ASCII Engine) -->
 			<div class="form-group">
-				<span class="form-label">Portada (ASCII art)</span>
+				<span class="form-label">{translate('workForm.fields.cover')}</span>
 				<AsciiEditor onChange={handleAsciiChange} />
-				<span class="field-hint">
-					Opcional. La imagen se convierte a ASCII art en tu navegador; nunca se sube al servidor.
-				</span>
+				<span class="field-hint">{translate('workForm.hints.coverAdd')}</span>
 			</div>
 
-			<!-- Submit Button -->
 			<button type="submit" class="btn-submit" disabled={isLoading}>
 				{#if isLoading}
-					<span class="btn-loading"><span class="spinner"></span>Guardando...</span>
+					<span class="btn-loading"
+						><span class="spinner"></span>{translate('workForm.buttons.saving')}</span
+					>
 				{:else}
-					Agregar obra
+					{translate('addWork.submit')}
 				{/if}
 			</button>
 		</form>

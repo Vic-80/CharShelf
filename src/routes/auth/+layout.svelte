@@ -1,21 +1,35 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	// Shared layout for all auth pages (signup, login, etc.)
-	// Provides consistent styling and structure
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
+	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { children } = $props();
+	let translate = $state<(key: string) => string>(get(t));
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 </script>
 
 <div class="auth-container">
 	<div class="auth-card">
 		<header class="auth-header">
+			<span class="auth-header-toggle">
+				<LanguageToggle />
+			</span>
 			<a href={resolve('/')} class="auth-logo">PaperShelf</a>
 		</header>
 
 		{@render children()}
 
 		<footer class="auth-footer">
-			<p>Una biblioteca personal minimalista.</p>
+			<p>{translate('auth.layout.tagline')}</p>
 		</footer>
 	</div>
 </div>
@@ -45,8 +59,15 @@
 	}
 
 	.auth-header {
+		position: relative;
 		text-align: center;
 		margin-bottom: 2rem;
+	}
+
+	.auth-header-toggle {
+		position: absolute;
+		top: 0;
+		right: 0;
 	}
 
 	.auth-logo {
