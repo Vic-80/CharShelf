@@ -104,6 +104,87 @@ const dictionaries: Record<Locale, Dictionary> = {
 				signOut: 'Sign out',
 				signingOut: 'Signing out...'
 			}
+		},
+
+		auth: {
+			layout: {
+				tagline: 'A minimalist personal library.'
+			},
+			common: {
+				email: 'Email',
+				password: 'Password',
+				confirmPassword: 'Confirm password',
+				username: 'Username',
+				emailPlaceholder: 'you@email.com',
+				passwordPlaceholder: '••••••••'
+			},
+			validation: {
+				emailRequired: 'Email is required',
+				emailInvalid: 'Enter a valid email',
+				passwordRequired: 'Password is required',
+				passwordMin: 'At least 8 characters',
+				passwordUppercase: 'At least one uppercase letter',
+				passwordLowercase: 'At least one lowercase letter',
+				passwordNumber: 'At least one number',
+				confirmPasswordRequired: 'Confirm your password',
+				confirmPasswordMismatch: 'Passwords do not match',
+				usernameRequired: 'Username is required',
+				usernameMin: 'At least 3 characters',
+				usernameMax: 'Maximum 30 characters',
+				usernameFormat:
+					'Only lowercase letters, numbers, hyphens, and underscores. It must start with a letter or number.',
+				usernameTaken: 'This username is already in use',
+				usernameCheckError: 'Error checking availability',
+				usernameChooseAvailable: 'Choose a valid and available username',
+				notAuthenticated: 'You are not authenticated'
+			},
+			errors: {
+				unexpected: 'An unexpected error occurred. Please try again.'
+			},
+			login: {
+				metaTitle: 'Log in — PaperShelf',
+				title: 'Log in',
+				subtitle: 'Welcome back to your library.',
+				submit: 'Log in',
+				submitting: 'Logging in...',
+				confirmed: 'Email confirmed! You can now log in.',
+				confirmationFailed: 'Confirmation failed. Try again or request a new email.',
+				switchText: "Don't have an account?",
+				switchLink: 'Create account',
+				errors: {
+					invalidCredentials: 'Invalid email or password',
+					emailNotConfirmed: 'Confirm your email before logging in. Check your inbox.',
+					rateLimit: 'Too many attempts. Please wait a moment.'
+				}
+			},
+			signup: {
+				metaTitle: 'Create account — PaperShelf',
+				title: 'Create account',
+				subtitle: 'Start your minimalist personal library.',
+				submit: 'Create account',
+				submitting: 'Creating account...',
+				successRedirect: 'Account created! Redirecting...',
+				successConfirm: 'Account created! Check your email to confirm your account.',
+				passwordHint: 'At least 8 characters, with uppercase, lowercase, and number.',
+				switchText: 'Already have an account?',
+				switchLink: 'Log in',
+				errors: {
+					alreadyRegistered: 'This email is already registered. Want to log in?',
+					otherProvider: 'This email is already registered with another provider.',
+					rateLimit: 'Too many attempts. Please wait a moment.'
+				}
+			},
+			username: {
+				metaTitle: 'Choose your username — PaperShelf',
+				title: 'Choose your username',
+				subtitleStart: 'This will be your public identifier:',
+				placeholder: 'username',
+				submit: 'Continue',
+				submitting: 'Saving...',
+				checking: 'Checking availability...',
+				available: 'Available',
+				taken: 'Already in use'
+			}
 		}
 	},
 	es: {
@@ -205,6 +286,88 @@ const dictionaries: Record<Locale, Dictionary> = {
 				addWork: '+ Agregar',
 				signOut: 'Salir',
 				signingOut: 'Saliendo...'
+			}
+		},
+
+		auth: {
+			layout: {
+				tagline: 'Una biblioteca personal minimalista.'
+			},
+			common: {
+				email: 'Email',
+				password: 'Contraseña',
+				confirmPassword: 'Confirmar contraseña',
+				username: 'Username',
+				emailPlaceholder: 'tu@email.com',
+				passwordPlaceholder: '••••••••'
+			},
+			validation: {
+				emailRequired: 'El email es obligatorio',
+				emailInvalid: 'Ingresa un email válido',
+				passwordRequired: 'La contraseña es obligatoria',
+				passwordMin: 'Mínimo 8 caracteres',
+				passwordUppercase: 'Al menos una mayúscula',
+				passwordLowercase: 'Al menos una minúscula',
+				passwordNumber: 'Al menos un número',
+				confirmPasswordRequired: 'Confirma tu contraseña',
+				confirmPasswordMismatch: 'Las contraseñas no coinciden',
+				usernameRequired: 'El username es obligatorio',
+				usernameMin: 'Mínimo 3 caracteres',
+				usernameMax: 'Máximo 30 caracteres',
+				usernameFormat:
+					'Solo minúsculas, números, guiones y guiones bajos. Debe empezar con letra o número.',
+				usernameTaken: 'Este username ya está en uso',
+				usernameCheckError: 'Error al verificar disponibilidad',
+				usernameChooseAvailable: 'Elige un username válido y disponible',
+				notAuthenticated: 'No estás autenticado'
+			},
+			errors: {
+				unexpected: 'Ocurrió un error inesperado. Intenta de nuevo.'
+			},
+			login: {
+				metaTitle: 'Iniciar sesión — PaperShelf',
+				title: 'Iniciar sesión',
+				subtitle: 'Bienvenido de vuelta a tu biblioteca.',
+				submit: 'Iniciar sesión',
+				submitting: 'Iniciando sesión...',
+				confirmed: '¡Email confirmado! Ya puedes iniciar sesión.',
+				confirmationFailed: 'La confirmación falló. Intenta de nuevo o solicita un nuevo email.',
+				switchText: '¿No tienes cuenta?',
+				switchLink: 'Crear cuenta',
+				errors: {
+					invalidCredentials: 'Email o contraseña incorrectos',
+					emailNotConfirmed:
+						'Confirma tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
+					rateLimit: 'Demasiados intentos. Espera un momento.'
+				}
+			},
+			signup: {
+				metaTitle: 'Crear cuenta — PaperShelf',
+				title: 'Crear cuenta',
+				subtitle: 'Comienza tu biblioteca personal minimalista.',
+				submit: 'Crear cuenta',
+				submitting: 'Creando cuenta...',
+				successRedirect: '¡Cuenta creada! Redirigiendo...',
+				successConfirm: '¡Cuenta creada! Revisa tu email para confirmar tu cuenta.',
+				passwordHint: 'Mínimo 8 caracteres, con mayúscula, minúscula y número.',
+				switchText: '¿Ya tienes cuenta?',
+				switchLink: 'Inicia sesión',
+				errors: {
+					alreadyRegistered: 'Este email ya está registrado. ¿Quieres iniciar sesión?',
+					otherProvider: 'Este email ya está registrado con otro proveedor.',
+					rateLimit: 'Demasiados intentos. Espera un momento.'
+				}
+			},
+			username: {
+				metaTitle: 'Elige tu username — PaperShelf',
+				title: 'Elige tu username',
+				subtitleStart: 'Este será tu identificador público:',
+				placeholder: 'username',
+				submit: 'Continuar',
+				submitting: 'Guardando...',
+				checking: 'Verificando disponibilidad...',
+				available: 'Disponible',
+				taken: 'Ya está en uso'
 			}
 		}
 	}

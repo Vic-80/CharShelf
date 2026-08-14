@@ -1,10 +1,20 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	// Shared layout for all auth pages (signup, login, etc.)
-	// Provides consistent styling and structure
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
+	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { children } = $props();
+	let translate = $state<(key: string) => string>(get(t));
+
+	onMount(() => {
+		const unsubscribe = t.subscribe((value) => {
+			translate = value;
+		});
+
+		return unsubscribe;
+	});
 </script>
 
 <div class="auth-container">
@@ -19,7 +29,7 @@
 		{@render children()}
 
 		<footer class="auth-footer">
-			<p>Una biblioteca personal minimalista.</p>
+			<p>{translate('auth.layout.tagline')}</p>
 		</footer>
 	</div>
 </div>
