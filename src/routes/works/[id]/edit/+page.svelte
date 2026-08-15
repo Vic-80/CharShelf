@@ -453,10 +453,8 @@
 		cursor: not-allowed;
 	}
 
-	/* Dark mode modal */
-	@media (prefers-color-scheme: dark) {
-		.modal-overlay {
-			background: rgba(0, 0, 0, 0.7);
-		}
+	/* Dark mode modal (driven by data-theme, not OS preference) */
+	:root[data-theme='dark'] .modal-overlay {
+		background: rgba(0, 0, 0, 0.7);
 	}
 </style>
