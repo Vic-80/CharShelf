@@ -1,5 +1,3 @@
-import { defineWorkspace } from 'vitest/config';
-
 /**
  * Vitest workspace configuration.
  *
@@ -7,25 +5,27 @@ import { defineWorkspace } from 'vitest/config';
  * - `unit`: fast unit tests running in happy-dom (Node-like environment with DOM APIs)
  * - `browser`: component rendering tests using Vitest Browser Mode with Playwright
  *
- * This separation is required because `vitest-browser-svelte` and `vitest/browser`
- * can only be imported inside the Browser Mode, while regular unit tests run in
- * a standard Node pool.
+ * Exported as a plain array (no `defineWorkspace` helper) to avoid type
+ * export inconsistencies across Vitest minor versions.
+ *
+ * Note: `name` is a top-level project property, NOT nested under `test`.
+ * This is required for `--project=<name>` filtering to work.
  */
-export default defineWorkspace([
+export default [
 	{
 		extends: './vite.config.ts',
 		test: {
-			include: ['src/**/*.spec.ts'],
-			exclude: ['src/**/*.svelte.spec.ts', 'src/lib/vitest-examples/Welcome.svelte.spec.ts'],
 			name: 'unit',
-			environment: 'happy-dom'
+			environment: 'happy-dom',
+			include: ['src/**/*.spec.ts'],
+			exclude: ['src/**/*.svelte.spec.ts', 'src/lib/vitest-examples/Welcome.svelte.spec.ts']
 		}
 	},
 	{
 		extends: './vite.config.ts',
 		test: {
-			include: ['src/**/*.svelte.spec.ts', 'src/lib/vitest-examples/Welcome.svelte.spec.ts'],
 			name: 'browser',
+			include: ['src/**/*.svelte.spec.ts', 'src/lib/vitest-examples/Welcome.svelte.spec.ts'],
 			browser: {
 				enabled: true,
 				provider: 'playwright',
@@ -33,4 +33,4 @@ export default defineWorkspace([
 			}
 		}
 	}
-]);
+];
