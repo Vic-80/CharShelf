@@ -18,7 +18,6 @@ export default defineConfig({
 			'**/dist/**'
 		],
 		environment: 'happy-dom',
-		globals: false,
-		run: true
+		globals: false
 	}
 });
