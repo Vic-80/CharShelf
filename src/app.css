@@ -66,37 +66,32 @@
 	--grain: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-@media (prefers-color-scheme: dark) {
-	:root[data-theme='dark'] {
-		--bg: #121212;
-		--surface: #1e1e1e;
-		--input-bg: #1a1a1a;
-
-		--text: #f5f5f5;
-		--text-muted: #a0a0a0;
-		--text-faint: #707070;
-
-		--border: #333333;
-		--border-soft: #2a2a2a;
-
-		/* Accent (white on black) */
-		--accent: #f5f5f5;
-		--accent-text: #121212;
-		--accent-hover: #ffffff;
-
-		--error: #ef6a6a;
-		--error-bg: rgba(239, 106, 106, 0.15);
-		--error-border: rgba(239, 106, 106, 0.3);
-		--success-bg: rgba(90, 200, 130, 0.15);
-		--success-border: rgba(90, 200, 130, 0.3);
-
-		--dot-ok: #5ac882;
-		--dot-warn: #f0b429;
-		--dot-err: #ef6a6a;
-
-		--shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-		--shadow-hover: 0 4px 16px rgba(255, 255, 255, 0.08);
-	}
+/* Dark theme tokens apply whenever data-theme="dark" is set,
+   regardless of the OS color-scheme preference. The initial
+   data-theme value is resolved in src/app.html. */
+:root[data-theme='dark'] {
+	--bg: #121212;
+	--surface: #1e1e1e;
+	--input-bg: #1a1a1a;
+	--text: #f5f5f5;
+	--text-muted: #a0a0a0;
+	--text-faint: #707070;
+	--border: #333333;
+	--border-soft: #2a2a2a;
+	/* Accent (white on black) */
+	--accent: #f5f5f5;
+	--accent-text: #121212;
+	--accent-hover: #ffffff;
+	--error: #ef6a6a;
+	--error-bg: rgba(239, 106, 106, 0.15);
+	--error-border: rgba(239, 106, 106, 0.3);
+	--success-bg: rgba(90, 200, 130, 0.15);
+	--success-border: rgba(90, 200, 130, 0.3);
+	--dot-ok: #5ac882;
+	--dot-warn: #f0b429;
+	--dot-err: #ef6a6a;
+	--shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	--shadow-hover: 0 4px 16px rgba(255, 255, 255, 0.08);
 }
 
 /* ---------- 2. BASE ---------- */
