@@ -55,6 +55,8 @@ To apply a migration:
 - Row Level Security (RLS) is configured separately (see Issue #4)
 - The `updated_at` column is managed by a database trigger
 - ASCII art is stored as HTML with inline `<span style="color:rgb()">` elements
+- `ascii_art` is limited to 200 KB and `ascii_metadata` to 500 characters via CHECK constraints (migration 003)
+- ASCII art HTML is sanitized at render time via `src/lib/utils/sanitizeAscii.ts` (defense-in-depth against stored XSS)
 
 ## 🔐 Row Level Security (RLS)
 
