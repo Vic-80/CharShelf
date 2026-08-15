@@ -97,29 +97,23 @@
 		font-style: italic;
 	}
 
-	/* Dark mode support */
-	@media (prefers-color-scheme: dark) {
-		.auth-container {
-			background-color: #1a1a1a;
-			background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
-		}
-
-		.auth-card {
-			background: #242424;
-			border-color: #333;
-			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-		}
-
-		.auth-logo {
-			color: #f0f0f0;
-		}
-
-		.auth-footer {
-			border-top-color: #333;
-		}
-
-		.auth-footer p {
-			color: #666;
-		}
+	/* Dark mode support (driven by data-theme, not OS preference) */
+	:root[data-theme='dark'] .auth-container {
+		background-color: #1a1a1a;
+		background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
+	}
+	:root[data-theme='dark'] .auth-card {
+		background: #242424;
+		border-color: #333;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+	}
+	:root[data-theme='dark'] .auth-logo {
+		color: #f0f0f0;
+	}
+	:root[data-theme='dark'] .auth-footer {
+		border-top-color: #333;
+	}
+	:root[data-theme='dark'] .auth-footer p {
+		color: #666;
 	}
 </style>
