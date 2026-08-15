@@ -10,6 +10,7 @@
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import type { TranslateParams } from '$lib/i18n/types';
+	import { isValidAsciiHtml } from '$lib/utils/sanitizeAscii';
 
 	let { data } = $props<{ data: PageData }>();
 
@@ -55,8 +56,13 @@
 		successMessage = '';
 
 		if (!validateForm()) return;
-
 		isLoading = true;
+		// Defense-in-depth: reject ascii_art that doesn't match the expected
+		// safe structure before it reaches the database.
+		if (asciiHtml && !isValidAsciiHtml(asciiHtml)) {
+			errorMessage = 'workForm.errors.invalidAscii';
+			return;
+		}
 
 		try {
 			const workData: WorkCreateInput = {

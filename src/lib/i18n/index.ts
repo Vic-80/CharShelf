@@ -248,7 +248,8 @@ const dictionaries: Record<Locale, Dictionary> = {
 			errors: {
 				duplicate: 'A work with this data already exists',
 				unexpected: 'An unexpected error occurred. Please try again.',
-				deleteFailed: 'An error occurred while deleting the work.'
+				deleteFailed: 'An error occurred while deleting the work.',
+				invalidAscii: 'The cover data is invalid. Please regenerate the ASCII art.'
 			},
 			delete: {
 				button: 'Delete this work',
@@ -575,7 +576,8 @@ const dictionaries: Record<Locale, Dictionary> = {
 			errors: {
 				duplicate: 'Ya existe una obra con estos datos',
 				unexpected: 'Ocurrió un error inesperado. Intenta de nuevo.',
-				deleteFailed: 'Ocurrió un error al eliminar la obra.'
+				deleteFailed: 'Ocurrió un error al eliminar la obra.',
+				invalidAscii: 'Los datos de la portada no son válidos. Regenera el arte ASCII.'
 			},
 			delete: {
 				button: 'Eliminar esta obra',
