@@ -28,16 +28,50 @@
 
 	// IMPORTANT: do not use $derived here.
 	// `sanitizeAsciiHtml` relies on DOMParser, which does not exist on the server.
-	// With $derived, the client value (html) would be computed before hydration
-	// and would clash with the server value (null), so Svelte would ignore it.
-	// With $state + $effect, the value is assigned AFTER mount, avoiding the
-	// hydration mismatch.
-	// The `prefer-writable-derived` rule does not account for this SSR case.
 	// eslint-disable-next-line svelte/prefer-writable-derived
 	let safeAsciiArt = $state<string | null>(null);
 
 	$effect(() => {
 		safeAsciiArt = work.ascii_art ? sanitizeAsciiHtml(work.ascii_art) : null;
+	});
+
+	// ASCII fitting state
+	let coverEl = $state<HTMLElement>();
+	let asciiEl = $state<HTMLElement>();
+	let asciiTransform = $state('scale(1)');
+	let asciiLeft = $state('0px');
+	let asciiTop = $state('0px');
+
+	$effect(() => {
+		if (!work.ascii_art || !safeAsciiArt || !coverEl || !asciiEl) return;
+
+		const cover = coverEl;
+		const ascii = asciiEl;
+
+		const measure = () => {
+			const wrapperWidth = cover.clientWidth;
+			const wrapperHeight = cover.clientHeight;
+			const contentWidth = ascii.offsetWidth;
+			const contentHeight = ascii.offsetHeight;
+
+			if (!wrapperWidth || !wrapperHeight || !contentWidth || !contentHeight) return;
+
+			const scale = Math.min(wrapperWidth / contentWidth, wrapperHeight / contentHeight, 1);
+
+			const offsetX = (wrapperWidth - contentWidth * scale) / 2;
+			const offsetY = (wrapperHeight - contentHeight * scale) / 2;
+
+			asciiLeft = `${offsetX}px`;
+			asciiTop = `${offsetY}px`;
+			asciiTransform = `scale(${scale})`;
+		};
+
+		measure();
+
+		const observer = new ResizeObserver(() => measure());
+		observer.observe(cover);
+
+		return () => observer.disconnect();
 	});
 
 	type RelativeUnit = 'day' | 'week' | 'month' | 'year';
@@ -102,62 +136,92 @@
 
 <a href={resolve('/works/[id]', { id: work.id })} class="work-card" onclick={handleClick}>
 	{#if work.ascii_art}
-		<!-- SANITIZED: ascii_art is sanitized with sanitizeAsciiHtml after mount.
-			See src/lib/utils/sanitizeAscii.ts. -->
+		<!-- SANITIZED: ascii_art is sanitized with sanitizeAsciiHtml after mount. -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<div class="card-cover" aria-hidden="true">{@html safeAsciiArt ?? ''}</div>
+		<div class="card-cover" bind:this={coverEl} aria-hidden="true">
+			<div
+				class="ascii-inner"
+				bind:this={asciiEl}
+				style:transform={asciiTransform}
+				style:left={asciiLeft}
+				style:top={asciiTop}
+			>
+				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+				{@html safeAsciiArt ?? ''}
+			</div>
+		</div>
+	{:else}
+		<div class="card-cover card-cover-empty" aria-hidden="true">
+			<span class="cover-initial">{work.title.slice(0, 1)}</span>
+		</div>
 	{/if}
 
-	<header class="card-header">
-		<span class="card-type">{typeLabel}</span>
-		{#if work.year}
-			<span class="card-year">{work.year}</span>
-		{/if}
-	</header>
+	<div class="card-body">
+		<header class="card-header">
+			<span class="card-type">{typeLabel}</span>
+			{#if work.year}
+				<span class="card-year">{work.year}</span>
+			{/if}
+		</header>
 
-	<h3 class="card-title">{work.title}</h3>
+		<h3 class="card-title">{work.title}</h3>
 
-	<footer class="card-footer">
-		<span class="card-date">{relativeDate}</span>
-	</footer>
+		<footer class="card-footer">
+			<span class="card-date">{relativeDate}</span>
+		</footer>
+	</div>
 </a>
 
 <style>
 	.work-card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		padding: 1.25rem;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 8px;
+		border-radius: var(--radius-lg);
 		text-decoration: none;
-		transition: all 0.25s ease;
+		overflow: hidden;
 		box-shadow: var(--shadow);
+		transition:
+			transform 0.22s ease,
+			border-color 0.22s ease,
+			box-shadow 0.22s ease;
 	}
 
-	.work-card:hover {
-		border-color: var(--text-faint);
-		transform: translateY(-3px);
+	.work-card:hover,
+	.work-card:focus-visible {
+		border-color: color-mix(in srgb, var(--text) 28%, var(--border));
 		box-shadow: var(--shadow-hover);
+		outline: none;
 	}
 
 	.card-header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		margin-bottom: 0.75rem;
+		margin-bottom: 0.65rem;
 	}
 
 	.card-type {
 		display: inline-block;
-		padding: 0.15rem 0.5rem;
+		padding: 0.18rem 0.55rem;
 		border: 1px solid var(--border);
-		border-radius: 3px;
+		border-radius: var(--radius-full);
 		font-family: var(--font-mono);
 		font-size: 0.65rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--text-muted);
+		background: transparent;
+		transition:
+			border-color 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.work-card:hover .card-type {
+		border-color: color-mix(in srgb, var(--text) 22%, var(--border));
+		color: var(--text);
 	}
 
 	.card-year {
@@ -168,17 +232,17 @@
 
 	.card-title {
 		font-family: var(--font-serif);
-		font-size: 1.1rem;
+		font-size: 1.2rem;
 		font-weight: 600;
 		color: var(--text);
 		margin: 0 0 1rem;
 		line-height: 1.3;
-		letter-spacing: -0.01em;
+		letter-spacing: -0.015em;
 	}
 
 	.card-footer {
 		margin-top: auto;
-		padding-top: 0.75rem;
+		padding-top: 0.85rem;
 		border-top: 1px solid var(--border-soft);
 	}
 
@@ -189,18 +253,52 @@
 	}
 
 	.card-cover {
-		margin-bottom: 0.75rem;
-		padding: 0.5rem;
-		background: #101010;
-		border: 1px solid #2a2a2a;
-		border-radius: 6px;
+		position: relative;
+		display: block;
+		width: 100%;
+		min-height: 150px;
+		background: var(--cover-bg);
+		border-bottom: 1px solid var(--border);
 		overflow: hidden;
-		max-height: 130px;
-		font-family: var(--font-mono);
-		font-size: 0.28rem;
-		line-height: 0.75;
+	}
+
+	.ascii-inner {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: max-content;
+		transform-origin: top left;
 		white-space: pre;
-		color: #e0e0e0;
-		text-align: center;
+		font-family: var(--font-mono);
+		font-size: 0.3rem;
+		line-height: 1;
+		color: var(--text);
+		font-variant-ligatures: none;
+		font-feature-settings:
+			'liga' 0,
+			'calt' 0;
+	}
+
+	.card-cover-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 2.75rem;
+		font-family: var(--font-serif);
+		font-weight: 700;
+		color: var(--text-faint);
+		white-space: normal;
+	}
+
+	.cover-initial {
+		position: relative;
+		z-index: 1;
+	}
+
+	.card-body {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		padding: 1rem 1.1rem 1.1rem;
 	}
 </style>
