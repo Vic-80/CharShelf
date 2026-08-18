@@ -14,6 +14,7 @@
 	--bg: #faf9f7;
 	--surface: #ffffff;
 	--input-bg: #fafafa;
+	--cover-bg: #f6f4f0;
 
 	--text: #1a1a1a;
 	--text-muted: #666666;
@@ -92,6 +93,7 @@
 	--dot-err: #ef6a6a;
 	--shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 	--shadow-hover: 0 4px 16px rgba(255, 255, 255, 0.08);
+	--cover-bg: #0c0c0c;
 }
 
 /* ---------- 2. BASE ---------- */
