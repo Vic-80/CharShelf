@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.maybeSingle();
 
 	if (profileError || !profile) {
-		error(404, 'Perfil no encontrado');
+		error(404, 'Profile not found');
 	}
 
 	// Fetch all works for this user (public read), newest first
@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		.order('created_at', { ascending: false });
 
 	if (worksError) {
-		error(500, 'Error al cargar las obras');
+		error(500, 'Error loading works');
 	}
 
 	const typedWorks = (works ?? []).map((w) => ({
@@ -37,6 +37,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		title: w.title as string,
 		type: w.type as WorkType,
 		year: (w.year as number | null) ?? null,
+		synopsis: (w.synopsis as string | null) ?? null,
+		notes: (w.notes as string | null) ?? null,
 		created_at: w.created_at as string,
 		updated_at: w.updated_at as string,
 		ascii_art: (w.ascii_art as string | null) ?? null

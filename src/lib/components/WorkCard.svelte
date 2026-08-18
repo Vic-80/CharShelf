@@ -16,10 +16,29 @@
 		ascii_art?: string | null;
 	}
 
-	let { work }: { work: WorkSummary } = $props();
+	interface Props {
+		work: WorkSummary;
+		onOpen?: (id: string) => void;
+	}
+
+	let { work, onOpen }: Props = $props();
 
 	let translate = $state<(key: string) => string>(get(t));
 	let currentLocale = $state<Locale>('en');
+
+	// IMPORTANT: do not use $derived here.
+	// `sanitizeAsciiHtml` relies on DOMParser, which does not exist on the server.
+	// With $derived, the client value (html) would be computed before hydration
+	// and would clash with the server value (null), so Svelte would ignore it.
+	// With $state + $effect, the value is assigned AFTER mount, avoiding the
+	// hydration mismatch.
+	// The `prefer-writable-derived` rule does not account for this SSR case.
+	// eslint-disable-next-line svelte/prefer-writable-derived
+	let safeAsciiArt = $state<string | null>(null);
+
+	$effect(() => {
+		safeAsciiArt = work.ascii_art ? sanitizeAsciiHtml(work.ascii_art) : null;
+	});
 
 	type RelativeUnit = 'day' | 'week' | 'month' | 'year';
 
@@ -64,15 +83,27 @@
 
 	let typeLabel = $derived(translate(`workType.${work.type}`));
 	let relativeDate = $derived(formatRelativeDate(work.created_at, currentLocale));
-	let safeAsciiArt = $derived(work.ascii_art ? sanitizeAsciiHtml(work.ascii_art) : null);
+
+	function handleClick(event: MouseEvent) {
+		if (
+			onOpen &&
+			event.button === 0 &&
+			!event.defaultPrevented &&
+			!event.metaKey &&
+			!event.ctrlKey &&
+			!event.shiftKey &&
+			!event.altKey
+		) {
+			event.preventDefault();
+			onOpen(work.id);
+		}
+	}
 </script>
 
-<a href={resolve('/works/[id]', { id: work.id })} class="work-card">
+<a href={resolve('/works/[id]', { id: work.id })} class="work-card" onclick={handleClick}>
 	{#if work.ascii_art}
-		<!-- SANITIZED: ascii_art is passed through sanitizeAsciiHtml before rendering.
-	     The sanitizer allows only text nodes, <br>, and <span style="color:rgb(...)">.
-	     On the server safeAsciiArt is null (DOMParser unavailable), so the container
-	     renders empty until hydration. See src/lib/utils/sanitizeAscii.ts. -->
+		<!-- SANITIZED: ascii_art is sanitized with sanitizeAsciiHtml after mount.
+			See src/lib/utils/sanitizeAscii.ts. -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<div class="card-cover" aria-hidden="true">{@html safeAsciiArt ?? ''}</div>
 	{/if}
@@ -170,5 +201,6 @@
 		line-height: 0.75;
 		white-space: pre;
 		color: #e0e0e0;
+		text-align: center;
 	}
 </style>
