@@ -153,7 +153,7 @@ PaperShelf converts cover images into full-color ASCII art, **100% in the browse
 - **Local processing:** The Canvas API reads pixels on the client
 - **Lightweight:** ASCII is stored as text (HTML with colors)
 
-### Pipeline (Issues #15-#22):
+### Pipeline:
 
 1. **Upload** (`ImageUploader`): HTML5 input with type/size validation
 2. **Canvas**: draw the image and read RGB pixels
