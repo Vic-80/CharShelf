@@ -45,7 +45,7 @@ PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 
 ## 🗄️ Database Schema
 
-The SQL schema lives in [`supabase/migrations/`](https://./supabase/).
+The SQL schema lives in [`supabase/migrations/`](./supabase/).
 
 ### Tables
 
@@ -64,7 +64,7 @@ The SQL schema lives in [`supabase/migrations/`](https://./supabase/).
 | Game       | `game`   |
 | Book/Manga | `book`   |
 
-For more details, see [supabase/README.md](https://./supabase/README.md).
+For more details, see [supabase/README.md](./supabase/README.md).
 
 ## 🔐 Security
 
