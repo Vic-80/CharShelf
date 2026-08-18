@@ -112,17 +112,18 @@
 
 		<article class="work-card">
 			<header class="work-header">
-				<span class="work-type">{typeLabel}</span>
-				<h2 class="work-title">{work.title}</h2>
-				<div class="work-meta">
+				<div class="header-badges">
+					<span class="work-type">{typeLabel}</span>
 					{#if work.year}
 						<span class="work-year">{work.year}</span>
-						<span class="meta-separator">·</span>
-					{/if}
-					{#if ownerUsername}
-						<span class="work-owner">@{ownerUsername}</span>
 					{/if}
 				</div>
+
+				<h2 class="work-title">{work.title}</h2>
+
+				{#if ownerUsername}
+					<p class="work-owner">@{ownerUsername}</p>
+				{/if}
 			</header>
 
 			{#if isOwner}
@@ -133,19 +134,21 @@
 				</div>
 			{/if}
 
-			{#if work.synopsis}
-				<section class="work-section">
-					<h3 class="section-title">{translate('workDetail.synopsis')}</h3>
-					<p class="section-body">{work.synopsis}</p>
-				</section>
-			{/if}
+			<div class="work-body">
+				{#if work.synopsis}
+					<section class="work-section">
+						<h3 class="section-title">{translate('workDetail.synopsis')}</h3>
+						<p class="section-body">{work.synopsis}</p>
+					</section>
+				{/if}
 
-			{#if work.notes}
-				<section class="work-section">
-					<h3 class="section-title">{translate('workDetail.notes')}</h3>
-					<p class="section-body notes-body">{work.notes}</p>
-				</section>
-			{/if}
+				{#if work.notes}
+					<section class="work-section">
+						<h3 class="section-title">{translate('workDetail.notes')}</h3>
+						<p class="section-body notes-body">{work.notes}</p>
+					</section>
+				{/if}
+			</div>
 
 			<footer class="work-footer">
 				<span>{translate('workDetail.addedOn', { date: createdDate })}</span>
@@ -166,20 +169,23 @@
 		align-items: center;
 		justify-content: center;
 		padding: 1rem;
-		background: rgba(0, 0, 0, 0.55);
+		background: rgba(0, 0, 0, 0.6);
+		backdrop-filter: blur(10px);
+		animation: backdrop-in 0.22s ease both;
 	}
 
 	.modal {
 		position: relative;
 		width: 100%;
-		max-width: 700px;
-		max-height: calc(100vh - 2rem);
+		max-width: 760px;
+		max-height: calc(100vh - 3rem);
 		overflow-y: auto;
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 12px;
+		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow);
 		outline: none;
+		animation: modal-in 0.26s ease both;
 	}
 
 	.close-button {
@@ -189,8 +195,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 2rem;
-		height: 2rem;
+		width: 2.1rem;
+		height: 2.1rem;
 		padding: 0;
 		border: 1px solid var(--border);
 		border-radius: 50%;
@@ -202,13 +208,15 @@
 		cursor: pointer;
 		transition:
 			color 0.2s ease,
-			border-color 0.2s ease;
-		z-index: 1;
+			border-color 0.2s ease,
+			background-color 0.2s ease;
+		z-index: 2;
 	}
 
 	.close-button:hover {
 		color: var(--text);
-		border-color: var(--text-faint);
+		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
+		background: color-mix(in srgb, var(--text) 6%, var(--surface));
 	}
 
 	.work-card {
@@ -221,41 +229,47 @@
 		border-bottom: 1px solid var(--border-soft);
 	}
 
+	.header-badges {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.85rem;
+	}
+
 	.work-type {
 		display: inline-block;
 		padding: 0.2rem 0.6rem;
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-full);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--text-muted);
-		margin-bottom: 0.75rem;
+	}
+
+	.work-year {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text-faint);
 	}
 
 	.work-title {
 		font-family: var(--font-serif);
-		font-size: 2rem;
+		font-size: clamp(1.8rem, 4vw, 2.4rem);
 		font-weight: 700;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.025em;
 		color: var(--text);
 		margin: 0 0 0.5rem;
-		line-height: 1.2;
+		line-height: 1.15;
 		padding-right: 2.5rem;
 	}
 
-	.work-meta {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
+	.work-owner {
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
 		color: var(--text-muted);
-	}
-
-	.meta-separator {
-		color: var(--text-faint);
+		margin: 0;
 	}
 
 	.owner-actions {
@@ -267,24 +281,31 @@
 
 	.btn-edit {
 		font-size: 0.75rem;
-		padding: 0.4rem 0.9rem;
+		padding: 0.45rem 0.95rem;
 		border: 1px solid var(--border);
-		border-radius: 4px;
+		border-radius: var(--radius-full);
 		font-family: var(--font-mono);
 		color: var(--text-muted);
 		text-decoration: none;
 		transition:
 			color 0.2s ease,
-			border-color 0.2s ease;
+			border-color 0.2s ease,
+			background-color 0.2s ease;
 	}
 
 	.btn-edit:hover {
 		color: var(--text);
-		border-color: var(--text-faint);
+		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
+		background: color-mix(in srgb, var(--text) 6%, var(--surface));
+	}
+
+	.work-body {
+		display: grid;
+		gap: 1.75rem;
 	}
 
 	.work-section {
-		margin-bottom: 1.75rem;
+		margin: 0;
 	}
 
 	.section-title {
@@ -322,6 +343,26 @@
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		color: var(--text-faint);
+	}
+
+	@keyframes backdrop-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes modal-in {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.98);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 
 	@media (max-width: 640px) {
