@@ -20,7 +20,15 @@
 		return unsubscribe;
 	});
 
-	let safeHtml = $derived(html ? sanitizeAsciiHtml(html) : null);
+	// Same as in WorkCard: avoid $derived because sanitizeAsciiHtml relies on
+	// DOMParser, which does not exist on the server. With $state + $effect the
+	// value is assigned after mount, avoiding a hydration mismatch.
+	// eslint-disable-next-line svelte/prefer-writable-derived
+	let safeHtml = $state<string | null>(null);
+
+	$effect(() => {
+		safeHtml = html ? sanitizeAsciiHtml(html) : null;
+	});
 </script>
 
 {#if isProcessing}
@@ -34,8 +42,8 @@
 			<span class="ascii-frame-title">{translate('ascii.preview.finalPreview')}</span>
 			<span class="ascii-frame-hint">{translate('ascii.preview.savedHint')}</span>
 		</header>
-		<!-- SANITIZED: html is passed through sanitizeAsciiHtml before rendering.
-		     See src/lib/utils/sanitizeAscii.ts for the security policy. -->
+		<!-- SANITIZED: html is sanitized with sanitizeAsciiHtml after mount.
+			 See src/lib/utils/sanitizeAscii.ts. -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<pre class="ascii-preview" aria-label={translate('ascii.preview.ariaLabel')}>{@html safeHtml ??
 				''}</pre>

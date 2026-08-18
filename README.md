@@ -1,89 +1,89 @@
 # 📚 PaperShelf
 
-**PaperShelf** es una biblioteca personal minimalista para películas, series, anime, juegos y libros con portadas en ASCII art a color.
+**PaperShelf** is a minimalist personal library for movies, series, anime, games, and books with full-color ASCII art covers.
 
 > **Live:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
 
-## 🚀 Stack Tecnológico
+## 🚀 Tech Stack
 
 - **Frontend:** SvelteKit + TypeScript
 - **Backend:** Supabase (Auth + PostgreSQL)
-- **Despliegue:** Cloudflare Pages
+- **Deployment:** Cloudflare Pages
 
-## 🛠️ Desarrollo
+## 🛠️ Development
 
 ```bash
-# Instalar dependencias
+# Install dependencies
 pnpm install
 
-# Iniciar servidor de desarrollo
+# Start the development server
 pnpm dev
 
-# Compilar para producción
+# Build for production
 pnpm build
 ```
 
-## ⚙️ Configuración
+## ⚙️ Configuration
 
-### Variables de Entorno
+### Environment Variables
 
-1. Copia el archivo de ejemplo y completa con tus credenciales de Supabase:
+1. Copy the example file and fill in your Supabase credentials:
 
-```bash
+```
 cp .env.example .env
 ```
 
-2. Luego, edita `.env` con los siguientes valores:
+2. Then edit `.env` with the following values:
 
 ```
-# URL de tu proyecto Supabase (Settings → API Keys)
-PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+# Your Supabase project URL (Settings → API Keys)
+PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 
-# Clave pública anónima (Settings → API Keys)
-PUBLIC_SUPABASE_ANON_KEY=tu-anon-key-aqui
+# Public anon key (Settings → API Keys)
+PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 ```
 
-## 🗄️ Esquema de Base de Datos
+## 🗄️ Database Schema
 
-El esquema SQL se encuentra en [`supabase/migrations/`](./supabase/).
+The SQL schema lives in [`supabase/migrations/`](https://./supabase/).
 
-### Tablas
+### Tables
 
-| Tabla      | Descripción                                                       |
-| ---------- | ----------------------------------------------------------------- |
-| `profiles` | Perfiles públicos de usuario (vinculado a Supabase Auth)          |
-| `works`    | Obras de la biblioteca (películas, series, anime, juegos, libros) |
+| Table      | Description                                         |
+| ---------- | --------------------------------------------------- |
+| `profiles` | Public user profiles (linked to Supabase Auth)      |
+| `works`    | Library works (movies, series, anime, games, books) |
 
-### Tipos de contenido
+### Content types
 
-| Tipo        | Valor en BD |
-| ----------- | ----------- |
-| Película    | `movie`     |
-| Serie       | `series`    |
-| Anime       | `anime`     |
-| Juego       | `game`      |
-| Libro/Manga | `book`      |
+| Type       | DB value |
+| ---------- | -------- |
+| Movie      | `movie`  |
+| Series     | `series` |
+| Anime      | `anime`  |
+| Game       | `game`   |
+| Book/Manga | `book`   |
 
-Para más detalles, consulta [supabase/README.md](./supabase/README.md).
+For more details, see [supabase/README.md](https://./supabase/README.md).
 
-## 🔐 Seguridad
+## 🔐 Security
 
-PaperShelf utiliza **Row Level Security (RLS)** de Supabase:
+PaperShelf uses Supabase **Row Level Security (RLS)**:
 
-- Las bibliotecas son **públicas** (cualquiera puede verlas en `/@username`)
-- Solo el **propietario** puede agregar, editar o eliminar sus obras
-- Las políticas RLS se aplican automáticamente en cada consulta
-- Más detalles en [supabase/README.md](./supabase/README.md)
+- Libraries are **public** (anyone can view them at `/@username`)
+- Only the **owner** can add, edit, or delete their works
+- RLS policies apply automatically on every query
+- More details in [supabase/README.md](https://./supabase/README.md)
 
 ## 🚀 Deploy
 
-PaperShelf se despliega automáticamente en [Cloudflare Pages](https://pages.cloudflare.com/).
+PaperShelf deploys automatically to [Cloudflare Pages](https://pages.cloudflare.com/).
 
-- **Cada push a `main`** → Deploy a producción
-- **Cada push a otra rama** → Preview deployment temporal
-- **URL de producción:** https://papershelf-bd5.pages.dev/
+- **Every push to `main`** → production deploy
+- **Every push to another branch** → temporary preview deployment
+- **Production URL:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
 
-### Configuración de Build
+### Build Configuration
 
 | Setting          | Value                    |
 | ---------------- | ------------------------ |
@@ -92,77 +92,77 @@ PaperShelf se despliega automáticamente en [Cloudflare Pages](https://pages.clo
 | Output directory | `.svelte-kit/cloudflare` |
 | Node version     | 20                       |
 
-### Variables de Entorno en Cloudflare
+### Environment Variables in Cloudflare
 
-Las siguientes variables deben estar configuradas en Cloudflare Pages → Settings → Environment variables:
+The following variables must be configured in Cloudflare Pages → Settings → Environment variables:
 
-- `PUBLIC_SUPABASE_URL` — URL del proyecto Supabase
-- `PUBLIC_SUPABASE_ANON_KEY` — Clave pública de Supabase
+- `PUBLIC_SUPABASE_URL` — Supabase project URL
+- `PUBLIC_SUPABASE_ANON_KEY` — Supabase public key
 
-> ⚠️ Estas variables deben coincidir con las del archivo `.env` local.
+> ⚠️ These variables must match the ones in your local `.env` file.
 
-## 🔐 Autenticación
+## 🔐 Authentication
 
-PaperShelf usa Supabase Auth con email y contraseña.
+PaperShelf uses Supabase Auth with email and password.
 
-### Flujo de registro:
+### Signup flow:
 
-1. Usuario llena el formulario en `/auth/signup`
-2. Supabase crea el usuario y envía email de confirmación
-3. Usuario confirma su email haciendo clic en el link
-4. Supabase redirige a `/auth/callback` → `/auth/login`
-5. Usuario inicia sesión
+1. The user fills out the form at `/auth/signup`
+2. Supabase creates the user and sends a confirmation email
+3. The user confirms their email by clicking the link
+4. Supabase redirects to `/auth/callback` → `/auth/login`
+5. The user signs in
 
-### Rutas de la aplicación:
+### App routes:
 
-| Ruta               | Descripción     | Acceso            |
-| ------------------ | --------------- | ----------------- |
-| `/`                | Landing page    | Público           |
-| `/auth/signup`     | Crear cuenta    | Público           |
-| `/auth/login`      | Iniciar sesión  | Público           |
-| `/auth/username`   | Elegir username | Solo autenticados |
-| `/add`             | Agregar obra    | Solo autenticados |
-| `/works/[id]`      | Detalle de obra | Público           |
-| `/works/[id]/edit` | Editar obra     | Solo el dueño     |
+| Route              | Description     | Access             |
+| ------------------ | --------------- | ------------------ |
+| `/`                | Landing page    | Public             |
+| `/auth/signup`     | Create account  | Public             |
+| `/auth/login`      | Sign in         | Public             |
+| `/auth/username`   | Choose username | Authenticated only |
+| `/add`             | Add a work      | Authenticated only |
+| `/works/[id]`      | Work detail     | Public             |
+| `/works/[id]/edit` | Edit a work     | Owner only         |
 
-## 🔄 Ciclo CRUD Completo
+## 🔄 Full CRUD Cycle
 
-PaperShelf implementa operaciones completas sobre obras:
+PaperShelf implements complete operations on works:
 
-| Operación  | Ruta               | Acceso            | Descripción                         |
-| ---------- | ------------------ | ----------------- | ----------------------------------- |
-| **Create** | `/add`             | Solo autenticados | Formulario para agregar nueva obra  |
-| **Read**   | `/works/[id]`      | Público           | Página de detalle (lectura pública) |
-| **Update** | `/works/[id]/edit` | Solo el dueño     | Formulario prellenado para editar   |
-| **Delete** | `/works/[id]/edit` | Solo el dueño     | Botón con modal de confirmación     |
+| Operation  | Route              | Access             | Description                    |
+| ---------- | ------------------ | ------------------ | ------------------------------ |
+| **Create** | `/add`             | Authenticated only | Form to add a new work         |
+| **Read**   | `/works/[id]`      | Public             | Detail page (public read)      |
+| **Update** | `/works/[id]/edit` | Owner only         | Prefilled form for editing     |
+| **Delete** | `/works/[id]/edit` | Owner only         | Button with confirmation modal |
 
-### Seguridad
+### Security
 
-- **RLS (Row Level Security):** Políticas a nivel de base de datos aseguran que solo el propietario puede modificar/eliminar sus obras
-- **Ownership checks:** Guards en el servidor previenen acceso no autorizado
-- **Confirmación de delete:** Modal inline previene borrados accidentales
-- **404 vs 403:** No-dueños reciben 404 (no revela existencia de la obra)
+- **RLS (Row Level Security):** Database-level policies ensure only the owner can modify/delete their works
+- **Ownership checks:** Server-side guards prevent unauthorized access
+- **Delete confirmation:** Inline modal prevents accidental deletions
+- **404 vs 403:** Non-owners receive a 404 (it does not reveal the work's existence)
 
-## 🎨 Motor ASCII Art
+## 🎨 ASCII Art Engine
 
-PaperShelf convierte imágenes de portada en ASCII art a color, **100% en el navegador**.
+PaperShelf converts cover images into full-color ASCII art, **100% in the browser**.
 
-### Principios:
+### Principles:
 
-- **Privacidad:** Las imágenes nunca se suben al servidor; solo se guarda el texto ASCII
-- **Procesamiento local:** Canvas API lee los píxeles en el cliente
-- **Ligereza:** El ASCII se guarda como texto (HTML con colores)
+- **Privacy:** Images are never uploaded to the server; only the ASCII text is stored
+- **Local processing:** The Canvas API reads pixels on the client
+- **Lightweight:** ASCII is stored as text (HTML with colors)
 
 ### Pipeline (Issues #15-#22):
 
-1. **Subida** (`ImageUploader`): input HTML5 con validación de tipo/tamaño
-2. **Canvas**: dibujar imagen y leer píxeles RGB
-3. **Mapeo**: luminosidad → carácter ASCII
-4. **Color**: preservar RGB en `<span style="color:rgb()">`
-5. **Controles**: columnas, contraste, charset, invertir
-6. **Preview**: vista previa en tiempo real
-7. **Serialización**: guardar HTML en `works.ascii_art`
+1. **Upload** (`ImageUploader`): HTML5 input with type/size validation
+2. **Canvas**: draw the image and read RGB pixels
+3. **Mapping**: luminance → ASCII character
+4. **Color**: preserve RGB in `<span style="color:rgb()">`
+5. **Controls**: columns, contrast, charset, invert
+6. **Preview**: real-time preview
+7. **Serialization**: save the HTML in `works.ascii_art`
 
-### Formatos soportados:
+### Supported formats:
 
-JPG, PNG, WEBP, GIF · Máximo 5MB
+JPG, PNG, WEBP, GIF · Maximum 5MB

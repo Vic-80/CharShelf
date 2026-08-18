@@ -1,6 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import WorkCard from '$lib/components/WorkCard.svelte';
+	import WorkDetailModal from '$lib/components/WorkDetailModal.svelte';
 	import TypeFilter from '$lib/components/TypeFilter.svelte';
 	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
 	import { applyFilters, sortWorks } from '$lib/utils/search';
@@ -21,6 +25,16 @@
 	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
 	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
 
+	// Modal state driven by the URL: /@username?work=<id>
+	// Deep-linking here opens the modal automatically, and the browser
+	// back button closes it without leaving the library.
+	let activeWorkId = $derived(page.url.searchParams.get('work'));
+	let activeWork = $derived(
+		activeWorkId
+			? (data.works.find((work: { id: string }) => work.id === activeWorkId) ?? null)
+			: null
+	);
+
 	onMount(() => {
 		const unsubscribe = t.subscribe((value) => {
 			translate = value;
@@ -31,6 +45,22 @@
 
 	function handleSortChange(event: Event) {
 		sortKey = (event.currentTarget as HTMLSelectElement).value as SortKey;
+	}
+
+	function openModal(id: string) {
+		const url = new URL(page.url);
+		url.searchParams.set('work', id);
+		// `goto` accepts a URL object; the lint rule requires `resolve()` only
+		// for plain strings.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(url, { keepFocus: true });
+	}
+
+	function closeModal() {
+		// replaceState: closing the modal must not add a history entry.
+		goto(resolve('/@[username]', { username: data.profile.username }), {
+			replaceState: true
+		});
 	}
 </script>
 
@@ -103,11 +133,20 @@
 	{:else}
 		<div class="works-grid">
 			{#each visibleWorks as work (work.id)}
-				<WorkCard {work} />
+				<WorkCard {work} onOpen={openModal} />
 			{/each}
 		</div>
 	{/if}
 </main>
+
+{#if activeWork}
+	<WorkDetailModal
+		work={activeWork}
+		ownerUsername={data.profile.username}
+		isOwner={data.isOwner}
+		onClose={closeModal}
+	/>
+{/if}
 
 <style>
 	.library {
