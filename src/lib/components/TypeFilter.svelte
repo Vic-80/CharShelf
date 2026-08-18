@@ -43,19 +43,24 @@
 	}
 
 	.chip {
-		padding: 0.3rem 0.8rem;
+		padding: 0.4rem 0.9rem;
 		background: transparent;
 		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		border-radius: var(--radius-full);
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
+		font-weight: 500;
 		cursor: pointer;
-		transition: all 0.2s ease;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
 	}
 
 	.chip:hover {
-		border-color: var(--text-faint);
+		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
 		color: var(--text);
 	}
 
@@ -63,5 +68,6 @@
 		background: var(--accent);
 		color: var(--accent-text);
 		border-color: var(--accent);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--text) 18%, transparent);
 	}
 </style>
