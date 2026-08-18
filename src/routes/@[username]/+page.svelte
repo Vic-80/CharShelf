@@ -25,6 +25,33 @@
 	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
 	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
 
+	// Type counts for the profile stats row.
+	let stats = $derived.by(() => {
+		const counts = { movie: 0, series: 0, anime: 0, game: 0, book: 0 };
+
+		for (const work of data.works) {
+			switch (work.type) {
+				case 'movie':
+					counts.movie += 1;
+					break;
+				case 'series':
+					counts.series += 1;
+					break;
+				case 'anime':
+					counts.anime += 1;
+					break;
+				case 'game':
+					counts.game += 1;
+					break;
+				case 'book':
+					counts.book += 1;
+					break;
+			}
+		}
+
+		return counts;
+	});
+
 	// Modal state driven by the URL: /@username?work=<id>
 	// Deep-linking here opens the modal automatically, and the browser
 	// back button closes it without leaving the library.
@@ -92,11 +119,37 @@
 				{translate('library.subtitle.other', { count: data.works.length })}
 			{/if}
 		</p>
+
+		{#if data.works.length > 0}
+			<div class="library-stats" aria-label="Library composition">
+				<span class="stat-chip">
+					<strong>{stats.movie}</strong>
+					{translate('workType.movie')}
+				</span>
+				<span class="stat-chip">
+					<strong>{stats.series}</strong>
+					{translate('workType.series')}
+				</span>
+				<span class="stat-chip">
+					<strong>{stats.anime}</strong>
+					{translate('workType.anime')}
+				</span>
+				<span class="stat-chip">
+					<strong>{stats.game}</strong>
+					{translate('workType.game')}
+				</span>
+				<span class="stat-chip">
+					<strong>{stats.book}</strong>
+					{translate('workType.book')}
+				</span>
+			</div>
+		{/if}
 	</header>
 
 	{#if data.works.length > 0}
 		<div class="library-toolbar">
 			<div class="search-bar">
+				<span class="search-icon" aria-hidden="true">⌕</span>
 				<input
 					type="search"
 					class="form-input search-input"
@@ -105,7 +158,9 @@
 					aria-label={translate('library.searchAriaLabel')}
 				/>
 			</div>
+
 			<TypeFilter bind:value={typeFilter} />
+
 			<div class="sort-control">
 				<label for="sort" class="form-label">{translate('library.sortLabel')}</label>
 				<select
@@ -124,10 +179,13 @@
 	{/if}
 
 	{#if data.works.length === 0}
-		<!-- existing empty states (owner / visitor) unchanged -->
+		<div class="empty-state">
+			<div class="empty-icon" aria-hidden="true">📚</div>
+			<h2 class="empty-title">{translate('library.subtitle.empty')}</h2>
+		</div>
 	{:else if filteredWorks.length === 0}
 		<div class="empty-state">
-			<div class="empty-icon">🔍</div>
+			<div class="empty-icon" aria-hidden="true">🔍</div>
 			<h2 class="empty-title">{translate('library.noResults')}</h2>
 		</div>
 	{:else}
@@ -151,7 +209,7 @@
 <style>
 	.library {
 		min-height: 100vh;
-		padding: 2rem 1.5rem;
+		padding: 2.5rem 1.5rem;
 		max-width: 1200px;
 		margin: 0 auto;
 	}
@@ -162,11 +220,12 @@
 
 	.library-title {
 		font-family: var(--font-serif);
-		font-size: 2rem;
+		font-size: clamp(2rem, 4vw, 3rem);
 		font-weight: 700;
 		color: var(--text);
 		margin: 0 0 0.5rem;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
 	}
 
 	.library-subtitle {
@@ -174,7 +233,35 @@
 		font-size: 0.95rem;
 		color: var(--text-muted);
 		font-style: italic;
-		margin: 0;
+		margin: 0 0 1.25rem;
+	}
+
+	.library-stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.stat-chip {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35rem;
+		padding: 0.35rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		background: var(--surface);
+		color: var(--text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		transition:
+			border-color 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.stat-chip strong {
+		color: var(--text);
+		font-weight: 700;
 	}
 
 	.empty-state {
@@ -182,66 +269,119 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		min-height: 50vh;
+		min-height: 45vh;
 		text-align: center;
 		padding: 2rem;
+		background: var(--surface);
+		border: 1px dashed var(--border);
+		border-radius: var(--radius-lg);
 	}
 
 	.empty-icon {
-		font-size: 4rem;
+		font-size: 3.5rem;
 		margin-bottom: 1rem;
 		opacity: 0.6;
 	}
 
 	.empty-title {
 		font-family: var(--font-serif);
-		font-size: 1.5rem;
+		font-size: 1.4rem;
 		font-weight: 700;
 		color: var(--text);
-		margin: 0 0 0.75rem;
+		margin: 0;
 	}
 
 	.works-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 		gap: 1.25rem;
 	}
 
 	.library-toolbar {
 		display: grid;
-		grid-template-columns: 1fr auto;
+		grid-template-columns: minmax(220px, 1fr) auto auto;
 		gap: 1rem;
+		align-items: end;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		padding: 1.25rem;
 		margin-bottom: 1.5rem;
-		align-items: center;
+		box-shadow: var(--shadow);
 	}
 
 	.search-bar {
-		min-width: 220px;
-		max-width: 420px;
-		grid-column: 1 / 2;
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+
+	.search-icon {
+		position: absolute;
+		left: 0.9rem;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--text-faint);
+		font-size: 1.25rem;
+		pointer-events: none;
+		line-height: 1;
+	}
+
+	.search-input {
+		padding-left: 2.6rem;
 	}
 
 	.sort-control {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
-		grid-column: 1 / 1;
-		grid-row: 2;
-		margin: 15px 0 15px 0;
 	}
 
 	.sort-select {
 		width: auto;
-		min-width: 180px;
+		min-width: 190px;
+		appearance: none;
+		background-image:
+			linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+			linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+		background-position:
+			calc(100% - 18px) 50%,
+			calc(100% - 12px) 50%;
+		background-size:
+			6px 6px,
+			6px 6px;
+		background-repeat: no-repeat;
+		padding-right: 2.4rem;
+	}
+
+	@media (max-width: 900px) {
+		.library-toolbar {
+			grid-template-columns: 1fr;
+			align-items: stretch;
+		}
+
+		.search-bar,
+		.sort-control {
+			width: 100%;
+		}
+
+		.sort-select {
+			width: 100%;
+			min-width: 0;
+		}
 	}
 
 	@media (max-width: 640px) {
+		.library {
+			padding: 1.5rem 1rem;
+		}
+
 		.works-grid {
 			grid-template-columns: 1fr;
 		}
 
 		.library-title {
-			font-size: 1.5rem;
+			font-size: 1.8rem;
 		}
 	}
 </style>
