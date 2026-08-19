@@ -1,7 +1,7 @@
 # Project Constitution — PaperShelf
 
 > Non-negotiable principles, tailored to a low-risk personal project.
-> Date: 2026-08-17 · Owner: Vic-80
+> Date: 2026-08-18 · Owner: Vic-80
 > Living document: if a rule changes, edit it here first and commit it with `docs(constitution): ...`.
 
 ## Language and Stack
@@ -25,7 +25,7 @@
 
 - **Minimum required before PR:** `pnpm check` and `pnpm lint`.
 - Unit tests **only** for security or validation logic that, if broken, would silently break something important.
-  - Currently: `src/lib/utils/sanitizeAscii.spec.ts` (XSS protection).
+    - Currently: `src/lib/utils/sanitizeAscii.spec.ts` (XSS protection).
 - Code coverage, TDD, and UI/e2e tests are not required while the project is single-developer and non-critical.
 - If new logic touches sanitization, authentication, or input validation, add its unit test in the same PR.
 - Component and e2e tests are optional; they may be reintroduced if the project grows in team size or criticality.
@@ -56,13 +56,18 @@
 - Every user-visible string must live in the `src/lib/i18n` dictionaries.
 - **Forbidden:** hardcoding strings in the UI.
 - When adding new text, add both Spanish and English keys in the same PR.
+- Dictionaries are separated by locale under `src/lib/i18n/locales/`:
+    - `en.ts` holds the English source of truth.
+    - `es.ts` holds the Spanish translations and must match the English shape.
+    - `index.ts` imports and selects the active dictionary.
+- Keep this separation; do not inline both dictionaries back into `index.ts`.
 
-## Workflow (GitHub Flow, solo)
+## Workflow (GitHub Flow)
 
 - **Local branch + PR for every change**, regardless of size.
 - **Issues** are created only when the change is a non-trivial feature or a bug that needs tracking/planning; for small fixes, go straight to a branch.
 - Commits in **English** with Conventional Commits:
-  `feat(scope):`, `fix(scope):`, `refactor(scope):`, `chore(scope):`, `docs(scope):`.
+    `feat(scope):`, `fix(scope):`, `refactor(scope):`, `chore(scope):`, `docs(scope):`.
 - Before opening a PR: run `pnpm check` and `pnpm lint` at minimum.
 - PR into `main` with a title and description. Wait for CI (`build-check.yml`) to pass.
 - After merging: **delete remote and local branches**, return to `main`, and pull.
