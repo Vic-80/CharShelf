@@ -33,7 +33,7 @@ Library items. Each belongs to one user.
 | type           | TEXT        | `movie`, `series`, `anime`, `game`, `book` |
 | synopsis       | TEXT        | Optional description                       |
 | notes          | TEXT        | Personal notes                             |
-| year           | INTEGER     | Release year (1900-2100)                   |
+| year           | INTEGER     | Release year                               |
 | ascii_art      | TEXT        | HTML string with colored ASCII art         |
 | ascii_metadata | JSONB       | Generation parameters                      |
 | created_at     | TIMESTAMPTZ | Creation date                              |

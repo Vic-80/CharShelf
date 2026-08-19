@@ -229,7 +229,7 @@ export const en: Dictionary = {
 			notes: 'Your thoughts, opinions, memories...'
 		},
 		hints: {
-			year: 'Optional. Between 1900 and 2100.',
+			year: 'Optional.',
 			synopsis: 'Optional. Describe what the work is about.',
 			notes: 'Optional. Space for your personal reflections.',
 			coverAdd:

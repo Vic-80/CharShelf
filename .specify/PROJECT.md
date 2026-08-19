@@ -93,7 +93,6 @@ These are quantitative guardrails. Proposals that exceed them should be challeng
 - **Cover upload size:** max 5 MB (enforced client-side in `ImageUploader.svelte`)
 - **Accepted image formats:** JPG, PNG, WEBP, GIF only
 - **Username format:** 3-30 chars, lowercase alphanumeric + hyphens + underscores, must start with letter or number (enforced by DB CHECK constraint)
-- **Year range:** 1900-2100 (enforced by DB CHECK constraint)
 - **Bundle size target:** < 150 KB JS (initial load)
 - **Lighthouse performance:** no red flags on production deploys
 - **RLS mandatory:** all tables must have public-read, owner-write policies — no exceptions
@@ -126,7 +125,7 @@ Each milestone links to its spec in `.specify/specs/`.
 
 This is a personal project, but contributions are welcome. Before opening a non-trivial PR, please open an issue to discuss the change. All feature work must follow the `.specify/` workflow and respect `.specify/CONSTITUTION.md`.
 
-For detailed contribution guidelines, see `CONTRIBUTING.md` (to be created).
+For detailed contribution guidelines, see `CONTRIBUTING.md`.
 
 ## Relevant Links
 

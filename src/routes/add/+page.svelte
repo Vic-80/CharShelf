@@ -191,8 +191,6 @@
 					class="form-input"
 					class:input-error={fieldErrors.year}
 					placeholder={translate('workForm.placeholders.year')}
-					min="1900"
-					max="2100"
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.year}

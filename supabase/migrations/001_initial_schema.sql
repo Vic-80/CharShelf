@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS works (
     CHECK (type IN ('movie', 'series', 'anime', 'game', 'book')),
   synopsis TEXT,
   notes TEXT,
-  year INTEGER CHECK (year >= 1900 AND year <= 2100),
+  year INTEGER
   ascii_art TEXT,
   ascii_metadata JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
