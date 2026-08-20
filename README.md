@@ -23,6 +23,30 @@ pnpm dev
 pnpm build
 ```
 
+### ⚠️ Important: Build Scripts Approval
+
+When running `pnpm dev` for the first time, you might encounter this error:
+
+```
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.28.1, workerd@1.20260801.1
+```
+
+This happens because `pnpm` blocks potentially unsafe install scripts by default. However, **both `esbuild` and `workerd` are essential** for this project:
+
+- **`esbuild`** – The ultra-fast bundler used by Vite to transform and optimize your Svelte/TypeScript code. Without it, the development server and production builds won't work.
+- **`workerd`** – Cloudflare's JavaScript/Wasm runtime, used by `@sveltejs/adapter-cloudflare` to emulate the Cloudflare Pages environment locally. Without it, you can't properly test Cloudflare-specific APIs or run the dev server with the Cloudflare adapter.
+
+To resolve the error, simply approve the build scripts:
+
+```
+pnpm approve-builds
+# Select both esbuild and workerd (press Space to toggle, Enter to confirm)
+pnpm install
+pnpm dev
+```
+
+After this, the development server will start normally.
+
 ## ⚙️ Configuration
 
 ### Environment Variables
