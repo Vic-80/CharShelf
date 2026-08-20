@@ -38,7 +38,7 @@ This happens because `pnpm` blocks potentially unsafe install scripts by default
 
 To resolve the error, simply approve the build scripts:
 
-```
+```bash
 pnpm approve-builds
 # Select both esbuild and workerd (press Space to toggle, Enter to confirm)
 pnpm install
