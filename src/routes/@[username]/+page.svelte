@@ -82,12 +82,13 @@
 		const url = new URL(page.url);
 		url.searchParams.set('work', id);
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(url, { keepFocus: true });
+		goto(url, { keepFocus: true, noScroll: true });
 	}
 
 	function closeModal() {
 		goto(resolve('/@[username]', { username: data.profile.username }), {
-			replaceState: true
+			replaceState: true,
+			noScroll: true
 		});
 	}
 </script>
