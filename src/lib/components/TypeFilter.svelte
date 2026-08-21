@@ -39,35 +39,37 @@
 	.type-filter {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: 0.35rem;
 	}
 
 	.chip {
-		padding: 0.4rem 0.9rem;
+		padding: 0.38rem 0.8rem;
 		background: transparent;
 		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-full);
+		border-bottom-width: 2px;
+		border-radius: var(--radius-sm);
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		font-weight: 500;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 		cursor: pointer;
 		transition:
-			color 0.2s ease,
-			border-color 0.2s ease,
-			background-color 0.2s ease,
-			box-shadow 0.2s ease;
+			color 0.18s ease,
+			border-color 0.18s ease,
+			background-color 0.18s ease;
 	}
 
 	.chip:hover {
-		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
 		color: var(--text);
+		border-color: var(--text-faint);
 	}
 
 	.chip.active {
-		background: var(--accent);
-		color: var(--accent-text);
-		border-color: var(--accent);
-		box-shadow: 0 4px 12px color-mix(in srgb, var(--text) 18%, transparent);
+		color: var(--text);
+		border-color: var(--text);
+		border-bottom-color: var(--brand);
+		background: var(--surface);
 	}
 </style>

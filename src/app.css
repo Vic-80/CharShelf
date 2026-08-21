@@ -27,6 +27,11 @@
 	--accent-hover: #333333;
 	--accent-text: #ffffff;
 
+	/* Brand accent — vermilion "library stamp" */
+	--brand: #b33a1f;
+	--brand-hover: #932d17;
+	--brand-soft: rgba(179, 58, 31, 0.08);
+
 	/* Radius scale */
 	--radius-sm: 4px;
 	--radius-md: 8px;
@@ -78,6 +83,11 @@
 	--text-muted: #a0a0a0;
 	--text-faint: #707070;
 	--border: #333333;
+
+	/* Brand accent */
+	--brand: #e07856;
+	--brand-hover: #ef8d6e;
+	--brand-soft: rgba(224, 120, 86, 0.14);
 	--border-soft: #2a2a2a;
 	/* Accent (white on black) */
 	--accent: #f5f5f5;
@@ -344,4 +354,15 @@ body {
 }
 .auth-link:hover {
 	color: var(--text-muted);
+}
+
+/* Hide default search clear button */
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+	-webkit-appearance: none;
+	appearance: none;
+}
+.search-input::-moz-search-clear-button {
+	-moz-appearance: none;
+	appearance: none;
 }
