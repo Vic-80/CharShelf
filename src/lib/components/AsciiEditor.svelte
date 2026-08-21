@@ -21,7 +21,7 @@
 
 	let columns = $state(untrack(() => initialMetadata.columns ?? DEFAULT_COLUMNS));
 	let contrast = $state(untrack(() => initialMetadata.contrast ?? 1));
-	let charsetName = $state<string>(untrack(() => initialMetadata.charset ?? 'default'));
+	let charsetName = $state<string>(untrack(() => initialMetadata.charset ?? 'solid'));
 	let inverted = $state(untrack(() => initialMetadata.inverted ?? false));
 	let coverDataUrl = $state('');
 	let isProcessing = $state(false);

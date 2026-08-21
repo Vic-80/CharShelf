@@ -292,7 +292,8 @@ export const en: Dictionary = {
 			detailed: 'Detailed',
 			blocks: 'Blocks',
 			binary: 'Binary',
-			minimal: 'Minimal'
+			minimal: 'Minimal',
+			solid: 'Solid'
 		},
 		preview: {
 			processing: 'Processing image in canvas…',

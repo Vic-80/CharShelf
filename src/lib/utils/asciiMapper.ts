@@ -7,15 +7,16 @@
  * Color preservation is added in Issue #18.
  */
 /** Default character ramp, ordered from darkest (dense) to lightest (sparse). */
-export const DEFAULT_CHARSET = '@%#*+=-:. ';
+export const DEFAULT_CHARSET = '█';
 
 /** Preset character sets the user can choose from. */
 export const CHARSETS: Record<string, string> = {
-	default: '@%#*+=-:. ',
-	detailed: '@%#*+=-:., ',
-	blocks: '█▓▒░ ',
-	binary: '10 ',
-	minimal: '@. '
+	default: '@%#*+=-:·',
+	detailed: '@%B#M*+=;:·',
+	blocks: '█▓▒░',
+	binary: '10',
+	minimal: '@·',
+	solid: '█'
 };
 
 /**
