@@ -193,6 +193,7 @@ export const es: Dictionary = {
 		},
 		searchPlaceholder: 'Buscar por título…',
 		searchAriaLabel: 'Buscar obras por título',
+		searchClear: 'Limpiar búsqueda',
 		sortLabel: 'Ordenar por',
 		sort: {
 			added: 'Fecha agregada',

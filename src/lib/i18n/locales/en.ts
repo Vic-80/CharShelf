@@ -192,6 +192,7 @@ export const en: Dictionary = {
 		},
 		searchPlaceholder: 'Search by title…',
 		searchAriaLabel: 'Search works by title',
+		searchClear: 'Clear search',
 		sortLabel: 'Sort by',
 		sort: {
 			added: 'Date added',

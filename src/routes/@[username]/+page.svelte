@@ -5,7 +5,6 @@
 	import type { PageData } from './$types';
 	import WorkCard from '$lib/components/WorkCard.svelte';
 	import WorkDetailModal from '$lib/components/WorkDetailModal.svelte';
-	import TypeFilter from '$lib/components/TypeFilter.svelte';
 	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
 	import { applyFilters, sortWorks } from '$lib/utils/search';
 	import type { SortKey } from '$lib/utils/search';
@@ -24,8 +23,8 @@
 	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
 	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
 	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
+	let showFeatured = $derived(!isFiltering && visibleWorks.length > 1);
 
-	// Type counts for the profile stats row.
 	let stats = $derived.by(() => {
 		const counts = { movie: 0, series: 0, anime: 0, game: 0, book: 0 };
 
@@ -52,9 +51,6 @@
 		return counts;
 	});
 
-	// Modal state driven by the URL: /@username?work=<id>
-	// Deep-linking here opens the modal automatically, and the browser
-	// back button closes it without leaving the library.
 	let activeWorkId = $derived(page.url.searchParams.get('work'));
 	let activeWork = $derived(
 		activeWorkId
@@ -74,17 +70,21 @@
 		sortKey = (event.currentTarget as HTMLSelectElement).value as SortKey;
 	}
 
+	function clearSearch() {
+		searchQuery = '';
+	}
+
+	function setTypeFilter(value: TypeFilterValue) {
+		typeFilter = typeFilter === value ? 'all' : value;
+	}
+
 	function openModal(id: string) {
 		const url = new URL(page.url);
 		url.searchParams.set('work', id);
-		// `goto` accepts a URL object; the lint rule requires `resolve()` only
-		// for plain strings.
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(url, { keepFocus: true });
 	}
 
 	function closeModal() {
-		// replaceState: closing the modal must not add a history entry.
 		goto(resolve('/@[username]', { username: data.profile.username }), {
 			replaceState: true
 		});
@@ -95,80 +95,87 @@
 	<title>@{data.profile.username} — PaperShelf</title>
 </svelte:head>
 
-<main class="library">
-	<header class="library-header">
-		<h1 class="library-title">@{data.profile.username}</h1>
-		<p class="library-subtitle">
-			{#if isFiltering}
-				{#if filteredWorks.length === 1}
-					{translate('library.subtitle.filteredOne', {
-						visible: filteredWorks.length,
-						total: data.works.length
-					})}
+<main class="shelf">
+	<header class="shelf-head">
+		<div class="shelf-heading">
+			<h1 class="shelf-title"><span class="shelf-at">@</span>{data.profile.username}</h1>
+			<p class="shelf-subtitle">
+				{#if isFiltering}
+					{#if filteredWorks.length === 1}
+						{translate('library.subtitle.filteredOne', {
+							visible: filteredWorks.length,
+							total: data.works.length
+						})}
+					{:else}
+						{translate('library.subtitle.filteredOther', {
+							visible: filteredWorks.length,
+							total: data.works.length
+						})}
+					{/if}
+				{:else if data.works.length === 0}
+					{translate('library.subtitle.empty')}
+				{:else if data.works.length === 1}
+					{translate('library.subtitle.one', { count: data.works.length })}
 				{:else}
-					{translate('library.subtitle.filteredOther', {
-						visible: filteredWorks.length,
-						total: data.works.length
-					})}
+					{translate('library.subtitle.other', { count: data.works.length })}
 				{/if}
-			{:else if data.works.length === 0}
-				{translate('library.subtitle.empty')}
-			{:else if data.works.length === 1}
-				{translate('library.subtitle.one', { count: data.works.length })}
-			{:else}
-				{translate('library.subtitle.other', { count: data.works.length })}
-			{/if}
-		</p>
+			</p>
+		</div>
 
 		{#if data.works.length > 0}
-			<div class="library-stats" aria-label="Library composition">
-				<span class="stat-chip">
-					<strong>{stats.movie}</strong>
-					{translate('workType.movie')}
-				</span>
-				<span class="stat-chip">
-					<strong>{stats.series}</strong>
-					{translate('workType.series')}
-				</span>
-				<span class="stat-chip">
-					<strong>{stats.anime}</strong>
-					{translate('workType.anime')}
-				</span>
-				<span class="stat-chip">
-					<strong>{stats.game}</strong>
-					{translate('workType.game')}
-				</span>
-				<span class="stat-chip">
-					<strong>{stats.book}</strong>
-					{translate('workType.book')}
-				</span>
+			<div class="shelf-index" role="group" aria-label={translate('library.filters.ariaLabel')}>
+				<button
+					type="button"
+					class="index-row"
+					class:active={typeFilter === 'all'}
+					aria-pressed={typeFilter === 'all'}
+					onclick={() => (typeFilter = 'all')}
+				>
+					<span class="index-count">{data.works.length}</span>
+					<span class="index-label">{translate('library.filters.all')}</span>
+				</button>
+				{#each Object.entries(stats) as [type, count] (type)}
+					<button
+						type="button"
+						class="index-row"
+						class:active={typeFilter === (type as TypeFilterValue)}
+						aria-pressed={typeFilter === (type as TypeFilterValue)}
+						onclick={() => setTypeFilter(type as TypeFilterValue)}
+					>
+						<span class="index-count">{count}</span>
+						<span class="index-label">{translate(`workType.${type}`)}</span>
+					</button>
+				{/each}
 			</div>
 		{/if}
 	</header>
 
 	{#if data.works.length > 0}
-		<div class="library-toolbar">
+		<div class="shelf-toolbar">
 			<div class="search-bar">
 				<span class="search-icon" aria-hidden="true">⌕</span>
 				<input
 					type="search"
-					class="form-input search-input"
+					class="search-input"
 					placeholder={translate('library.searchPlaceholder')}
 					bind:value={searchQuery}
 					aria-label={translate('library.searchAriaLabel')}
 				/>
+				{#if searchQuery !== ''}
+					<button
+						type="button"
+						class="search-clear"
+						onclick={clearSearch}
+						aria-label={translate('library.searchClear')}
+					>
+						<span aria-hidden="true">×</span>
+					</button>
+				{/if}
 			</div>
-
-			<TypeFilter bind:value={typeFilter} />
 
 			<div class="sort-control">
 				<label for="sort" class="form-label">{translate('library.sortLabel')}</label>
-				<select
-					id="sort"
-					class="form-input sort-select"
-					value={sortKey}
-					onchange={handleSortChange}
-				>
+				<select id="sort" class="sort-select" value={sortKey} onchange={handleSortChange}>
 					<option value="added">{translate('library.sort.added')}</option>
 					<option value="updated">{translate('library.sort.updated')}</option>
 					<option value="title">{translate('library.sort.title')}</option>
@@ -180,18 +187,23 @@
 
 	{#if data.works.length === 0}
 		<div class="empty-state">
-			<div class="empty-icon" aria-hidden="true">📚</div>
+			<div class="empty-icon" aria-hidden="true">▤</div>
 			<h2 class="empty-title">{translate('library.subtitle.empty')}</h2>
+			{#if data.isOwner}
+				<a class="empty-cta" href={resolve('/add')}>{translate('nav.auth.addWork')}</a>
+			{/if}
 		</div>
 	{:else if filteredWorks.length === 0}
 		<div class="empty-state">
-			<div class="empty-icon" aria-hidden="true">🔍</div>
+			<div class="empty-icon" aria-hidden="true">⌕</div>
 			<h2 class="empty-title">{translate('library.noResults')}</h2>
 		</div>
 	{:else}
-		<div class="works-grid">
-			{#each visibleWorks as work (work.id)}
-				<WorkCard {work} onOpen={openModal} />
+		<div class="shelf-grid">
+			{#each visibleWorks as work, i (work.id)}
+				<div class="shelf-cell" class:featured={showFeatured && i === 0}>
+					<WorkCard {work} onOpen={openModal} />
+				</div>
 			{/each}
 		</div>
 	{/if}
@@ -207,181 +219,329 @@
 {/if}
 
 <style>
-	.library {
+	.shelf {
 		min-height: 100vh;
-		padding: 2.5rem 1.5rem;
 		max-width: 1200px;
 		margin: 0 auto;
+		padding: 2.5rem 1.5rem 5rem;
 	}
 
-	.library-header {
-		margin-bottom: 2rem;
+	.shelf-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem;
+		align-items: end;
+		padding-bottom: 1.5rem;
+		margin-bottom: 1.5rem;
+		border-bottom: 2px solid var(--text);
 	}
 
-	.library-title {
+	.shelf-heading {
+		min-width: 0;
+	}
+
+	.shelf-title {
 		font-family: var(--font-serif);
-		font-size: clamp(2rem, 4vw, 3rem);
+		font-size: clamp(3rem, 7vw, 5.25rem);
 		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 0.95;
+		margin: 0 0 0.75rem;
 		color: var(--text);
-		margin: 0 0 0.5rem;
-		letter-spacing: -0.03em;
-		line-height: 1.05;
+		overflow-wrap: anywhere;
 	}
 
-	.library-subtitle {
+	.shelf-at {
+		color: var(--brand);
+		font-weight: 700;
+	}
+
+	.shelf-subtitle {
 		font-family: var(--font-serif);
-		font-size: 0.95rem;
-		color: var(--text-muted);
 		font-style: italic;
-		margin: 0 0 1.25rem;
-	}
-
-	.library-stats {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	.stat-chip {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.35rem;
-		padding: 0.35rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-full);
-		background: var(--surface);
+		font-size: 1.05rem;
+		line-height: 1.5;
 		color: var(--text-muted);
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		font-weight: 500;
-		transition:
-			border-color 0.2s ease,
-			color 0.2s ease;
+		margin: 0;
+		max-width: 36ch;
 	}
 
-	.stat-chip strong {
-		color: var(--text);
-		font-weight: 700;
-	}
-
-	.empty-state {
+	.shelf-index {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		min-height: 45vh;
-		text-align: center;
-		padding: 2rem;
+		min-width: 220px;
+		border: 1px solid var(--border);
 		background: var(--surface);
-		border: 1px dashed var(--border);
-		border-radius: var(--radius-lg);
 	}
 
-	.empty-icon {
-		font-size: 3.5rem;
-		margin-bottom: 1rem;
-		opacity: 0.6;
+	.index-row {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr;
+		gap: 0.6rem;
+		align-items: baseline;
+		padding: 0.55rem 0.9rem;
+		background: transparent;
+		border: none;
+		border-left: 3px solid transparent;
+		color: var(--text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			background-color 0.18s ease,
+			color 0.18s ease,
+			border-color 0.18s ease;
 	}
 
-	.empty-title {
+	.index-row + .index-row {
+		border-top: 1px solid var(--border-soft);
+	}
+
+	.index-row:hover {
+		color: var(--text);
+		background: var(--cover-bg);
+	}
+
+	.index-row.active {
+		color: var(--text);
+		background: var(--brand-soft);
+		border-left-color: var(--brand);
+	}
+
+	.index-count {
 		font-family: var(--font-serif);
 		font-size: 1.4rem;
 		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
 		color: var(--text);
-		margin: 0;
 	}
 
-	.works-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-		gap: 1.25rem;
+	.index-row.active .index-count {
+		color: var(--brand);
 	}
 
-	.library-toolbar {
-		display: grid;
-		grid-template-columns: minmax(220px, 1fr) auto auto;
+	.index-label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.shelf-toolbar {
+		display: flex;
+		align-items: flex-end;
+		flex-wrap: wrap;
 		gap: 1rem;
-		align-items: end;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		padding: 1.25rem;
-		margin-bottom: 1.5rem;
-		box-shadow: var(--shadow);
+		padding-bottom: 1.25rem;
+		margin-bottom: 1.75rem;
+		border-bottom: 1px solid var(--border);
 	}
 
 	.search-bar {
-		position: relative;
+		flex: 1 1 280px;
 		display: flex;
 		align-items: center;
+		gap: 0.5rem;
+		padding: 0 0.75rem;
+		border: 1px solid var(--border);
+		background: var(--input-bg);
+		transition:
+			border-color 0.18s ease,
+			background-color 0.18s ease;
+	}
+
+	.search-bar:focus-within {
+		border-color: var(--text-faint);
+		background: var(--surface);
 	}
 
 	.search-icon {
-		position: absolute;
-		left: 0.9rem;
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--text-faint);
+		font-family: var(--font-serif);
 		font-size: 1.25rem;
-		pointer-events: none;
 		line-height: 1;
+		color: var(--text-faint);
 	}
 
 	.search-input {
-		padding-left: 2.6rem;
+		flex: 1;
+		padding: 0.65rem 0;
+		border: none;
+		background: transparent;
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		color: var(--text);
+		outline: none;
+	}
+
+	.search-input::placeholder {
+		color: var(--text-faint);
+		font-style: italic;
+	}
+	.search-clear {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border: none;
+		background: transparent;
+		color: var(--text-faint);
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		line-height: 1;
+		cursor: pointer;
+		border-radius: var(--radius-sm);
+		transition:
+			color 0.18s ease,
+			background-color 0.18s ease;
+	}
+
+	.search-clear:hover {
+		color: var(--brand);
+		background: var(--brand-soft);
 	}
 
 	.sort-control {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
+		gap: 0.3rem;
 	}
 
 	.sort-select {
-		width: auto;
-		min-width: 190px;
-		appearance: none;
-		background-image:
-			linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
-			linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-		background-position:
-			calc(100% - 18px) 50%,
-			calc(100% - 12px) 50%;
-		background-size:
-			6px 6px,
-			6px 6px;
-		background-repeat: no-repeat;
-		padding-right: 2.4rem;
+		padding: 0.55rem 0.75rem;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--text);
+		border-radius: var(--radius-sm);
 	}
 
-	@media (max-width: 900px) {
-		.library-toolbar {
+	.sort-select:focus {
+		border-color: var(--text-faint);
+		outline: none;
+	}
+
+	.shelf-grid {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		gap: 1.25rem;
+		align-items: start;
+	}
+
+	.shelf-cell {
+		grid-column: span 4;
+		display: flex;
+	}
+
+	.shelf-cell.featured {
+		grid-column: span 8;
+	}
+
+	.shelf-cell :global(.work-card) {
+		width: 100%;
+	}
+
+	.shelf-cell.featured :global(.card-cover) {
+		min-height: 340px;
+	}
+
+	.shelf-cell.featured :global(.card-title) {
+		font-size: 1.65rem;
+	}
+
+	.empty-state {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1rem;
+		padding: 3rem 2rem;
+		border: 1px dashed var(--border);
+		background: var(--surface);
+	}
+
+	.empty-icon {
+		font-family: var(--font-serif);
+		font-size: 2.5rem;
+		line-height: 1;
+		color: var(--brand);
+	}
+
+	.empty-title {
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		font-weight: 600;
+		margin: 0;
+		color: var(--text);
+	}
+
+	.empty-cta {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.6rem 1.2rem;
+		background: var(--accent);
+		color: var(--accent-text);
+		border-radius: var(--radius-sm);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color 0.18s ease;
+	}
+
+	.empty-cta:hover {
+		background: var(--accent-hover);
+	}
+
+	@media (max-width: 960px) {
+		.shelf-cell {
+			grid-column: span 6;
+		}
+
+		.shelf-cell.featured {
+			grid-column: span 12;
+		}
+
+		.shelf-cell.featured :global(.card-cover) {
+			min-height: 260px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.shelf-head {
 			grid-template-columns: 1fr;
-			align-items: stretch;
+			align-items: start;
+			gap: 1.25rem;
 		}
 
-		.search-bar,
-		.sort-control {
-			width: 100%;
-		}
-
-		.sort-select {
-			width: 100%;
+		.shelf-index {
+			flex-direction: row;
+			flex-wrap: wrap;
 			min-width: 0;
 		}
-	}
 
-	@media (max-width: 640px) {
-		.library {
-			padding: 1.5rem 1rem;
+		.index-row {
+			flex: 1 1 auto;
+			grid-template-columns: auto 1fr;
+			gap: 0.5rem;
+			border-left: none;
+			border-bottom: 3px solid transparent;
 		}
 
-		.works-grid {
-			grid-template-columns: 1fr;
+		.index-row.active {
+			border-bottom-color: var(--brand);
+			border-left-color: transparent;
 		}
 
-		.library-title {
-			font-size: 1.8rem;
+		.shelf-cell,
+		.shelf-cell.featured {
+			grid-column: span 12;
+		}
+
+		.shelf-cell.featured :global(.card-cover) {
+			min-height: 220px;
 		}
 	}
 </style>
