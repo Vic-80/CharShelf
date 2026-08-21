@@ -114,7 +114,7 @@ PaperShelf deploys automatically to [Cloudflare Pages](https://pages.cloudflare.
 | Framework        | SvelteKit                |
 | Build command    | `pnpm run build`         |
 | Output directory | `.svelte-kit/cloudflare` |
-| Node version     | 20                       |
+| Node version     | 22                       |
 
 ### Environment Variables in Cloudflare
 
