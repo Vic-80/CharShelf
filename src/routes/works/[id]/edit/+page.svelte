@@ -54,11 +54,11 @@
 		successMessage = '';
 
 		if (!validateForm()) return;
-		isLoading = true;
 		if (asciiHtml && !isValidAsciiHtml(asciiHtml)) {
 			errorMessage = 'workForm.errors.invalidAscii';
 			return;
 		}
+		isLoading = true;
 
 		try {
 			const { error } = await supabase
