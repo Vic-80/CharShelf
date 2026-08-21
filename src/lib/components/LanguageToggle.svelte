@@ -41,24 +41,29 @@
 
 <style>
 	.language-toggle {
-		min-width: 4.25rem;
+		min-width: 3.75rem;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.35rem;
-		padding: 0.35rem 0.75rem;
+		padding: 0.35rem 0.65rem;
 		background: transparent;
-		color: var(--text);
+		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: 6px;
+		border-radius: var(--radius-sm);
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
 		line-height: 1;
 		cursor: pointer;
-		transition: border-color 0.2s ease;
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease;
 	}
 
 	.language-toggle:hover {
+		color: var(--text);
 		border-color: var(--text-faint);
 	}
 
