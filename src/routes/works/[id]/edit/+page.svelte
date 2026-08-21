@@ -7,7 +7,7 @@
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import type { TranslateParams } from '$lib/i18n/types';
@@ -15,14 +15,14 @@
 
 	let { data } = $props<{ data: PageData }>();
 
-	let title = $state(data.work.title);
-	let type = $state<WorkType>(data.work.type);
-	let year = $state<number | ''>(data.work.year ?? '');
-	let synopsis = $state(data.work.synopsis ?? '');
-	let notes = $state(data.work.notes ?? '');
+	let title = $state(untrack(() => data.work.title));
+	let type = $state<WorkType>(untrack(() => data.work.type));
+	let year = $state<number | ''>(untrack(() => data.work.year ?? ''));
+	let synopsis = $state(untrack(() => data.work.synopsis ?? ''));
+	let notes = $state(untrack(() => data.work.notes ?? ''));
 
-	let asciiHtml = $state<string | null>(data.work.ascii_art);
-	let asciiMeta = $state<AsciiMetadata | null>(data.work.ascii_metadata);
+	let asciiHtml = $state<string | null>(untrack(() => data.work.ascii_art));
+	let asciiMeta = $state<AsciiMetadata | null>(untrack(() => data.work.ascii_metadata));
 
 	let isLoading = $state(false);
 	let errorMessage = $state('');
