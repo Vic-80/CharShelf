@@ -124,14 +124,6 @@
 				{#if ownerUsername}
 					<p class="work-owner">@{ownerUsername}</p>
 				{/if}
-
-				{#if isOwner}
-					<div class="owner-actions">
-						<a href={resolve('/works/[id]/edit', { id: work.id })} class="btn-edit">
-							✎ {translate('workDetail.edit')}
-						</a>
-					</div>
-				{/if}
 			</header>
 
 			<div class="work-body">
@@ -154,6 +146,13 @@
 				<span>{translate('workDetail.addedOn', { date: createdDate })}</span>
 				{#if work.updated_at !== work.created_at}
 					<span>· {translate('workDetail.updatedOn', { date: updatedDate })}</span>
+				{/if}
+				{#if isOwner}
+					<div class="owner-actions">
+						<a href={resolve('/works/[id]/edit', { id: work.id })} class="btn-edit">
+							✎ {translate('workDetail.edit')}
+						</a>
+					</div>
 				{/if}
 			</footer>
 		</article>
@@ -293,10 +292,9 @@
 	}
 
 	.owner-actions {
-		position: absolute;
-		top: 0.85rem;
-		left: 0.85rem;
-		z-index: 2;
+		display: flex;
+		align-items: center;
+		margin-left: auto;
 	}
 
 	.btn-edit {
