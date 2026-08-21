@@ -124,15 +124,15 @@
 				{#if ownerUsername}
 					<p class="work-owner">@{ownerUsername}</p>
 				{/if}
-			</header>
 
-			{#if isOwner}
-				<div class="owner-actions">
-					<a href={resolve('/works/[id]/edit', { id: work.id })} class="btn-edit">
-						✎ {translate('workDetail.edit')}
-					</a>
-				</div>
-			{/if}
+				{#if isOwner}
+					<div class="owner-actions">
+						<a href={resolve('/works/[id]/edit', { id: work.id })} class="btn-edit">
+							✎ {translate('workDetail.edit')}
+						</a>
+					</div>
+				{/if}
+			</header>
 
 			<div class="work-body">
 				{#if work.synopsis}
@@ -186,6 +186,26 @@
 		box-shadow: var(--shadow);
 		outline: none;
 		animation: modal-in 0.26s ease both;
+		scrollbar-width: thin;
+		scrollbar-color: var(--border) transparent;
+	}
+
+	.modal::-webkit-scrollbar {
+		width: 10px;
+	}
+
+	.modal::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.modal::-webkit-scrollbar-thumb {
+		background: var(--border);
+		border-radius: 999px;
+		border: 2px solid var(--surface);
+	}
+
+	.modal::-webkit-scrollbar-thumb:hover {
+		background: var(--text-faint);
 	}
 
 	.close-button {
@@ -273,10 +293,10 @@
 	}
 
 	.owner-actions {
-		display: flex;
-		justify-content: flex-end;
-		margin-top: -1rem;
-		margin-bottom: 1.5rem;
+		position: absolute;
+		top: 0.85rem;
+		left: 0.85rem;
+		z-index: 2;
 	}
 
 	.btn-edit {
