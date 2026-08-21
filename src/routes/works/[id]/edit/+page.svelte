@@ -82,7 +82,11 @@
 			successMessage = 'editWork.success';
 
 			setTimeout(() => {
-				window.location.href = `/works/${data.work.id}`;
+				if (data.username) {
+					window.location.href = `/@${encodeURIComponent(data.username)}?work=${data.work.id}`;
+				} else {
+					window.location.href = '/';
+				}
 			}, 800);
 		} catch (err) {
 			console.error('Error updating work:', err);

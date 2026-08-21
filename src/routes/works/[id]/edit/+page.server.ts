@@ -25,7 +25,14 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Obra no encontrada');
 	}
 
+	const { data: profile } = await locals.supabase
+		.from('profiles')
+		.select('username')
+		.eq('id', locals.user.id)
+		.single();
+
 	return {
+		username: profile?.username ?? null,
 		work: {
 			id: data.id as string,
 			title: data.title as string,

@@ -10,5 +10,11 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		redirect(303, '/auth/login');
 	}
 
-	return { userId: locals.user.id };
+	const { data: profile } = await locals.supabase
+		.from('profiles')
+		.select('username')
+		.eq('id', locals.user.id)
+		.single();
+
+	return { userId: locals.user.id, username: profile?.username ?? null };
 };

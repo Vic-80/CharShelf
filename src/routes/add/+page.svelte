@@ -105,7 +105,11 @@
 
 			setTimeout(() => {
 				if (newWork) {
-					window.location.href = `/works/${newWork.id}`;
+					if (data.username) {
+						window.location.href = `/@${encodeURIComponent(data.username)}?work=${newWork.id}`;
+					} else {
+						window.location.href = '/';
+					}
 				} else {
 					window.location.href = '/';
 				}
