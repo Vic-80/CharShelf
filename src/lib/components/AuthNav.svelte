@@ -74,7 +74,7 @@
 				<div class="masthead-tools">
 					<LanguageToggle />
 					<a href={resolve('/add')} class="masthead-add">
-						<span aria-hidden="true">＋</span> {translate('nav.auth.addWork')}
+						{translate('nav.auth.addWork')}
 					</a>
 					<button class="masthead-signout" onclick={handleSignOut} disabled={isSigningOut}>
 						{isSigningOut ? translate('nav.auth.signingOut') : translate('nav.auth.signOut')}
