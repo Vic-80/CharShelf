@@ -233,9 +233,5 @@
 		.masthead-cluster {
 			gap: 0.5rem;
 		}
-
-		.masthead-add span {
-			display: none;
-		}
 	}
 </style>
