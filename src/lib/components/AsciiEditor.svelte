@@ -4,7 +4,7 @@
 	import ImageUploader from '$lib/components/ImageUploader.svelte';
 	import AsciiPreview from '$lib/components/AsciiPreview.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import type { TranslateParams } from '$lib/i18n/types';
@@ -19,13 +19,13 @@
 
 	const DEFAULT_COLUMNS = 70;
 
-	let columns = $state(initialMetadata.columns ?? DEFAULT_COLUMNS);
-	let contrast = $state(initialMetadata.contrast ?? 1);
-	let charsetName = $state<string>(initialMetadata.charset ?? 'default');
-	let inverted = $state(initialMetadata.inverted ?? false);
+	let columns = $state(untrack(() => initialMetadata.columns ?? DEFAULT_COLUMNS));
+	let contrast = $state(untrack(() => initialMetadata.contrast ?? 1));
+	let charsetName = $state<string>(untrack(() => initialMetadata.charset ?? 'default'));
+	let inverted = $state(untrack(() => initialMetadata.inverted ?? false));
 	let coverDataUrl = $state('');
 	let isProcessing = $state(false);
-	let asciiHtml = $state<string | null>(initialHtml);
+	let asciiHtml = $state<string | null>(untrack(() => initialHtml));
 	let regenTimeout: ReturnType<typeof setTimeout> | null = null;
 	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
