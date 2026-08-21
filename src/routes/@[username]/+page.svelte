@@ -81,6 +81,7 @@
 	function openModal(id: string) {
 		const url = new URL(page.url);
 		url.searchParams.set('work', id);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(url, { keepFocus: true });
 	}
 
