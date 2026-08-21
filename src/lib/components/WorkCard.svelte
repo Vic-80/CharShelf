@@ -184,7 +184,6 @@
 		overflow: hidden;
 		box-shadow: 0 1px 0 var(--border);
 		transition:
-			transform 0.2s ease,
 			border-color 0.2s ease,
 			box-shadow 0.2s ease;
 	}
@@ -194,7 +193,6 @@
 		border-color: var(--text);
 		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
 		outline: none;
-		transform: translateY(-3px);
 	}
 
 	.card-header {
