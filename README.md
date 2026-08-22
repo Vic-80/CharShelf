@@ -147,16 +147,16 @@ PaperShelf uses Supabase Auth with email and password.
 
 ### App routes:
 
-| Route              | Description     | Access             |
-| ------------------ | --------------- | ------------------ |
-| `/`                | Landing page    | Public             |
-| `/auth/signup`     | Create account  | Public             |
-| `/auth/login`      | Sign in         | Public             |
-| `/auth/username`   | Choose username | Authenticated only |
+| Route              | Description      | Access             |
+| ------------------ | ---------------- | ------------------ |
+| `/`                | Landing page     | Public             |
+| `/auth/signup`     | Create account   | Public             |
+| `/auth/login`      | Sign in          | Public             |
+| `/auth/username`   | Choose username  | Authenticated only |
 | `/settings`        | Account settings | Authenticated only |
-| `/add`             | Add a work      | Authenticated only |
-| `/works/[id]`      | Work detail     | Public             |
-| `/works/[id]/edit` | Edit a work     | Owner only         |
+| `/add`             | Add a work       | Authenticated only |
+| `/works/[id]`      | Work detail      | Public             |
+| `/works/[id]/edit` | Edit a work      | Owner only         |
 
 ## 🔄 Full CRUD Cycle
 
