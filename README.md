@@ -65,6 +65,10 @@ PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 
 # Public anon key (Settings → API Keys)
 PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+
+# Server-only service_role key (Settings → API Keys → service_role)
+# Required only for account deletion
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 ```
 
 ## 🗄️ Database Schema
@@ -97,7 +101,7 @@ PaperShelf uses Supabase **Row Level Security (RLS)**:
 - Libraries are **public** (anyone can view them at `/@username`)
 - Only the **owner** can add, edit, or delete their works
 - RLS policies apply automatically on every query
-- More details in [supabase/README.md](https://./supabase/README.md)
+- More details in [supabase/README.md](./supabase/README.md)
 
 ## 🚀 Deploy
 
@@ -149,6 +153,7 @@ PaperShelf uses Supabase Auth with email and password.
 | `/auth/signup`     | Create account  | Public             |
 | `/auth/login`      | Sign in         | Public             |
 | `/auth/username`   | Choose username | Authenticated only |
+| `/settings`        | Account settings | Authenticated only |
 | `/add`             | Add a work      | Authenticated only |
 | `/works/[id]`      | Work detail     | Public             |
 | `/works/[id]/edit` | Edit a work     | Owner only         |
