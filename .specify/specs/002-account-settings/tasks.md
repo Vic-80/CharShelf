@@ -10,12 +10,12 @@
 - **Type:** Implementation
 - **Scope:** `src/lib/utils/usernameValidation.ts` (new), `src/routes/auth/username/+page.svelte` (mod)
 - **Satisfies:** HU-02
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] `validateUsername(value)` extracted from `/auth/username` (3-30 chars, lowercase regex)
-  - [ ] `isUsernameAvailable(value)` extracted from `/auth/username` (debounced lookup helper)
-  - [ ] `/auth/username/+page.svelte` consumes the shared util with no behavior change
-  - [ ] `pnpm check` passes
+  - [x] `validateUsername(value)` extracted from `/auth/username` (3-30 chars, lowercase regex)
+  - [x] `checkUsernameAvailability(value)` extracted from `/auth/username` (debounced lookup helper)
+  - [x] `/auth/username/+page.svelte` consumes the shared util with no behavior change
+  - [x] `pnpm check` passes
 
 ---
 

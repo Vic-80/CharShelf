@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
+	import { validateUsername, checkUsernameAvailability } from '$lib/utils/usernameValidation';
 
 	let username = $state('');
 	let isLoading = $state(false);
@@ -11,74 +12,13 @@
 	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 	let translate = $state<(key: string) => string>(get(t));
 
-	function validateUsername(value: string): { valid: boolean; message?: string } {
-		if (!value.trim()) {
-			return { valid: false, message: 'auth.validation.usernameRequired' };
-		}
-
-		if (value.length < 3) {
-			return { valid: false, message: 'auth.validation.usernameMin' };
-		}
-
-		if (value.length > 30) {
-			return { valid: false, message: 'auth.validation.usernameMax' };
-		}
-
-		const usernameRegex = /^[a-z0-9][a-z0-9_-]{2,29}$/;
-		if (!usernameRegex.test(value)) {
-			return {
-				valid: false,
-				message: 'auth.validation.usernameFormat'
-			};
-		}
-
-		return { valid: true };
-	}
-
-	async function checkAvailability(value: string) {
-		const validation = validateUsername(value);
-
-		if (!validation.valid) {
-			availabilityStatus = 'invalid';
-			errorMessage = validation.message || '';
-			return;
-		}
-
-		availabilityStatus = 'checking';
-		errorMessage = '';
-
-		try {
-			const { data, error } = await supabase
-				.from('profiles')
-				.select('id')
-				.eq('username', value.toLowerCase())
-				.maybeSingle();
-
-			if (error) throw error;
-
-			if (data) {
-				availabilityStatus = 'taken';
-				errorMessage = 'auth.validation.usernameTaken';
-			} else {
-				availabilityStatus = 'available';
-				errorMessage = '';
-			}
-		} catch (err) {
-			console.error('Error checking username:', err);
-			availabilityStatus = 'invalid';
-			errorMessage = 'auth.validation.usernameCheckError';
-		}
-	}
-
 	function handleUsernameInput() {
 		if (debounceTimeout) clearTimeout(debounceTimeout);
 
 		username = username.toLowerCase();
 
-		debounceTimeout = setTimeout(() => {
-			if (username.length >= 3) {
-				checkAvailability(username);
-			} else {
+		debounceTimeout = setTimeout(async () => {
+			if (username.length < 3) {
 				const validation = validateUsername(username);
 				if (!validation.valid) {
 					availabilityStatus = 'invalid';
@@ -87,6 +27,29 @@
 					availabilityStatus = 'idle';
 					errorMessage = '';
 				}
+				return;
+			}
+
+			const validation = validateUsername(username);
+			if (!validation.valid) {
+				availabilityStatus = 'invalid';
+				errorMessage = validation.message || '';
+				return;
+			}
+
+			availabilityStatus = 'checking';
+			errorMessage = '';
+
+			const result = await checkUsernameAvailability(username);
+			if (result.status === 'available') {
+				availabilityStatus = 'available';
+				errorMessage = '';
+			} else if (result.status === 'taken') {
+				availabilityStatus = 'taken';
+				errorMessage = result.message || 'auth.validation.usernameTaken';
+			} else {
+				availabilityStatus = 'invalid';
+				errorMessage = result.message || 'auth.validation.usernameCheckError';
 			}
 		}, 500);
 	}
