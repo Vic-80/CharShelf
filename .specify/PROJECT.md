@@ -106,6 +106,7 @@ Each milestone links to its spec in `.specify/specs/`.
 - [x] **Auth + RLS operational** — email/password signup, email confirmation, Row Level Security on `profiles` and `works`
 - [x] **Core CRUD complete** — create, read, update, delete works with full form validation
 - [x] **[`001-ascii-modal`](./.specify/specs/001-ascii-modal/spec.md) complete** — centered ASCII covers + work detail modal with deep-linking on `/@username`
+- [x] **[`002-account-settings`](./.specify/specs/002-account-settings/spec.md) complete** — private account settings with username, email, password, and account deletion
 
 ## Repository Conventions
 
