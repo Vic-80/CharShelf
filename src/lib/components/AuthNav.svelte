@@ -73,6 +73,13 @@
 
 				<div class="masthead-tools">
 					<LanguageToggle />
+					<a
+						href={resolve('/settings')}
+						class="masthead-gear"
+						aria-label={translate('nav.auth.settings')}
+					>
+						<span aria-hidden="true">⚙</span>
+					</a>
 					<a href={resolve('/add')} class="masthead-add">
 						{translate('nav.auth.addWork')}
 					</a>
@@ -233,5 +240,27 @@
 		.masthead-cluster {
 			gap: 0.5rem;
 		}
+	}
+	.masthead-gear {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		background: transparent;
+		color: var(--text-muted);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		font-size: 0.9rem;
+		text-decoration: none;
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.masthead-gear:hover {
+		color: var(--brand);
+		border-color: var(--brand);
 	}
 </style>

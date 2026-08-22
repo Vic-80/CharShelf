@@ -144,12 +144,12 @@
 - **Type:** Implementation
 - **Scope:** `src/lib/components/AuthNav.svelte`
 - **Satisfies:** HU-01
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Gear icon links to `/settings` only when the user is signed in
-  - [ ] Icon has a localized `aria-label`
-  - [ ] Styling matches the existing masthead controls
-  - [ ] `pnpm check` passes
+  - [x] Gear icon links to `/settings` only when the user is signed in
+  - [x] Icon has a localized `aria-label`
+  - [x] Styling matches the existing masthead controls
+  - [x] `pnpm check` passes
 
 ---
 
