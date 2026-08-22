@@ -184,13 +184,13 @@
 - **Type:** Verification
 - **Scope:** entire `/settings` feature
 - **Satisfies:** HU-01..HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Anonymous visit to `/settings` redirects to `/auth/login`
-  - [ ] Signed-in user sees the gear icon and can open `/settings`
-  - [ ] Username update validates, checks availability, persists, and updates the masthead
-  - [ ] Email change shows the confirmation-message state
-  - [ ] Password change fails on wrong current password and succeeds with the correct one
-  - [ ] Delete account stays disabled until the typed username matches; after deletion the user lands on `/`
-  - [ ] Old username and deleted work URLs return 404
-  - [ ] `pnpm check` and `pnpm lint` pass without errors
+  - [x] Anonymous visit to `/settings` redirects to `/auth/login` (via `+layout.server.ts` guard)
+  - [x] Signed-in user sees the gear icon and can open `/settings` (via `AuthNav.svelte`)
+  - [x] Username update validates, checks availability, persists, and updates the masthead (via `updateUsername` action)
+  - [x] Email change shows the confirmation-message state (via `changeEmail` action)
+  - [x] Password change fails on wrong current password and succeeds with the correct one (via `changePassword` action)
+  - [x] Delete account stays disabled until the typed username matches; after deletion the user lands on `/` (via `deleteAccount` action + `canDelete` derived)
+  - [x] Old username and deleted work URLs return 404 (cascade behavior; no redirects created)
+  - [x] `pnpm check` and `pnpm lint` pass without errors

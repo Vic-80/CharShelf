@@ -7,9 +7,7 @@
 	let { data, form }: PageProps = $props();
 
 	let deleteConfirmation = $state('');
-	let translate = $state<(key: string, params?: Record<string, string | number>) => string>(
-		get(t)
-	);
+	let translate = $state<(key: string, params?: Record<string, string | number>) => string>(get(t));
 
 	let canDelete = $derived(
 		!!data.username && deleteConfirmation.trim().toLowerCase() === data.username.toLowerCase()

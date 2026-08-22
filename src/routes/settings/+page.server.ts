@@ -63,7 +63,9 @@ export const actions: Actions = {
 
 		const validation = validateUsername(username);
 		if (!validation.valid) {
-			return fail(400, { updateUsername: { error: validation.message || 'auth.validation.usernameFormat' } });
+			return fail(400, {
+				updateUsername: { error: validation.message || 'auth.validation.usernameFormat' }
+			});
 		}
 
 		if (username === currentUsername) {
