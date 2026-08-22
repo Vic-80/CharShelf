@@ -107,10 +107,6 @@ Each milestone links to its spec in `.specify/specs/`.
 - [x] **Core CRUD complete** — create, read, update, delete works with full form validation
 - [x] **[`001-ascii-modal`](./.specify/specs/001-ascii-modal/spec.md) complete** — centered ASCII covers + work detail modal with deep-linking on `/@username`
 
-## Next Milestone
-
-**Search and filtering improvements** — enhance the library toolbar with more sophisticated search (full-text across title + synopsis), persistent filter state in the URL, and type-specific filtering refinements. This milestone has no fixed date; it will be spec'd as `002-search-improvements` when work begins.
-
 ## Repository Conventions
 
 - **Documentation language:** English
