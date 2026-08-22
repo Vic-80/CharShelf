@@ -51,11 +51,11 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.server.ts` (new)
 - **Satisfies:** HU-02, HU-03, HU-04
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] `load` returns the current user's email and current username from `locals`
-  - [ ] No secrets are returned to the client
-  - [ ] `pnpm check` passes
+  - [x] `load` returns the current user's email and current username from `locals`
+  - [x] No secrets are returned to the client
+  - [x] `pnpm check` passes
 
 ---
 
