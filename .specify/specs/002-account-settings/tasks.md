@@ -1,0 +1,196 @@
+# Tasks: Private account settings view (/settings)
+
+> Spec: spec.md · Plan: plan.md
+> Execute in strict order. One task per turn.
+
+---
+
+### T-001 · Implement: shared username validation util
+
+- **Type:** Implementation
+- **Scope:** `src/lib/utils/usernameValidation.ts` (new), `src/routes/auth/username/+page.svelte` (mod)
+- **Satisfies:** HU-02
+- **Status:** Pending
+- **Done when:**
+  - [ ] `validateUsername(value)` extracted from `/auth/username` (3-30 chars, lowercase regex)
+  - [ ] `isUsernameAvailable(value)` extracted from `/auth/username` (debounced lookup helper)
+  - [ ] `/auth/username/+page.svelte` consumes the shared util with no behavior change
+  - [ ] `pnpm check` passes
+
+---
+
+### T-002 · Implement: server-only Supabase admin client
+
+- **Type:** Implementation
+- **Scope:** `src/lib/supabaseAdmin.ts` (new)
+- **Satisfies:** HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] Imports `SUPABASE_SERVICE_ROLE_KEY` from `$env/static/private` only
+  - [ ] Creates a Supabase client with `service_role` and `{ auth: { persistSession: false } }`
+  - [ ] Client is only referenced from server code, never imported in `+page.svelte`
+  - [ ] `pnpm check` passes
+
+---
+
+### T-003 · Implement: settings auth guard
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+layout.server.ts` (new)
+- **Satisfies:** HU-01
+- **Status:** Pending
+- **Done when:**
+  - [ ] Anonymous users are redirected (303) to `/auth/login`
+  - [ ] Authenticated users can render `/settings`
+  - [ ] `pnpm check` passes
+
+---
+
+### T-004 · Implement: settings load function
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.server.ts` (new)
+- **Satisfies:** HU-02, HU-03, HU-04
+- **Status:** Pending
+- **Done when:**
+  - [ ] `load` returns the current user's email and current username from `locals`
+  - [ ] No secrets are returned to the client
+  - [ ] `pnpm check` passes
+
+---
+
+### T-005 · Implement: updateUsername action
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.server.ts`
+- **Satisfies:** HU-02
+- **Status:** Pending
+- **Done when:**
+  - [ ] Validates the new username with the shared util
+  - [ ] Checks availability with the shared util
+  - [ ] Updates `profiles.username` only for `locals.user.id`
+  - [ ] Returns localized errors for taken, invalid, and unchanged usernames
+  - [ ] No redirect for the old URL is created (old username 404s naturally)
+  - [ ] `pnpm check` passes
+
+---
+
+### T-006 · Implement: changeEmail action
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.server.ts`
+- **Satisfies:** HU-03
+- **Status:** Pending
+- **Done when:**
+  - [ ] Validates email format before submission
+  - [ ] Calls `locals.supabase.auth.updateUser({ email })` on the server
+  - [ ] Returns a localized message indicating a confirmation email was sent
+  - [ ] Handles already-registered and invalid emails with localized errors
+  - [ ] Current email remains until Supabase confirms the new address
+  - [ ] `pnpm check` passes
+
+---
+
+### T-007 · Implement: changePassword action
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.server.ts`
+- **Satisfies:** HU-04
+- **Status:** Pending
+- **Done when:**
+  - [ ] Verifies the current password via reauthentication (`signInWithPassword`)
+  - [ ] Calls `locals.supabase.auth.updateUser({ password })` only after successful reauth
+  - [ ] Enforces Supabase minimum password length (6 characters)
+  - [ ] Returns localized errors for wrong current password and mismatched confirmation
+  - [ ] Session remains active after success
+  - [ ] `pnpm check` passes
+
+---
+
+### T-008 · Implement: deleteAccount action
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.server.ts`, `src/lib/supabaseAdmin.ts`
+- **Satisfies:** HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] Verifies the typed value matches the current `profiles.username`
+  - [ ] Uses the server-only admin client to call `auth.admin.deleteUser(user.id)`
+  - [ ] Handles missing `SUPABASE_SERVICE_ROLE_KEY` without partial deletion
+  - [ ] Clears the session and redirects to `/` on success
+  - [ ] Removed data no longer resolves at `/@username` and `/works/[id]`
+  - [ ] `pnpm check` passes
+
+---
+
+### T-009 · Implement: settings UI
+
+- **Type:** Implementation
+- **Scope:** `src/routes/settings/+page.svelte` (new)
+- **Satisfies:** HU-01..HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] Renders four forms: username, email, password, danger zone (delete)
+  - [ ] Username form is pre-filled with the current username
+  - [ ] Delete button stays disabled until the typed username matches
+  - [ ] Loading, success, and error states are localized via i18n
+  - [ ] Forms stack vertically and remain usable down to 360px
+  - [ ] `pnpm check` passes
+
+---
+
+### T-010 · Implement: gear icon in AuthNav
+
+- **Type:** Implementation
+- **Scope:** `src/lib/components/AuthNav.svelte`
+- **Satisfies:** HU-01
+- **Status:** Pending
+- **Done when:**
+  - [ ] Gear icon links to `/settings` only when the user is signed in
+  - [ ] Icon has a localized `aria-label`
+  - [ ] Styling matches the existing masthead controls
+  - [ ] `pnpm check` passes
+
+---
+
+### T-011 · Implement: settings i18n keys
+
+- **Type:** Implementation
+- **Scope:** `src/lib/i18n/locales/en.ts`, `src/lib/i18n/locales/es.ts`
+- **Satisfies:** HU-01..HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] `settings.*` keys added to `en.ts` (source of truth)
+  - [ ] `settings.*` keys added to `es.ts` with matching shape
+  - [ ] Aria labels and all user-visible strings are in the dictionaries
+  - [ ] `pnpm check` passes
+
+---
+
+### T-012 · Document: service role env variable
+
+- **Type:** Documentation
+- **Scope:** `.env.example`
+- **Satisfies:** HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] `.env.example` documents `SUPABASE_SERVICE_ROLE_KEY` as server-only
+  - [ ] No actual secrets are committed
+
+---
+
+### T-013 · Verify: account settings feature
+
+- **Type:** Verification
+- **Scope:** entire `/settings` feature
+- **Satisfies:** HU-01..HU-05
+- **Status:** Pending
+- **Done when:**
+  - [ ] Anonymous visit to `/settings` redirects to `/auth/login`
+  - [ ] Signed-in user sees the gear icon and can open `/settings`
+  - [ ] Username update validates, checks availability, persists, and updates the masthead
+  - [ ] Email change shows the confirmation-message state
+  - [ ] Password change fails on wrong current password and succeeds with the correct one
+  - [ ] Delete account stays disabled until the typed username matches; after deletion the user lands on `/`
+  - [ ] Old username and deleted work URLs return 404
+  - [ ] `pnpm check` and `pnpm lint` pass without errors
