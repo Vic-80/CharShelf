@@ -19,3 +19,29 @@ export const supabaseAdmin = createClient(
 		}
 	}
 );
+
+export type AdminDeleteResult =
+	| { error: null }
+	| { error: 'missing_key' }
+	| { error: 'delete_failed' };
+
+/**
+ * Deletes an auth user via the Supabase admin API.
+ *
+ * Guards against a missing service_role key so callers can fail safely
+ * WITHOUT performing a partial deletion (profile/works cleanup happens
+ * via the database's ON DELETE CASCADE once the auth user is removed).
+ */
+export async function adminDeleteUser(userId: string): Promise<AdminDeleteResult> {
+	if (!SUPABASE_SERVICE_ROLE_KEY) {
+		return { error: 'missing_key' };
+	}
+
+	const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+
+	if (error) {
+		return { error: 'delete_failed' };
+	}
+
+	return { error: null };
+}

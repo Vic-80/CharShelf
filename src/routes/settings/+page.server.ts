@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { validateUsername, checkUsernameAvailability } from '$lib/utils/usernameValidation';
+import { adminDeleteUser } from '$lib/supabaseAdmin';
 
 /**
  * Loads the signed-in user's account data for /settings.
@@ -173,5 +174,43 @@ export const actions: Actions = {
 		}
 
 		return { changePassword: { success: true } };
+	},
+
+	deleteAccount: async ({ request, locals }) => {
+		if (!locals.user) {
+			return fail(401, { deleteAccount: { error: 'auth.validation.notAuthenticated' } });
+		}
+
+		const formData = await request.formData();
+		const rawConfirmation = formData.get('usernameConfirmation');
+		const typedUsername =
+			typeof rawConfirmation === 'string' ? rawConfirmation.trim().toLowerCase() : '';
+
+		const { data: currentProfile } = await locals.supabase
+			.from('profiles')
+			.select('username')
+			.eq('id', locals.user.id)
+			.single();
+
+		const currentUsername = currentProfile?.username ?? null;
+
+		if (!currentUsername || typedUsername !== currentUsername.toLowerCase()) {
+			return fail(400, { deleteAccount: { error: 'settings.delete.mismatch' } });
+		}
+
+		const result = await adminDeleteUser(locals.user.id);
+
+		if (result.error === 'missing_key') {
+			return fail(500, { deleteAccount: { error: 'settings.delete.missingKey' } });
+		}
+
+		if (result.error === 'delete_failed') {
+			return fail(500, { deleteAccount: { error: 'settings.delete.failed' } });
+		}
+
+		// Sign out the current session, then redirect home.
+		// The database ON DELETE CASCADE removes profile and works rows.
+		await locals.supabase.auth.signOut();
+		redirect(303, '/');
 	}
 };

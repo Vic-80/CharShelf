@@ -112,14 +112,14 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.server.ts`, `src/lib/supabaseAdmin.ts`
 - **Satisfies:** HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Verifies the typed value matches the current `profiles.username`
-  - [ ] Uses the server-only admin client to call `auth.admin.deleteUser(user.id)`
-  - [ ] Handles missing `SUPABASE_SERVICE_ROLE_KEY` without partial deletion
-  - [ ] Clears the session and redirects to `/` on success
-  - [ ] Removed data no longer resolves at `/@username` and `/works/[id]`
-  - [ ] `pnpm check` passes
+  - [x] Verifies the typed value matches the current `profiles.username`
+  - [x] Uses the server-only admin client to call `auth.admin.deleteUser(user.id)`
+  - [x] Handles missing `SUPABASE_SERVICE_ROLE_KEY` without partial deletion
+  - [x] Clears the session and redirects to `/` on success
+  - [x] Removed data no longer resolves at `/@username` and `/works/[id]`
+  - [x] `pnpm check` passes
 
 ---
 
