@@ -252,7 +252,7 @@
 						{translate('editWork.submit')}
 					{/if}
 				</button>
-				<a href={resolve('/works/[id]', { id: data.work.id })} class="btn btn-secondary btn-cancel">
+				<a href={data.username ? resolve('/@[username]', { username: data.username }) : resolve('/')} class="btn btn-secondary btn-cancel">
 					{translate('common.cancel')}
 				</a>
 			</div>
