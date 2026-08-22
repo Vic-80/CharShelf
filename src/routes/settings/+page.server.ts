@@ -29,6 +29,19 @@ export const load: PageServerLoad = async ({ locals }) => {
 	};
 };
 
+function validateEmail(value: string): string | null {
+	if (!value.trim()) {
+		return 'auth.validation.emailRequired';
+	}
+
+	const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+	if (!emailRegex.test(value)) {
+		return 'auth.validation.emailInvalid';
+	}
+
+	return null;
+}
+
 export const actions: Actions = {
 	updateUsername: async ({ request, locals }) => {
 		if (!locals.user) {
@@ -76,5 +89,46 @@ export const actions: Actions = {
 		}
 
 		return { updateUsername: { success: true, username } };
+	},
+
+	changeEmail: async ({ request, locals }) => {
+		if (!locals.user) {
+			return fail(401, { changeEmail: { error: 'auth.validation.notAuthenticated' } });
+		}
+
+		const formData = await request.formData();
+		const rawEmail = formData.get('email');
+		const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+
+		const validationError = validateEmail(email);
+		if (validationError) {
+			return fail(400, { changeEmail: { error: validationError } });
+		}
+
+		const currentEmail = (locals.user.email ?? '').toLowerCase();
+		if (email === currentEmail) {
+			return fail(400, { changeEmail: { error: 'settings.email.unchanged' } });
+		}
+
+		const { error } = await locals.supabase.auth.updateUser({ email });
+
+		if (error) {
+			const message = error.message.toLowerCase();
+			const isAlreadyRegistered =
+				message.includes('already') ||
+				message.includes('registered') ||
+				error.code === 'email_exists' ||
+				error.code === 'email_taken';
+
+			if (isAlreadyRegistered) {
+				return fail(400, { changeEmail: { error: 'settings.email.alreadyRegistered' } });
+			}
+
+			return fail(500, { changeEmail: { error: 'auth.errors.unexpected' } });
+		}
+
+		// Supabase sends a confirmation email to the new address.
+		// The current email remains active until the new one is confirmed.
+		return { changeEmail: { success: true } };
 	}
 };

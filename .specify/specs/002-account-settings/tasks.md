@@ -80,14 +80,14 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.server.ts`
 - **Satisfies:** HU-03
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Validates email format before submission
-  - [ ] Calls `locals.supabase.auth.updateUser({ email })` on the server
-  - [ ] Returns a localized message indicating a confirmation email was sent
-  - [ ] Handles already-registered and invalid emails with localized errors
-  - [ ] Current email remains until Supabase confirms the new address
-  - [ ] `pnpm check` passes
+  - [x] Validates email format before submission
+  - [x] Calls `locals.supabase.auth.updateUser({ email })` on the server
+  - [x] Returns a localized message indicating a confirmation email was sent
+  - [x] Handles already-registered and invalid emails with localized errors
+  - [x] Current email remains until Supabase confirms the new address
+  - [x] `pnpm check` passes
 
 ---
 
