@@ -130,5 +130,48 @@ export const actions: Actions = {
 		// Supabase sends a confirmation email to the new address.
 		// The current email remains active until the new one is confirmed.
 		return { changeEmail: { success: true } };
+	},
+
+	changePassword: async ({ request, locals }) => {
+		if (!locals.user) {
+			return fail(401, { changePassword: { error: 'auth.validation.notAuthenticated' } });
+		}
+
+		const email = locals.user.email;
+		if (!email) {
+			return fail(400, { changePassword: { error: 'auth.errors.unexpected' } });
+		}
+
+		const formData = await request.formData();
+		const currentPassword = String(formData.get('currentPassword') ?? '');
+		const newPassword = String(formData.get('newPassword') ?? '');
+		const confirmPassword = String(formData.get('confirmPassword') ?? '');
+
+		if (newPassword.length < 6) {
+			return fail(400, { changePassword: { error: 'settings.password.minLength' } });
+		}
+
+		if (newPassword !== confirmPassword) {
+			return fail(400, { changePassword: { error: 'settings.password.mismatch' } });
+		}
+
+		const { error: reauthError } = await locals.supabase.auth.signInWithPassword({
+			email,
+			password: currentPassword
+		});
+
+		if (reauthError) {
+			return fail(400, { changePassword: { error: 'settings.password.wrongCurrent' } });
+		}
+
+		const { error: updateError } = await locals.supabase.auth.updateUser({
+			password: newPassword
+		});
+
+		if (updateError) {
+			return fail(500, { changePassword: { error: 'auth.errors.unexpected' } });
+		}
+
+		return { changePassword: { success: true } };
 	}
 };

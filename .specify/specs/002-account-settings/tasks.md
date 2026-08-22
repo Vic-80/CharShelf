@@ -96,14 +96,14 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.server.ts`
 - **Satisfies:** HU-04
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Verifies the current password via reauthentication (`signInWithPassword`)
-  - [ ] Calls `locals.supabase.auth.updateUser({ password })` only after successful reauth
-  - [ ] Enforces Supabase minimum password length (6 characters)
-  - [ ] Returns localized errors for wrong current password and mismatched confirmation
-  - [ ] Session remains active after success
-  - [ ] `pnpm check` passes
+  - [x] Verifies the current password via reauthentication (`signInWithPassword`)
+  - [x] Calls `locals.supabase.auth.updateUser({ password })` only after successful reauth
+  - [x] Enforces Supabase minimum password length (6 characters)
+  - [x] Returns localized errors for wrong current password and mismatched confirmation
+  - [x] Session remains active after success
+  - [x] `pnpm check` passes
 
 ---
 
