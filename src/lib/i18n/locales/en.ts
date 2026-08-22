@@ -22,7 +22,12 @@ export const en: Dictionary = {
 		optional: 'Optional',
 		required: 'Required',
 		search: 'Search',
-		all: 'All'
+		all: 'All',
+		notFoundTitle: 'Page not found',
+		notFoundText: 'The page you are looking for does not exist or has moved.',
+		errorTitle: 'Something went wrong',
+		errorText: 'An unexpected error occurred. Please try again.',
+		goHome: 'Go home'
 	},
 
 	landing: {
