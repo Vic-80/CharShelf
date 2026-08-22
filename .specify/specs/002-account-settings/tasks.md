@@ -24,12 +24,12 @@
 - **Type:** Implementation
 - **Scope:** `src/lib/supabaseAdmin.ts` (new)
 - **Satisfies:** HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Imports `SUPABASE_SERVICE_ROLE_KEY` from `$env/static/private` only
-  - [ ] Creates a Supabase client with `service_role` and `{ auth: { persistSession: false } }`
-  - [ ] Client is only referenced from server code, never imported in `+page.svelte`
-  - [ ] `pnpm check` passes
+  - [x] Imports `SUPABASE_SERVICE_ROLE_KEY` from `$env/static/private` only
+  - [x] Creates a Supabase client with `service_role` and `{ auth: { persistSession: false } }`
+  - [x] Client is only referenced from server code, never imported in `+page.svelte`
+  - [x] `pnpm check` passes
 
 ---
 
