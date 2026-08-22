@@ -122,8 +122,12 @@ The following variables must be configured in Cloudflare Pages → Settings → 
 
 - `PUBLIC_SUPABASE_URL` — Supabase project URL
 - `PUBLIC_SUPABASE_ANON_KEY` — Supabase public key
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service_role key (server-only)
 
 > ⚠️ These variables must match the ones in your local `.env` file.
+>
+> 🔒 `SUPABASE_SERVICE_ROLE_KEY` is only used for account deletion (`admin.deleteUser`).
+> It must remain server-side and never be exposed to the client.
 
 ## 🔐 Authentication
 
