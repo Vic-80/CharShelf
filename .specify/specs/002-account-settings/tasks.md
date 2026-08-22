@@ -128,14 +128,14 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.svelte` (new)
 - **Satisfies:** HU-01..HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Renders four forms: username, email, password, danger zone (delete)
-  - [ ] Username form is pre-filled with the current username
-  - [ ] Delete button stays disabled until the typed username matches
-  - [ ] Loading, success, and error states are localized via i18n
-  - [ ] Forms stack vertically and remain usable down to 360px
-  - [ ] `pnpm check` passes
+  - [x] Renders four forms: username, email, password, danger zone (delete)
+  - [x] Username form is pre-filled with the current username
+  - [x] Delete button stays disabled until the typed username matches
+  - [x] Loading, success, and error states are localized via i18n
+  - [x] Forms stack vertically and remain usable down to 360px
+  - [x] `pnpm check` passes
 
 ---
 
