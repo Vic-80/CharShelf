@@ -102,7 +102,8 @@ export const es: Dictionary = {
 		auth: {
 			addWork: '+ Agregar',
 			signOut: 'Salir',
-			signingOut: 'Saliendo...'
+			signingOut: 'Saliendo...',
+			settings: 'Ajustes'
 		}
 	},
 
@@ -134,6 +135,7 @@ export const es: Dictionary = {
 			usernameFormat:
 				'Solo minúsculas, números, guiones y guiones bajos. Debe empezar con letra o número.',
 			usernameTaken: 'Este username ya está en uso',
+			usernameUnchanged: 'Elige un username diferente',
 			usernameCheckError: 'Error al verificar disponibilidad',
 			usernameChooseAvailable: 'Elige un username válido y disponible',
 			notAuthenticated: 'No estás autenticado'
@@ -324,6 +326,51 @@ export const es: Dictionary = {
 	theme: {
 		toggleToDark: 'Cambiar a modo oscuro',
 		toggleToLight: 'Cambiar a modo claro'
+	},
+
+	settings: {
+		metaTitle: 'Ajustes — PaperShelf',
+		title: 'Ajustes',
+		subtitle: 'Administra tu cuenta, seguridad y privacidad.',
+		sections: {
+			username: {
+				title: 'Username',
+				description: 'Este es tu identificador público. Los cambios se reflejan en /@username.',
+				save: 'Guardar username',
+				success: 'Username actualizado a @{username}.'
+			},
+			email: {
+				title: 'Email',
+				description: 'Tu email de acceso. Se enviará una confirmación a la nueva dirección.',
+				save: 'Cambiar email',
+				confirmationSent: 'Email de confirmación enviado a la nueva dirección.',
+				unchanged: 'Ingresa un email nuevo para cambiarlo.',
+				alreadyRegistered: 'Este email ya está registrado.'
+			},
+			password: {
+				title: 'Contraseña',
+				description: 'Confirma tu contraseña actual antes de establecer una nueva.',
+				currentPassword: 'Contraseña actual',
+				newPassword: 'Nueva contraseña',
+				confirmPassword: 'Confirmar nueva contraseña',
+				save: 'Cambiar contraseña',
+				success: 'Contraseña actualizada correctamente.',
+				minLength: 'La nueva contraseña debe tener al menos 6 caracteres.',
+				mismatch: 'Las contraseñas no coinciden.',
+				wrongCurrent: 'La contraseña actual es incorrecta.'
+			},
+			delete: {
+				title: 'Eliminar cuenta',
+				description: 'Esto eliminará permanentemente tu perfil y todas tus obras.',
+				confirmLabel: 'Escribe tu username actual para confirmar',
+				confirmPlaceholder: 'Tu @username',
+				warning: 'Esta acción es irreversible.',
+				button: 'Eliminar mi cuenta',
+				mismatch: 'El username ingresado no coincide.',
+				missingKey: 'No se puede eliminar la cuenta: falta la clave requerida en el servidor.',
+				failed: 'No se pudo eliminar la cuenta. Intenta de nuevo.'
+			}
+		}
 	},
 
 	workDetail: {

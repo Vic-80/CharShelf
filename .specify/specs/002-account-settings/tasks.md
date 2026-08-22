@@ -158,12 +158,12 @@
 - **Type:** Implementation
 - **Scope:** `src/lib/i18n/locales/en.ts`, `src/lib/i18n/locales/es.ts`
 - **Satisfies:** HU-01..HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] `settings.*` keys added to `en.ts` (source of truth)
-  - [ ] `settings.*` keys added to `es.ts` with matching shape
-  - [ ] Aria labels and all user-visible strings are in the dictionaries
-  - [ ] `pnpm check` passes
+  - [x] `settings.*` keys added to `en.ts` (source of truth)
+  - [x] `settings.*` keys added to `es.ts` with matching shape
+  - [x] Aria labels and all user-visible strings are in the dictionaries
+  - [x] `pnpm check` passes
 
 ---
 
