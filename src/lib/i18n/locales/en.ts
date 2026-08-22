@@ -190,6 +190,7 @@ export const en: Dictionary = {
 	library: {
 		subtitle: {
 			empty: 'You have not added any works yet.',
+			emptyVisitor: 'This shelf is empty.',
 			one: '{count} work in your collection.',
 			other: '{count} works in your collection.',
 			filteredOne: '{visible} of {total} works matches.',

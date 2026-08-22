@@ -191,6 +191,7 @@ export const es: Dictionary = {
 	library: {
 		subtitle: {
 			empty: 'Aún no has agregado obras.',
+			emptyVisitor: 'Esta biblioteca está vacía.',
 			one: '{count} obra en tu colección.',
 			other: '{count} obras en tu colección.',
 			filteredOne: '{visible} de {total} obras coincide.',

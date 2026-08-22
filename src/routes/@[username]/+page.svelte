@@ -115,7 +115,7 @@
 						})}
 					{/if}
 				{:else if data.works.length === 0}
-					{translate('library.subtitle.empty')}
+					{translate(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
 				{:else if data.works.length === 1}
 					{translate('library.subtitle.one', { count: data.works.length })}
 				{:else}
@@ -190,7 +190,9 @@
 	{#if data.works.length === 0}
 		<div class="empty-state">
 			<div class="empty-icon" aria-hidden="true">▤</div>
-			<h2 class="empty-title">{translate('library.subtitle.empty')}</h2>
+			<h2 class="empty-title">
+				{translate(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
+			</h2>
 			{#if data.isOwner}
 				<a class="empty-cta" href={resolve('/add')}>{translate('nav.auth.addWork')}</a>
 			{/if}
