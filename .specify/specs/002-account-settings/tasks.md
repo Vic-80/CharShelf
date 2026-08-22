@@ -172,10 +172,10 @@
 - **Type:** Documentation
 - **Scope:** `.env.example`
 - **Satisfies:** HU-05
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] `.env.example` documents `SUPABASE_SERVICE_ROLE_KEY` as server-only
-  - [ ] No actual secrets are committed
+  - [x] `.env.example` documents `SUPABASE_SERVICE_ROLE_KEY` as server-only
+  - [x] No actual secrets are committed
 
 ---
 
