@@ -102,7 +102,8 @@ export const en: Dictionary = {
 		auth: {
 			addWork: '+ Add work',
 			signOut: 'Sign out',
-			signingOut: 'Signing out...'
+			signingOut: 'Signing out...',
+			settings: 'Settings'
 		}
 	},
 
@@ -134,6 +135,7 @@ export const en: Dictionary = {
 			usernameFormat:
 				'Only lowercase letters, numbers, hyphens, and underscores. It must start with a letter or number.',
 			usernameTaken: 'This username is already in use',
+			usernameUnchanged: 'Choose a different username',
 			usernameCheckError: 'Error checking availability',
 			usernameChooseAvailable: 'Choose a valid and available username',
 			notAuthenticated: 'You are not authenticated'
@@ -323,6 +325,51 @@ export const en: Dictionary = {
 	theme: {
 		toggleToDark: 'Switch to dark mode',
 		toggleToLight: 'Switch to light mode'
+	},
+
+	settings: {
+		metaTitle: 'Settings — PaperShelf',
+		title: 'Settings',
+		subtitle: 'Manage your account, security, and privacy.',
+		sections: {
+			username: {
+				title: 'Username',
+				description: 'This is your public identifier. Changes are reflected at /@username.',
+				save: 'Save username',
+				success: 'Username updated to @{username}.'
+			},
+			email: {
+				title: 'Email',
+				description: 'Your login email. A confirmation will be sent to the new address.',
+				save: 'Change email',
+				confirmationSent: 'Confirmation email sent to the new address.',
+				unchanged: 'Enter a new email to change it.',
+				alreadyRegistered: 'This email is already registered.'
+			},
+			password: {
+				title: 'Password',
+				description: 'Confirm your current password before setting a new one.',
+				currentPassword: 'Current password',
+				newPassword: 'New password',
+				confirmPassword: 'Confirm new password',
+				save: 'Change password',
+				success: 'Password updated successfully.',
+				minLength: 'New password must be at least 6 characters.',
+				mismatch: 'Passwords do not match.',
+				wrongCurrent: 'Current password is incorrect.'
+			},
+			delete: {
+				title: 'Delete account',
+				description: 'This will permanently remove your profile and all works.',
+				confirmLabel: 'Type your current username to confirm',
+				confirmPlaceholder: 'Your @username',
+				warning: 'This action is irreversible.',
+				button: 'Delete my account',
+				mismatch: 'Typed username does not match.',
+				missingKey: 'Cannot delete account: server is missing the required key.',
+				failed: 'Could not delete account. Please try again.'
+			}
+		}
 	},
 
 	workDetail: {
