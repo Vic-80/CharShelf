@@ -7,15 +7,16 @@
  * Color preservation is added in Issue #18.
  */
 /** Default character ramp, ordered from darkest (dense) to lightest (sparse). */
-export const DEFAULT_CHARSET = '@%#*+=-:. ';
+export const DEFAULT_CHARSET = '█';
 
 /** Preset character sets the user can choose from. */
 export const CHARSETS: Record<string, string> = {
-	default: '@%#*+=-:. ',
-	detailed: '@%#*+=-:., ',
-	blocks: '█▓▒░ ',
-	binary: '10 ',
-	minimal: '@. '
+	default: '@%#*+=-:·',
+	detailed: '@%B#M*+=;:·',
+	blocks: '█▓▒░',
+	binary: '10',
+	minimal: '@·',
+	solid: '█'
 };
 
 /**
@@ -166,7 +167,8 @@ function compressRuns(
  * Each character is wrapped in a <span> carrying its original RGB color,
  * with run-length compression to reduce HTML size.
  *
- * Transparent pixels (alpha = 0) become plain spaces (no span).
+ * Transparent pixels (alpha = 0) become non-breaking spaces (no span),
+ * which survive the DOMParser round-trip without collapsing.
  *
  * @returns array of HTML strings, one per row
  */
@@ -191,7 +193,7 @@ export function imageDataToColoredAscii(
 			const a = data[i + 3];
 
 			if (a === 0) {
-				spans.push({ char: ' ', color: null });
+				spans.push({ char: '&nbsp;', color: null });
 				continue;
 			}
 

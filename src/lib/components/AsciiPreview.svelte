@@ -56,7 +56,7 @@
 		border: 1px solid var(--border);
 		border-radius: 8px;
 		overflow: hidden;
-		background: #101010;
+		background: var(--cover-bg);
 	}
 
 	.ascii-frame-header {
@@ -64,19 +64,19 @@
 		justify-content: space-between;
 		align-items: center;
 		padding: 0.5rem 0.75rem;
-		background: #1a1a1a;
-		border-bottom: 1px solid #2a2a2a;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 	}
 
 	.ascii-frame-title {
-		color: #e0e0e0;
+		color: var(--text);
 		font-weight: 600;
 	}
 
 	.ascii-frame-hint {
-		color: #888;
+		color: var(--text-muted);
 		font-style: italic;
 	}
 
@@ -85,12 +85,12 @@
 		padding: 0.75rem;
 		font-family: var(--font-mono);
 		font-size: 0.45rem;
-		line-height: 0.8;
+		line-height: 1;
 		overflow-x: auto;
 		max-height: 320px;
 		overflow-y: auto;
 		white-space: pre;
-		color: #e0e0e0;
+		color: var(--text);
 	}
 
 	.ascii-state {
