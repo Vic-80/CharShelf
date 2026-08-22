@@ -27,8 +27,8 @@
 <header class="landing-nav">
 	<a href={resolve('/')} class="nav-logo">PaperShelf</a>
 	<nav class="nav-links">
-		<a href="#caracteristicas" class="nav-link">{translate('landing.nav.features')}</a>
-		<a href="#como-funciona" class="nav-link">{translate('landing.nav.howItWorks')}</a>
+		<a href="#features" class="nav-link">{translate('landing.nav.features')}</a>
+		<a href="#how-it-works" class="nav-link">{translate('landing.nav.howItWorks')}</a>
 	</nav>
 	<div class="nav-auth">
 		<LanguageToggle />
@@ -66,7 +66,7 @@
 			<a href={resolve('/auth/signup')} class="btn btn-primary btn-large">
 				{translate('landing.hero.getStarted')}
 			</a>
-			<a href="#como-funciona" class="btn btn-secondary btn-large">
+			<a href="#how-it-works" class="btn btn-secondary btn-large">
 				{translate('landing.hero.seeHowItWorks')}
 			</a>
 		{/if}
@@ -88,7 +88,7 @@
 </section>
 
 <!-- ============ FEATURES ============ -->
-<section id="caracteristicas" class="features">
+<section id="features" class="features">
 	<h2 class="section-heading">{translate('landing.features.heading')}</h2>
 	<p class="section-subheading">{translate('landing.features.subheading')}</p>
 	<div class="features-grid">
@@ -124,7 +124,7 @@
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section id="como-funciona" class="how">
+<section id="how-it-works" class="how">
 	<h2 class="section-heading">{translate('landing.how.heading')}</h2>
 	<div class="how-grid">
 		<div class="how-step">
@@ -158,8 +158,8 @@
 		</div>
 		<div class="footer-col">
 			<span class="footer-heading">{translate('landing.footer.product')}</span>
-			<a href="#caracteristicas" class="footer-link">{translate('landing.footer.features')}</a>
-			<a href="#como-funciona" class="footer-link">{translate('landing.footer.howItWorks')}</a>
+			<a href="#features" class="footer-link">{translate('landing.footer.features')}</a>
+			<a href="#how-it-works" class="footer-link">{translate('landing.footer.howItWorks')}</a>
 		</div>
 		<div class="footer-col">
 			<span class="footer-heading">{translate('landing.footer.account')}</span>
