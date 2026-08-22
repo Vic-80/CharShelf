@@ -38,11 +38,11 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+layout.server.ts` (new)
 - **Satisfies:** HU-01
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Anonymous users are redirected (303) to `/auth/login`
-  - [ ] Authenticated users can render `/settings`
-  - [ ] `pnpm check` passes
+  - [x] Anonymous users are redirected (303) to `/auth/login`
+  - [x] Authenticated users can render `/settings`
+  - [x] `pnpm check` passes
 
 ---
 
