@@ -64,14 +64,14 @@
 - **Type:** Implementation
 - **Scope:** `src/routes/settings/+page.server.ts`
 - **Satisfies:** HU-02
-- **Status:** Pending
+- **Status:** Completed
 - **Done when:**
-  - [ ] Validates the new username with the shared util
-  - [ ] Checks availability with the shared util
-  - [ ] Updates `profiles.username` only for `locals.user.id`
-  - [ ] Returns localized errors for taken, invalid, and unchanged usernames
-  - [ ] No redirect for the old URL is created (old username 404s naturally)
-  - [ ] `pnpm check` passes
+  - [x] Validates the new username with the shared util
+  - [x] Checks availability with the shared util
+  - [x] Updates `profiles.username` only for `locals.user.id`
+  - [x] Returns localized errors for taken, invalid, and unchanged usernames
+  - [x] No redirect for the old URL is created (old username 404s naturally)
+  - [x] `pnpm check` passes
 
 ---
 
