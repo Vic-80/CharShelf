@@ -79,13 +79,13 @@ Local Supabase runs in Docker and is completely isolated from production.
 
 ### Useful commands
 
-| Command                  | What it does                          |
-| ------------------------ | ------------------------------------- |
-| `pnpm db:start`     | Start the local Supabase stack        |
-| `pnpm db:reset`  | Apply migrations + local seed         |
-| `pnpm db:status`    | Show local URLs and keys              |
-| `pnpm db:stop`      | Stop the local Supabase stack         |
-| `pnpm dev`               | Start the SvelteKit dev server        |
+| Command          | What it does                   |
+| ---------------- | ------------------------------ |
+| `pnpm db:start`  | Start the local Supabase stack |
+| `pnpm db:reset`  | Apply migrations + local seed  |
+| `pnpm db:status` | Show local URLs and keys       |
+| `pnpm db:stop`   | Stop the local Supabase stack  |
+| `pnpm dev`       | Start the SvelteKit dev server |
 
 > Prefer your own Supabase Cloud project instead of Docker? Create a free
 > project at <https://supabase.com>, run the migrations in
