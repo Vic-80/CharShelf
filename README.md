@@ -36,7 +36,7 @@ pnpm install
 ### 2. Start local Supabase
 
 ```bash
-npx supabase start
+pnpm db:start
 ```
 
 The first run downloads the Docker images and can take a few minutes.
@@ -44,7 +44,7 @@ The first run downloads the Docker images and can take a few minutes.
 ### 3. Apply migrations and local grants
 
 ```bash
-npx supabase db reset
+pnpm db:reset
 ```
 
 This applies the migrations in `supabase/migrations/` and the local-only
@@ -53,11 +53,11 @@ This applies the migrations in `supabase/migrations/` and the local-only
 ### 4. Configure `.env`
 
 Copy the example and fill it with the local values from
-`npx supabase status`:
+`pnpm db:status`:
 
 ```bash
 cp .env.example .env
-npx supabase status
+pnpm db:status
 ```
 
 Set in `.env`:
@@ -81,10 +81,10 @@ Local Supabase runs in Docker and is completely isolated from production.
 
 | Command                  | What it does                          |
 | ------------------------ | ------------------------------------- |
-| `npx supabase start`     | Start the local Supabase stack        |
-| `npx supabase db reset`  | Apply migrations + local seed         |
-| `npx supabase status`    | Show local URLs and keys              |
-| `npx supabase stop`      | Stop the local Supabase stack         |
+| `pnpm db:start`     | Start the local Supabase stack        |
+| `pnpm db:reset`  | Apply migrations + local seed         |
+| `pnpm db:status`    | Show local URLs and keys              |
+| `pnpm db:stop`      | Stop the local Supabase stack         |
 | `pnpm dev`               | Start the SvelteKit dev server        |
 
 > Prefer your own Supabase Cloud project instead of Docker? Create a free
