@@ -15,9 +15,9 @@ export function validateYear(value: number | ''): string | null {
 
 	if (isNaN(yearNum)) return 'workForm.validation.yearInvalid';
 	if (!Number.isInteger(yearNum)) return 'workForm.validation.yearInteger';
-	if (yearNum <= 0) return 'workForm.validation.yearPositive'; // nuevo mensaje
-	if (!Number.isSafeInteger(yearNum)) return 'workForm.validation.yearTooLarge'; // evita números gigantes
-	// Opcional: limitar a 10 dígitos (por si el número es seguro pero aún demasiado largo)
+	if (yearNum <= 0) return 'workForm.validation.yearPositive'; // positive year check
+	if (!Number.isSafeInteger(yearNum)) return 'workForm.validation.yearTooLarge'; // avoids oversized numbers
+	// Optional: limit to 10 digits (safe but still overly long)
 	if (String(value).length > 10) return 'workForm.validation.yearTooLarge';
 
 	return null;
