@@ -38,3 +38,6 @@ pnpm-debug.log*
 
 # Prevent pnpm workspace file from being committed
 pnpm-workspace.yaml
+# Supabase local runtime
+supabase/.temp/
+supabase/.branches/

@@ -4,6 +4,94 @@
 
 > **Live:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
 
+## 🚀 Quick Start (run locally)
+
+Get PaperShelf running on your machine in a few minutes using a local
+Supabase instance. No Supabase cloud account or production credentials
+required.
+
+### Prerequisites
+
+- Git
+- Node.js >= 22
+- pnpm
+- Docker (with the Docker daemon running)
+
+### 1. Clone and install
+
+```bash
+git clone git@github.com:Vic-80/PaperShelf.git
+cd PaperShelf
+pnpm install
+```
+
+If pnpm blocks build scripts, approve `esbuild` and `workerd`:
+
+```bash
+pnpm approve-builds
+# Select esbuild and workerd (Space to toggle, Enter to confirm)
+pnpm install
+```
+
+### 2. Start local Supabase
+
+```bash
+pnpm db:start
+```
+
+The first run downloads the Docker images and can take a few minutes.
+
+### 3. Apply migrations and local grants
+
+```bash
+pnpm db:reset
+```
+
+This applies the migrations in `supabase/migrations/` and the local-only
+`supabase/seed.sql` (table privileges for local development).
+
+### 4. Configure `.env`
+
+Copy the example and fill it with the local values from
+`pnpm db:status`:
+
+```bash
+cp .env.example .env
+pnpm db:status
+```
+
+Set in `.env`:
+
+```
+PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+```
+
+### 5. Run the app
+
+```bash
+pnpm dev
+```
+
+Open http://localhost:5173, sign up, choose a username, and add works.
+Local Supabase runs in Docker and is completely isolated from production.
+
+### Useful commands
+
+| Command          | What it does                   |
+| ---------------- | ------------------------------ |
+| `pnpm db:start`  | Start the local Supabase stack |
+| `pnpm db:reset`  | Apply migrations + local seed  |
+| `pnpm db:status` | Show local URLs and keys       |
+| `pnpm db:stop`   | Stop the local Supabase stack  |
+| `pnpm dev`       | Start the SvelteKit dev server |
+
+> Prefer your own Supabase Cloud project instead of Docker? Create a free
+> project at <https://supabase.com>, run the migrations in
+> `supabase/migrations/` via the SQL Editor, then put its URL and keys in
+> `.env`.
+
 ## 🚀 Tech Stack
 
 - **Frontend:** SvelteKit + TypeScript
