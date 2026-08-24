@@ -4,40 +4,7 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<script>
-			(function () {
-				try {
-					var stored = localStorage.getItem('theme');
-					var theme =
-						stored === 'light' || stored === 'dark'
-							? stored
-							: window.matchMedia('(prefers-color-scheme: dark)').matches
-								? 'dark'
-								: 'light';
-					document.documentElement.dataset.theme = theme;
-				} catch (e) {
-					document.documentElement.dataset.theme = 'light';
-				}
-			})();
-		</script>
-		<script>
-			(function () {
-				try {
-					var stored = localStorage.getItem('lang');
-					var language =
-						navigator.language || (navigator.languages && navigator.languages[0]) || 'en';
-					var lang =
-						stored === 'en' || stored === 'es'
-							? stored
-							: language.toLowerCase().indexOf('es') === 0
-								? 'es'
-								: 'en';
-					document.documentElement.lang = lang;
-				} catch (e) {
-					document.documentElement.lang = 'en';
-				}
-			})();
-		</script>
+		<script src="%sveltekit.assets%/init.js"></script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
