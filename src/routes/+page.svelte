@@ -44,7 +44,7 @@
 </header>
 
 <!-- ============ HERO ============ -->
-<section class="hero">
+<section class="hero reveal">
 	<p class="hero-eyebrow">{translate('landing.hero.eyebrow')}</p>
 	<h1 class="hero-title">
 		{translate('landing.hero.titleLine1')}<br />
@@ -88,15 +88,15 @@
 </section>
 
 <!-- ============ FEATURES ============ -->
-<section id="features" class="features">
+<section id="features" class="features reveal">
 	<h2 class="section-heading">{translate('landing.features.heading')}</h2>
 	<p class="section-subheading">{translate('landing.features.subheading')}</p>
 	<div class="features-grid">
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.asciiEngineTitle')}</h3>
 			<p class="feature-text">{translate('landing.features.asciiEngineText')}</p>
 		</article>
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.publicLibraryTitle')}</h3>
 			<p class="feature-text">
 				{translate('landing.features.publicLibraryTextStart')}
@@ -104,19 +104,19 @@
 				{translate('landing.features.publicLibraryTextEnd')}
 			</p>
 		</article>
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.privacyTitle')}</h3>
 			<p class="feature-text">{translate('landing.features.privacyText')}</p>
 		</article>
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.authTitle')}</h3>
 			<p class="feature-text">{translate('landing.features.authText')}</p>
 		</article>
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.searchTitle')}</h3>
 			<p class="feature-text">{translate('landing.features.searchText')}</p>
 		</article>
-		<article class="feature-card">
+		<article class="feature-card reveal">
 			<h3 class="feature-title">{translate('landing.features.adjustableTitle')}</h3>
 			<p class="feature-text">{translate('landing.features.adjustableText')}</p>
 		</article>
@@ -124,20 +124,20 @@
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section id="how-it-works" class="how">
+<section id="how-it-works" class="how reveal">
 	<h2 class="section-heading">{translate('landing.how.heading')}</h2>
 	<div class="how-grid">
-		<div class="how-step">
+		<div class="how-step reveal">
 			<span class="how-number">1</span>
 			<h3 class="feature-title">{translate('landing.how.uploadTitle')}</h3>
 			<p class="feature-text">{translate('landing.how.uploadText')}</p>
 		</div>
-		<div class="how-step">
+		<div class="how-step reveal">
 			<span class="how-number">2</span>
 			<h3 class="feature-title">{translate('landing.how.adjustTitle')}</h3>
 			<p class="feature-text">{translate('landing.how.adjustText')}</p>
 		</div>
-		<div class="how-step">
+		<div class="how-step reveal">
 			<span class="how-number">3</span>
 			<h3 class="feature-title">{translate('landing.how.shareTitle')}</h3>
 			<p class="feature-text">
@@ -212,15 +212,15 @@
 	}
 
 	.nav-link {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text-muted);
 		text-decoration: none;
-		transition: color 0.2s ease;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.nav-link:hover {
-		color: var(--text);
+		color: var(--brand);
 	}
 
 	.nav-auth {
@@ -233,18 +233,21 @@
 
 	.nav-cta {
 		padding: 0.4rem 1rem;
-		background: var(--accent);
-		color: var(--accent-text);
-		border: 1px solid var(--accent);
+		background: var(--brand);
+		color: var(--bg);
+		border: 1px solid var(--brand);
 		border-radius: 6px;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.78rem;
+		font-weight: 500;
 		text-decoration: none;
-		transition: background-color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.nav-cta:hover {
-		background: var(--accent-hover);
+		background: var(--brand-hover);
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(176, 138, 75, 0.25);
 	}
 
 	/* ---------- HERO ---------- */
@@ -256,17 +259,18 @@
 	}
 
 	.hero-eyebrow {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.75rem;
 		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		color: var(--text-muted);
+		letter-spacing: 0.15em;
+		color: var(--brand);
 		margin: 0 0 1rem;
+		font-weight: 500;
 	}
 
 	.hero-title {
 		font-family: var(--font-serif);
-		font-size: 3.25rem;
+		font-size: clamp(2.5rem, 5vw, 3.5rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
@@ -275,12 +279,13 @@
 	}
 
 	.hero-subtitle {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 1.1rem;
-		line-height: 1.6;
+		line-height: 1.7;
 		color: var(--text-muted);
 		margin: 0 auto 2rem;
 		max-width: 560px;
+		font-weight: 300;
 	}
 
 	.hero-ctas {
@@ -313,13 +318,15 @@
 		font-family: var(--font-serif);
 		font-size: 1.5rem;
 		font-weight: 700;
-		color: var(--text);
+		color: var(--brand);
 	}
 
 	.stat-label {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.7rem;
 		color: var(--text-faint);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
 	}
 
 	/* ---------- SECTIONS ---------- */
@@ -334,12 +341,13 @@
 	}
 
 	.section-subheading {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 0.95rem;
 		color: var(--text-muted);
 		text-align: center;
 		font-style: italic;
 		margin: 0 0 2.5rem;
+		font-weight: 300;
 	}
 
 	/* ---------- FEATURES ---------- */
@@ -362,13 +370,13 @@
 		border: 1px solid var(--border);
 		border-radius: 10px;
 		box-shadow: var(--shadow);
-		transition: all 0.25s ease;
+		transition: all 0.4s var(--ease-smooth);
 	}
 
 	.feature-card:hover {
-		border-color: var(--text-faint);
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-hover);
+		border-color: var(--brand);
+		transform: translateY(-4px);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
 	}
 
 	.feature-title {
@@ -380,11 +388,12 @@
 	}
 
 	.feature-text {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 0.9rem;
-		line-height: 1.6;
+		line-height: 1.7;
 		color: var(--text-muted);
 		margin: 0;
+		font-weight: 300;
 	}
 
 	.inline-code {
@@ -415,14 +424,14 @@
 		padding: 1.5rem;
 		border: 1px dashed var(--border);
 		border-radius: 10px;
-		transition: all 0.25s ease;
+		transition: all 0.4s var(--ease-smooth);
 	}
 
 	.how-step:hover {
 		border-style: solid;
-		border-color: var(--text-faint);
-		transform: translateY(-3px);
-		box-shadow: var(--shadow-hover);
+		border-color: var(--brand);
+		transform: translateY(-4px);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
 	}
 
 	.how-number {
@@ -432,10 +441,10 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		background: var(--accent);
-		color: var(--accent-text);
-		font-family: var(--font-mono);
-		font-weight: 700;
+		background: var(--brand);
+		color: var(--bg);
+		font-family: var(--font-body);
+		font-weight: 600;
 		margin-bottom: 0.75rem;
 	}
 
@@ -471,12 +480,13 @@
 
 	.footer-heading {
 		display: block;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.72rem;
 		text-transform: uppercase;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.1em;
 		color: var(--text-faint);
 		margin-bottom: 0.75rem;
+		font-weight: 500;
 	}
 
 	.footer-col {
@@ -487,15 +497,15 @@
 	}
 
 	.footer-link {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text-muted);
 		text-decoration: none;
-		transition: color 0.2s ease;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.footer-link:hover {
-		color: var(--text);
+		color: var(--brand);
 	}
 
 	.footer-bottom {
@@ -505,7 +515,7 @@
 		margin: 0 auto;
 		padding: 1rem 1.5rem;
 		border-top: 1px solid var(--border-soft);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.7rem;
 		color: var(--text-faint);
 	}
@@ -516,7 +526,7 @@
 		}
 
 		.hero-title {
-			font-size: 2.25rem;
+			font-size: clamp(2rem, 4.5vw, 3.25rem);
 		}
 
 		.footer-grid {
