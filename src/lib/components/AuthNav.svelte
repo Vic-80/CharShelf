@@ -14,6 +14,7 @@
 	let username = $state<string | null>(null);
 	let isSigningOut = $state(false);
 	let profileMenuOpen = $state(false);
+	let scrolled = $state(false);
 	let translate = $state<(key: string) => string>(get(t));
 
 	let initial = $derived(username ? username.charAt(0).toUpperCase() : '@');
@@ -31,6 +32,8 @@
 		}
 
 		load();
+
+		window.addEventListener('scroll', handleScroll, { passive: true });
 
 		const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
 			setTimeout(async () => {
@@ -50,8 +53,13 @@
 		return () => {
 			sub.subscription.unsubscribe();
 			unsubscribe();
+			window.removeEventListener('scroll', handleScroll);
 		};
 	});
+
+	function handleScroll() {
+		scrolled = window.scrollY > 60;
+	}
 
 	async function handleSignOut() {
 		isSigningOut = true;
@@ -89,7 +97,12 @@
 
 <a class="skip-link" href="#main-content">{translate('common.skipToContent')}</a>
 
-<nav class="masthead" aria-label="PaperShelf" use:clickOutside={() => (profileMenuOpen = false)}>
+<nav
+	class="masthead"
+	class:scrolled
+	aria-label="PaperShelf"
+	use:clickOutside={() => (profileMenuOpen = false)}
+>
 	<div class="masthead-inner">
 		<a href={resolve('/')} class="masthead-brand" onclick={closeMenu}>
 			<span class="brand-mark" aria-hidden="true">▤</span>
@@ -207,9 +220,25 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: color-mix(in srgb, var(--bg) 86%, transparent);
-		backdrop-filter: blur(12px);
-		border-bottom: 1px solid var(--border);
+		background: rgba(250, 249, 247, 0.85);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+		transition:
+			background 0.5s var(--ease-smooth),
+			box-shadow 0.5s var(--ease-smooth);
+	}
+
+	:root[data-theme='dark'] .masthead {
+		background: rgba(15, 14, 11, 0.85);
+	}
+
+	.masthead.scrolled {
+		background: rgba(250, 249, 247, 0.95);
+		box-shadow: 0 1px 0 var(--border);
+	}
+
+	:root[data-theme='dark'] .masthead.scrolled {
+		background: rgba(15, 14, 11, 0.95);
 	}
 
 	.masthead-inner {
@@ -233,12 +262,18 @@
 		letter-spacing: -0.02em;
 		color: var(--text);
 		text-decoration: none;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.brand-mark {
 		font-family: var(--font-mono);
 		color: var(--brand);
 		font-size: 1rem;
+		transition: color 0.3s var(--ease-smooth);
+	}
+
+	.masthead-brand:hover .brand-mark {
+		color: var(--brand-hover);
 	}
 
 	.masthead-actions {
@@ -261,14 +296,13 @@
 		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.masthead-icon:hover {
 		color: var(--brand);
 		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 
 	.masthead-add {
@@ -276,27 +310,27 @@
 		align-items: center;
 		gap: 0.35rem;
 		padding: 0.4rem 0.9rem;
-		background: var(--accent);
-		color: var(--accent-text);
-		border: 1px solid var(--accent);
+		background: var(--brand);
+		color: var(--bg);
+		border: 1px solid var(--brand);
 		border-radius: var(--radius-md);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.75rem;
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
-		transition:
-			background-color 0.18s ease,
-			transform 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.masthead-add:hover {
-		background: var(--accent-hover);
+		background: var(--brand-hover);
+		border-color: var(--brand-hover);
 		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(176, 138, 75, 0.25);
 	}
 
 	.masthead-add[aria-current='page'] {
-		outline: 1px solid var(--brand);
+		box-shadow: inset 0 0 0 1px var(--brand);
 	}
 
 	.masthead-avatar {
@@ -310,19 +344,18 @@
 		color: var(--text);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-full);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.85rem;
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.masthead-avatar:hover,
 	.masthead-avatar[aria-expanded='true'] {
 		color: var(--brand);
 		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 
 	.avatar-initial {
@@ -338,13 +371,11 @@
 		color: var(--text-muted);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.75rem;
 		text-decoration: none;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.masthead-signout:hover:not(:disabled) {
@@ -371,6 +402,18 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-hover);
+		animation: menu-in 0.2s var(--ease-out) both;
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
 	}
 
 	.profile-menu-item {
@@ -382,11 +425,12 @@
 		color: var(--text);
 		border: none;
 		border-radius: var(--radius-md);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.85rem;
 		text-decoration: none;
 		cursor: pointer;
 		text-align: left;
+		transition: background-color 0.2s var(--ease-smooth);
 	}
 
 	.profile-menu-item:hover {
@@ -415,12 +459,10 @@
 		color: var(--text-muted);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.profile-menu-signout:hover:not(:disabled) {
