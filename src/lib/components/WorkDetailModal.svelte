@@ -225,17 +225,14 @@
 		font-size: 1rem;
 		line-height: 1;
 		cursor: pointer;
-		transition:
-			color 0.2s ease,
-			border-color 0.2s ease,
-			background-color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 		z-index: 2;
 	}
 
 	.close-button:hover {
-		color: var(--text);
-		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
-		background: color-mix(in srgb, var(--text) 6%, var(--surface));
+		color: var(--brand);
+		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 
 	.work-card {
@@ -258,13 +255,13 @@
 	.work-type {
 		display: inline-block;
 		padding: 0.2rem 0.6rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--brand);
 		border-radius: var(--radius-full);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		color: var(--text-muted);
+		color: var(--brand);
 	}
 
 	.work-year {
@@ -305,16 +302,13 @@
 		font-family: var(--font-mono);
 		color: var(--text-muted);
 		text-decoration: none;
-		transition:
-			color 0.2s ease,
-			border-color 0.2s ease,
-			background-color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.btn-edit:hover {
-		color: var(--text);
-		border-color: color-mix(in srgb, var(--text) 26%, var(--border));
-		background: color-mix(in srgb, var(--text) 6%, var(--surface));
+		color: var(--brand);
+		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 
 	.work-body {
