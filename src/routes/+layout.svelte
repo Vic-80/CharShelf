@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '@fontsource-variable/newsreader';
 	import '@fontsource-variable/jetbrains-mono';
+	import '@fontsource-variable/outfit';
 	import '../app.css';
 	import AuthNav from '$lib/components/AuthNav.svelte';
 	import { page } from '$app/stores';
@@ -15,6 +16,33 @@
 
 	onMount(() => {
 		initLocale();
+
+		// Scroll reveal: observe all .reveal elements and add .visible when they enter the viewport.
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						entry.target.classList.add('visible');
+					}
+				}
+			},
+			{ threshold: 0.1 }
+		);
+
+		function observeReveals() {
+			document.querySelectorAll('.reveal:not(.visible)').forEach((el) => observer.observe(el));
+		}
+
+		observeReveals();
+
+		// Re-observe when DOM changes (for dynamically added elements).
+		const mutObs = new MutationObserver(observeReveals);
+		mutObs.observe(document.body, { childList: true, subtree: true });
+
+		return () => {
+			observer.disconnect();
+			mutObs.disconnect();
+		};
 	});
 </script>
 
