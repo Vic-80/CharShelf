@@ -41,21 +41,18 @@
 		justify-content: center;
 		min-height: 100vh;
 		padding: 2rem;
-		background-color: #faf9f7;
-		/* Subtle paper texture */
-		background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
+		background-color: var(--bg);
+		background-image: var(--grain);
 	}
 
 	.auth-card {
 		width: 100%;
 		max-width: 420px;
 		padding: 2.5rem;
-		background: #ffffff;
-		border: 1px solid #e8e6e3;
-		border-radius: 12px;
-		box-shadow:
-			0 1px 3px rgba(0, 0, 0, 0.04),
-			0 4px 12px rgba(0, 0, 0, 0.02);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow);
 	}
 
 	.auth-header {
@@ -71,49 +68,31 @@
 	}
 
 	.auth-logo {
-		font-family: Georgia, 'Times New Roman', serif;
+		font-family: var(--font-serif);
 		font-size: 1.75rem;
 		font-weight: 700;
-		color: #1a1a1a;
+		color: var(--text);
 		text-decoration: none;
 		letter-spacing: -0.02em;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.auth-logo:hover {
-		color: #4a4a4a;
+		color: var(--brand);
 	}
 
 	.auth-footer {
 		margin-top: 2rem;
 		padding-top: 1.5rem;
-		border-top: 1px solid #f0eeeb;
+		border-top: 1px solid var(--border-soft);
 		text-align: center;
 	}
 
 	.auth-footer p {
-		font-family: Georgia, serif;
+		font-family: var(--font-body);
 		font-size: 0.8rem;
-		color: #999;
+		color: var(--text-faint);
 		font-style: italic;
-	}
-
-	/* Dark mode support (driven by data-theme, not OS preference) */
-	:root[data-theme='dark'] .auth-container {
-		background-color: #1a1a1a;
-		background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M5 0h1L0 6V5zM6 5v1H5z'/%3E%3C/g%3E%3C/svg%3E");
-	}
-	:root[data-theme='dark'] .auth-card {
-		background: #242424;
-		border-color: #333;
-		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-	}
-	:root[data-theme='dark'] .auth-logo {
-		color: #f0f0f0;
-	}
-	:root[data-theme='dark'] .auth-footer {
-		border-top-color: #333;
-	}
-	:root[data-theme='dark'] .auth-footer p {
-		color: #666;
+		font-weight: 300;
 	}
 </style>
