@@ -1,16 +1,22 @@
 <script lang="ts">
 	import { supabase } from '$lib/supabase';
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
+	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import type { User } from '@supabase/supabase-js';
 
 	let user = $state<User | null>(null);
 	let username = $state<string | null>(null);
 	let isSigningOut = $state(false);
+	let profileMenuOpen = $state(false);
 	let translate = $state<(key: string) => string>(get(t));
+
+	let initial = $derived(username ? username.charAt(0).toUpperCase() : '@');
 
 	async function loadUsername(userId: string) {
 		const { data } = await supabase.from('profiles').select('username').eq('id', userId).single();
@@ -50,59 +56,153 @@
 	async function handleSignOut() {
 		isSigningOut = true;
 		await supabase.auth.signOut();
-		window.location.href = '/';
+		profileMenuOpen = false;
+		await goto(resolve('/'));
+	}
+
+	function closeMenu() {
+		profileMenuOpen = false;
+	}
+
+	function goToSearch() {
+		closeMenu();
+		if (username) {
+			goto(resolve('/@[username]', { username }));
+		}
+	}
+	function clickOutside(node: HTMLElement, callback: () => void) {
+		const handler = (event: MouseEvent) => {
+			if (!node.contains(event.target as Node)) {
+				callback();
+			}
+		};
+
+		document.addEventListener('click', handler);
+
+		return {
+			destroy() {
+				document.removeEventListener('click', handler);
+			}
+		};
 	}
 </script>
 
-<nav class="masthead" aria-label="PaperShelf">
+<a class="skip-link" href="#main-content">{translate('common.skipToContent')}</a>
+
+<nav class="masthead" aria-label="PaperShelf" use:clickOutside={() => (profileMenuOpen = false)}>
 	<div class="masthead-inner">
-		<a href={resolve('/')} class="masthead-brand">
+		<a href={resolve('/')} class="masthead-brand" onclick={closeMenu}>
 			<span class="brand-mark" aria-hidden="true">▤</span>
 			<span>PaperShelf</span>
 		</a>
 
-		<div class="masthead-cluster">
+		<div class="masthead-actions">
 			{#if user}
-				{#if username}
-					<a href={resolve('/@[username]', { username })} class="masthead-user">
-						<span class="user-at" aria-hidden="true">@</span>{username}
-					</a>
-				{/if}
+				<button
+					type="button"
+					class="masthead-icon"
+					onclick={goToSearch}
+					aria-label={translate('nav.auth.search')}
+					title={translate('nav.auth.search')}
+				>
+					<span aria-hidden="true">⌕</span>
+				</button>
 
-				<span class="masthead-divider" aria-hidden="true"></span>
+				<a
+					href={resolve('/add')}
+					class="masthead-add"
+					aria-current={page.url.pathname === '/add' ? 'page' : undefined}
+					onclick={closeMenu}
+				>
+					{translate('nav.auth.addWork')}
+				</a>
 
-				<div class="masthead-tools">
-					<LanguageToggle />
-					<a
-						href={resolve('/settings')}
-						class="masthead-gear"
-						aria-label={translate('nav.auth.settings')}
-					>
-						<span aria-hidden="true">⚙</span>
-					</a>
-					<a href={resolve('/add')} class="masthead-add">
-						{translate('nav.auth.addWork')}
-					</a>
-					<button class="masthead-signout" onclick={handleSignOut} disabled={isSigningOut}>
-						{isSigningOut ? translate('nav.auth.signingOut') : translate('nav.auth.signOut')}
-					</button>
-				</div>
+				<button
+					type="button"
+					class="masthead-avatar"
+					onclick={() => (profileMenuOpen = !profileMenuOpen)}
+					aria-label={translate('nav.auth.menu')}
+					aria-expanded={profileMenuOpen}
+					title={username ?? translate('nav.auth.setUsername')}
+				>
+					<span class="avatar-initial" aria-hidden="true">{initial}</span>
+				</button>
 			{:else}
-				<div class="masthead-tools">
-					<LanguageToggle />
-					<a href={resolve('/auth/login')} class="masthead-signout">
-						{translate('landing.nav.login')}
-					</a>
-					<a href={resolve('/auth/signup')} class="masthead-add">
-						{translate('landing.nav.signup')}
-					</a>
-				</div>
+				<LanguageToggle />
+				<ThemeToggle />
+				<a href={resolve('/auth/login')} class="masthead-signout">
+					{translate('landing.nav.login')}
+				</a>
+				<a href={resolve('/auth/signup')} class="masthead-add">
+					{translate('landing.nav.signup')}
+				</a>
 			{/if}
 		</div>
 	</div>
+
+	{#if user && profileMenuOpen}
+		<div class="profile-menu" role="menu">
+			{#if username}
+				<a
+					href={resolve('/@[username]', { username })}
+					class="profile-menu-item"
+					onclick={closeMenu}
+					role="menuitem"
+				>
+					<span class="user-at" aria-hidden="true">@</span>{username}
+				</a>
+			{:else}
+				<a
+					href={resolve('/auth/username')}
+					class="profile-menu-item"
+					onclick={closeMenu}
+					role="menuitem"
+				>
+					{translate('nav.auth.setUsername')}
+				</a>
+			{/if}
+
+			<a href={resolve('/settings')} class="profile-menu-item" onclick={closeMenu} role="menuitem">
+				<span aria-hidden="true">⚙</span>
+				{translate('nav.auth.settings')}
+			</a>
+
+			<div class="profile-menu-row">
+				<LanguageToggle />
+				<ThemeToggle />
+			</div>
+
+			<button
+				class="profile-menu-signout"
+				onclick={handleSignOut}
+				disabled={isSigningOut}
+				role="menuitem"
+			>
+				{isSigningOut ? translate('nav.auth.signingOut') : translate('nav.auth.signOut')}
+			</button>
+		</div>
+	{/if}
 </nav>
 
 <style>
+	.skip-link {
+		position: absolute;
+		top: -100%;
+		left: 1rem;
+		z-index: 200;
+		padding: 0.5rem 1rem;
+		background: var(--surface);
+		color: var(--text);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+	}
+
+	.skip-link:focus {
+		top: 1rem;
+	}
+
 	.masthead {
 		position: sticky;
 		top: 0;
@@ -141,43 +241,34 @@
 		font-size: 1rem;
 	}
 
-	.masthead-cluster {
-		display: flex;
-		align-items: center;
-		gap: 0.9rem;
-		min-width: 0;
-	}
-
-	.masthead-user {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.1rem;
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		color: var(--text-muted);
-		text-decoration: none;
-		transition: color 0.18s ease;
-	}
-
-	.masthead-user:hover {
-		color: var(--text);
-	}
-
-	.user-at {
-		color: var(--brand);
-		font-weight: 700;
-	}
-
-	.masthead-divider {
-		width: 1px;
-		height: 1.25rem;
-		background: var(--border);
-	}
-
-	.masthead-tools {
+	.masthead-actions {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
+		min-width: 0;
+	}
+
+	.masthead-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		background: transparent;
+		color: var(--text-muted);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.masthead-icon:hover {
+		color: var(--brand);
+		border-color: var(--brand);
 	}
 
 	.masthead-add {
@@ -188,11 +279,12 @@
 		background: var(--accent);
 		color: var(--accent-text);
 		border: 1px solid var(--accent);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-weight: 600;
 		text-decoration: none;
+		white-space: nowrap;
 		transition:
 			background-color 0.18s ease,
 			transform 0.18s ease;
@@ -203,6 +295,40 @@
 		transform: translateY(-1px);
 	}
 
+	.masthead-add[aria-current='page'] {
+		outline: 1px solid var(--brand);
+	}
+
+	.masthead-avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		background: var(--surface);
+		color: var(--text);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.masthead-avatar:hover,
+	.masthead-avatar[aria-expanded='true'] {
+		color: var(--brand);
+		border-color: var(--brand);
+	}
+
+	.avatar-initial {
+		line-height: 1;
+	}
+
 	.masthead-signout {
 		display: inline-flex;
 		align-items: center;
@@ -211,7 +337,7 @@
 		background: transparent;
 		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		text-decoration: none;
@@ -231,36 +357,94 @@
 		cursor: not-allowed;
 	}
 
+	.profile-menu {
+		position: absolute;
+		top: calc(3.5rem + 1px);
+		right: 1.5rem;
+		z-index: 60;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-width: 14rem;
+		padding: 0.75rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-hover);
+	}
+
+	.profile-menu-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem;
+		background: transparent;
+		color: var(--text);
+		border: none;
+		border-radius: var(--radius-md);
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		text-decoration: none;
+		cursor: pointer;
+		text-align: left;
+	}
+
+	.profile-menu-item:hover {
+		background: var(--input-bg);
+	}
+
+	.user-at {
+		color: var(--brand);
+		font-weight: 700;
+	}
+
+	.profile-menu-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.25rem 0;
+	}
+
+	.profile-menu-signout {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-top: 0.25rem;
+		padding: 0.5rem 0.75rem;
+		background: transparent;
+		color: var(--text-muted);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		cursor: pointer;
+		transition:
+			color 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.profile-menu-signout:hover:not(:disabled) {
+		color: var(--brand);
+		border-color: var(--brand);
+	}
+
+	.profile-menu-signout:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
 	@media (max-width: 640px) {
 		.masthead-inner {
 			padding: 0 1rem;
 			gap: 0.5rem;
 		}
 
-		.masthead-cluster {
+		.masthead-actions {
 			gap: 0.5rem;
 		}
-	}
-	.masthead-gear {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		padding: 0;
-		background: transparent;
-		color: var(--text-muted);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		font-size: 0.9rem;
-		text-decoration: none;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
-	}
 
-	.masthead-gear:hover {
-		color: var(--brand);
-		border-color: var(--brand);
+		.profile-menu {
+			right: 1rem;
+		}
 	}
 </style>

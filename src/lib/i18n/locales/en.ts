@@ -27,7 +27,8 @@ export const en: Dictionary = {
 		notFoundText: 'The page you are looking for does not exist or has moved.',
 		errorTitle: 'Something went wrong',
 		errorText: 'An unexpected error occurred. Please try again.',
-		goHome: 'Go home'
+		goHome: 'Go home',
+		skipToContent: 'Skip to content'
 	},
 
 	landing: {
@@ -103,7 +104,11 @@ export const en: Dictionary = {
 			addWork: '+ Add work',
 			signOut: 'Sign out',
 			signingOut: 'Signing out...',
-			settings: 'Settings'
+			settings: 'Settings',
+			setUsername: 'Set username',
+			search: 'Search',
+			menu: 'Menu',
+			closeMenu: 'Close menu'
 		}
 	},
 

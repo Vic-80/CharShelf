@@ -45,29 +45,25 @@
 
 <style>
 	.theme-toggle {
-		position: fixed;
-		bottom: 1.25rem;
-		right: 1.25rem;
-		width: 2.75rem;
-		height: 2.75rem;
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--surface);
-		color: var(--text);
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		background: transparent;
+		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: 50%;
-		box-shadow: var(--shadow);
+		border-radius: var(--radius-md);
+		font-size: 0.9rem;
 		cursor: pointer;
-		font-size: 1.1rem;
 		transition:
-			transform 0.2s ease,
-			border-color 0.2s ease;
-		z-index: 100;
+			color 0.18s ease,
+			border-color 0.18s ease;
 	}
 
 	.theme-toggle:hover {
-		border-color: var(--text-faint);
-		transform: translateY(-2px);
+		color: var(--brand);
+		border-color: var(--brand);
 	}
 </style>

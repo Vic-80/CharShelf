@@ -27,7 +27,8 @@ export const es: Dictionary = {
 		notFoundText: 'La página que buscas no existe o ha sido movida.',
 		errorTitle: 'Algo salió mal',
 		errorText: 'Ocurrió un error inesperado. Inténtalo de nuevo.',
-		goHome: 'Ir al inicio'
+		goHome: 'Ir al inicio',
+		skipToContent: 'Saltar al contenido'
 	},
 
 	landing: {
@@ -103,7 +104,11 @@ export const es: Dictionary = {
 			addWork: '+ Agregar',
 			signOut: 'Salir',
 			signingOut: 'Saliendo...',
-			settings: 'Ajustes'
+			settings: 'Ajustes',
+			setUsername: 'Elegir username',
+			search: 'Buscar',
+			menu: 'Menú',
+			closeMenu: 'Cerrar menú'
 		}
 	},
 
