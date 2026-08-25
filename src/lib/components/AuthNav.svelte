@@ -57,7 +57,7 @@
 		isSigningOut = true;
 		await supabase.auth.signOut();
 		profileMenuOpen = false;
-		await goto('/');
+		await goto(resolve('/'));
 	}
 
 	function closeMenu() {
