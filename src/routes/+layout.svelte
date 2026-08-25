@@ -3,7 +3,6 @@
 	import '@fontsource-variable/jetbrains-mono';
 	import '../app.css';
 	import AuthNav from '$lib/components/AuthNav.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 	import { initLocale } from '$lib/i18n';
@@ -11,6 +10,7 @@
 
 	let { children }: { children: Snippet } = $props();
 
+	// Hide the app nav on the landing page (it has its own header) and on auth routes.
 	let showNav = $derived(!$page.url.pathname.startsWith('/auth') && $page.url.pathname !== '/');
 
 	onMount(() => {
@@ -22,6 +22,6 @@
 	<AuthNav />
 {/if}
 
-{@render children()}
-
-<ThemeToggle />
+<div id="main-content">
+	{@render children()}
+</div>

@@ -10,14 +10,15 @@
 		return get(t)(key);
 	}
 
+	// aria-label/title announce the action (what clicking will do).
 	let label = $derived(
 		currentLocale === 'en'
 			? translateKey('language.switchToSpanish')
 			: translateKey('language.switchToEnglish')
 	);
 
-	let targetCode = $derived(currentLocale === 'en' ? 'ES' : 'EN');
-	let targetFlag = $derived(currentLocale === 'en' ? '🇪🇸' : '🇺🇸');
+	// Visible text shows the CURRENT locale, not the target.
+	let currentCode = $derived(currentLocale === 'en' ? 'EN' : 'ES');
 
 	onMount(() => {
 		const unsubscribe = locale.subscribe((value) => {
@@ -35,22 +36,20 @@
 	aria-label={label}
 	title={label}
 >
-	<span class="flag" aria-hidden="true">{targetFlag}</span>
-	<span aria-hidden="true">{targetCode}</span>
+	<span aria-hidden="true">{currentCode}</span>
 </button>
 
 <style>
 	.language-toggle {
-		min-width: 3.75rem;
+		min-width: 2.75rem;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.35rem;
 		padding: 0.35rem 0.65rem;
 		background: transparent;
 		color: var(--text-muted);
 		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-md);
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		font-weight: 600;
@@ -65,10 +64,5 @@
 	.language-toggle:hover {
 		color: var(--text);
 		border-color: var(--text-faint);
-	}
-
-	.flag {
-		font-size: 0.85rem;
-		line-height: 1;
 	}
 </style>
