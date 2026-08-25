@@ -182,16 +182,15 @@
 		border-radius: var(--radius-sm);
 		text-decoration: none;
 		overflow: hidden;
-		box-shadow: 0 1px 0 var(--border);
-		transition:
-			border-color 0.2s ease,
-			box-shadow 0.2s ease;
+		box-shadow: var(--shadow);
+		transition: all 0.4s var(--ease-smooth);
 	}
 
 	.work-card:hover,
 	.work-card:focus-visible {
-		border-color: var(--text);
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+		border-color: var(--brand);
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+		transform: translateY(-4px);
 		outline: none;
 	}
 
@@ -213,14 +212,12 @@
 		letter-spacing: 0.08em;
 		color: var(--text-muted);
 		background: transparent;
-		transition:
-			border-color 0.2s ease,
-			color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.work-card:hover .card-type {
-		border-color: color-mix(in srgb, var(--text) 22%, var(--border));
-		color: var(--text);
+		border-color: var(--brand);
+		color: var(--brand);
 	}
 
 	.card-year {
@@ -237,6 +234,11 @@
 		margin: 0 0 1rem;
 		line-height: 1.3;
 		letter-spacing: -0.015em;
+		transition: color 0.3s var(--ease-smooth);
+	}
+
+	.work-card:hover .card-title {
+		color: var(--brand);
 	}
 
 	.card-footer {

@@ -176,7 +176,7 @@
 
 	.range-input {
 		width: 100%;
-		accent-color: var(--accent);
+		accent-color: var(--brand);
 		cursor: pointer;
 	}
 
@@ -185,7 +185,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		cursor: pointer;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text);
 	}
@@ -193,7 +193,7 @@
 	.checkbox-input {
 		width: 1rem;
 		height: 1rem;
-		accent-color: var(--accent);
+		accent-color: var(--brand);
 		cursor: pointer;
 	}
 </style>

@@ -345,8 +345,8 @@
 	.form-textarea {
 		resize: vertical;
 		min-height: 100px;
-		font-family: var(--font-serif);
-		line-height: 1.6;
+		font-family: var(--font-body);
+		line-height: 1.7;
 	}
 
 	.form-actions {
@@ -378,10 +378,10 @@
 		color: var(--error);
 		border: 1px solid var(--error-border);
 		border-radius: 6px;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		cursor: pointer;
-		transition: all 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.btn-delete:hover:not(:disabled) {
@@ -425,11 +425,12 @@
 	}
 
 	.modal-text {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 0.95rem;
-		line-height: 1.6;
+		line-height: 1.7;
 		color: var(--text);
 		margin: 0 0 1.5rem;
+		font-weight: 300;
 	}
 
 	.modal-text strong {

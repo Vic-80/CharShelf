@@ -159,14 +159,12 @@
 		border-radius: 8px;
 		background: var(--input-bg);
 		cursor: pointer;
-		transition:
-			border-color 0.2s ease,
-			background-color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 		text-align: center;
 	}
 
 	.upload-area:hover {
-		border-color: var(--text-faint);
+		border-color: var(--brand);
 		background: var(--surface);
 	}
 
@@ -176,23 +174,24 @@
 	}
 
 	.upload-text {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.85rem;
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--text);
 	}
 
 	.upload-hint {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.7rem;
 		color: var(--text-faint);
+		font-weight: 300;
 	}
 
 	.upload-loading {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text-muted);
 	}
@@ -238,10 +237,10 @@
 		color: var(--error);
 		border: 1px solid var(--error-border);
 		border-radius: 6px;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.7rem;
 		cursor: pointer;
-		transition: background-color 0.2s ease;
+		transition: all 0.3s var(--ease-smooth);
 		flex-shrink: 0;
 	}
 

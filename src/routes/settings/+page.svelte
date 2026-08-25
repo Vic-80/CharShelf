@@ -315,10 +315,16 @@
 		color: white;
 		border: 1px solid var(--error);
 		border-radius: var(--radius-sm);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
-		font-weight: 600;
+		font-weight: 500;
 		cursor: pointer;
+		transition: all 0.3s var(--ease-smooth);
+	}
+
+	.btn-danger:hover:not(:disabled) {
+		opacity: 0.9;
+		transform: translateY(-1px);
 	}
 
 	.btn-danger:disabled {

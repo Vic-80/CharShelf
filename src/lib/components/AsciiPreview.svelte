@@ -108,6 +108,6 @@
 	}
 
 	.ascii-state-loading .spinner {
-		border-top-color: var(--accent);
+		border-top-color: var(--brand);
 	}
 </style>

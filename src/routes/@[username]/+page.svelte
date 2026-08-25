@@ -269,7 +269,7 @@
 		align-items: end;
 		padding-bottom: 1.5rem;
 		margin-bottom: 1.5rem;
-		border-bottom: 2px solid var(--text);
+		border-bottom: 2px solid var(--brand);
 	}
 
 	.shelf-heading {
@@ -320,14 +320,11 @@
 		border: none;
 		border-left: 3px solid transparent;
 		color: var(--text-muted);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.78rem;
 		text-align: left;
 		cursor: pointer;
-		transition:
-			background-color 0.18s ease,
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.index-row + .index-row {
@@ -359,10 +356,11 @@
 	}
 
 	.index-label {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.72rem;
 		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.1em;
+		font-weight: 500;
 	}
 
 	.shelf-toolbar {
@@ -383,14 +381,13 @@
 		padding: 0 0.75rem;
 		border: 1px solid var(--border);
 		background: var(--input-bg);
-		transition:
-			border-color 0.18s ease,
-			background-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.search-bar:focus-within {
-		border-color: var(--text-faint);
+		border-color: var(--brand);
 		background: var(--surface);
+		box-shadow: 0 0 0 3px var(--focus-ring);
 	}
 
 	.search-icon {
@@ -405,7 +402,7 @@
 		padding: 0.65rem 0;
 		border: none;
 		background: transparent;
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 0.95rem;
 		color: var(--text);
 		outline: none;
@@ -429,9 +426,7 @@
 		line-height: 1;
 		cursor: pointer;
 		border-radius: var(--radius-sm);
-		transition:
-			color 0.18s ease,
-			background-color 0.18s ease;
+		transition: all 0.2s var(--ease-smooth);
 	}
 
 	.search-clear:hover {
@@ -449,14 +444,15 @@
 		padding: 0.55rem 0.75rem;
 		border: 1px solid var(--border);
 		background: var(--surface);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text);
 		border-radius: var(--radius-sm);
+		transition: border-color 0.3s var(--ease-smooth);
 	}
 
 	.sort-select:focus {
-		border-color: var(--text-faint);
+		border-color: var(--brand);
 		outline: none;
 	}
 
@@ -517,18 +513,20 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 0.6rem 1.2rem;
-		background: var(--accent);
-		color: var(--accent-text);
+		background: var(--brand);
+		color: var(--bg);
 		border-radius: var(--radius-sm);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
-		transition: background-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.empty-cta:hover {
-		background: var(--accent-hover);
+		background: var(--brand-hover);
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(176, 138, 75, 0.25);
 	}
 
 	@media (max-width: 960px) {
@@ -613,12 +611,13 @@
 
 	.footer-heading {
 		display: block;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.72rem;
 		text-transform: uppercase;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.1em;
 		color: var(--text-faint);
 		margin-bottom: 0.75rem;
+		font-weight: 500;
 	}
 
 	.footer-col {
@@ -629,15 +628,15 @@
 	}
 
 	.footer-link {
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text-muted);
 		text-decoration: none;
-		transition: color 0.2s ease;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.footer-link:hover {
-		color: var(--text);
+		color: var(--brand);
 	}
 
 	.footer-bottom {
@@ -647,7 +646,7 @@
 		margin: 0 auto;
 		padding: 1rem 1.5rem;
 		border-top: 1px solid var(--border-soft);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.7rem;
 		color: var(--text-faint);
 	}
