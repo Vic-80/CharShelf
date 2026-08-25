@@ -189,10 +189,12 @@
 	}
 
 	.page-subtitle {
+		font-family: var(--font-body);
 		font-size: 0.9rem;
 		color: var(--text-muted);
 		font-style: italic;
 		margin: 0 0 1.5rem;
+		font-weight: 300;
 	}
 
 	.url-preview {

@@ -75,10 +75,11 @@
 	}
 
 	.error-text {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 1rem;
-		line-height: 1.6;
+		line-height: 1.7;
 		color: var(--text-muted);
 		margin: 0 0 2rem;
+		font-weight: 300;
 	}
 </style>

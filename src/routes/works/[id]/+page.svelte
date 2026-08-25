@@ -114,16 +114,16 @@
 		align-self: flex-start;
 		max-width: 700px;
 		width: 100%;
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.8rem;
 		color: var(--text-muted);
 		text-decoration: none;
 		margin-bottom: 1.5rem;
-		transition: color 0.2s ease;
+		transition: color 0.3s var(--ease-smooth);
 	}
 
 	.back-link:hover {
-		color: var(--text);
+		color: var(--brand);
 	}
 
 	.work-card {
@@ -145,13 +145,13 @@
 	.work-type {
 		display: inline-block;
 		padding: 0.2rem 0.6rem;
-		border: 1px solid var(--border);
+		border: 1px solid var(--brand);
 		border-radius: 4px;
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		color: var(--text-muted);
+		color: var(--brand);
 		margin-bottom: 0.75rem;
 	}
 
@@ -193,12 +193,13 @@
 	}
 
 	.section-body {
-		font-family: var(--font-serif);
+		font-family: var(--font-body);
 		font-size: 0.95rem;
 		line-height: 1.7;
 		color: var(--text);
 		margin: 0;
 		white-space: pre-line;
+		font-weight: 300;
 	}
 
 	/* Personal notes styled like a handwritten diary entry */

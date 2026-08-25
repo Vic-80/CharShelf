@@ -50,19 +50,18 @@
 		color: var(--text-muted);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
-		font-family: var(--font-mono);
+		font-family: var(--font-body);
 		font-size: 0.72rem;
 		font-weight: 600;
 		letter-spacing: 0.04em;
 		line-height: 1;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.language-toggle:hover {
-		color: var(--text);
-		border-color: var(--text-faint);
+		color: var(--brand);
+		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 </style>

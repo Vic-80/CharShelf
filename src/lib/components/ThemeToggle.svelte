@@ -57,13 +57,12 @@
 		border-radius: var(--radius-md);
 		font-size: 0.9rem;
 		cursor: pointer;
-		transition:
-			color 0.18s ease,
-			border-color 0.18s ease;
+		transition: all 0.3s var(--ease-smooth);
 	}
 
 	.theme-toggle:hover {
 		color: var(--brand);
 		border-color: var(--brand);
+		background: var(--brand-soft);
 	}
 </style>

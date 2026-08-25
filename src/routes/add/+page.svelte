@@ -291,7 +291,7 @@
 	.form-textarea {
 		resize: vertical;
 		min-height: 100px;
-		font-family: var(--font-serif);
-		line-height: 1.6;
+		font-family: var(--font-body);
+		line-height: 1.7;
 	}
 </style>
