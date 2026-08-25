@@ -3,7 +3,7 @@ version: 0.2.0
 name: PaperShelf Design System
 status: active
 source_of_truth: src/app.css
-sync_rule: "If you change a token in app.css, update this file in the same commit. If this document and app.css diverge, mark status: outdated."
+sync_rule: 'If you change a token in app.css, update this file in the same commit. If this document and app.css diverge, mark status: outdated.'
 description: >-
   Bidirectional design contract for PaperShelf, a minimalist personal library
   for movies, series, anime, games, and books. This document describes visual
@@ -12,18 +12,63 @@ description: >-
   semantic references only.
 
 # Token role index (values live in app.css — do not duplicate here)
-color_tokens: [bg, surface, input-bg, cover-bg, text, text-muted, text-faint,
-  border, border-soft, accent, accent-hover, accent-text, brand, brand-hover,
-  brand-soft, success-text, success-bg, success-border, error, error-text,
-  error-bg, error-border, dot-ok, dot-warn, focus-ring, shadow, shadow-hover]
-typography_tokens: [font-serif, font-mono, text-xs, text-sm, text-base, text-lg,
-  text-xl, text-2xl, text-3xl]
+color_tokens:
+  [
+    bg,
+    surface,
+    input-bg,
+    cover-bg,
+    text,
+    text-muted,
+    text-faint,
+    border,
+    border-soft,
+    accent,
+    accent-hover,
+    accent-text,
+    brand,
+    brand-hover,
+    brand-soft,
+    success-text,
+    success-bg,
+    success-border,
+    error,
+    error-text,
+    error-bg,
+    error-border,
+    dot-ok,
+    dot-warn,
+    focus-ring,
+    shadow,
+    shadow-hover
+  ]
+typography_tokens:
+  [font-serif, font-mono, text-xs, text-sm, text-base, text-lg, text-xl, text-2xl, text-3xl]
 radius_tokens: [radius-sm, radius-md, radius-lg, radius-full]
 spacing_tokens: [space-1, space-2, space-3, space-4, space-6, space-8]
-component_surfaces: [nav-bar, nav-link, button-primary, button-secondary,
-  button-submit, button-icon, text-input, form-label, field-hint, alert-success,
-  alert-error, work-card, work-detail-modal, ascii-editor, ascii-preview,
-  image-uploader, type-filter, status-dot, empty-state, footer]
+component_surfaces:
+  [
+    nav-bar,
+    nav-link,
+    button-primary,
+    button-secondary,
+    button-submit,
+    button-icon,
+    text-input,
+    form-label,
+    field-hint,
+    alert-success,
+    alert-error,
+    work-card,
+    work-detail-modal,
+    ascii-editor,
+    ascii-preview,
+    image-uploader,
+    type-filter,
+    status-dot,
+    empty-state,
+    footer
+  ]
 ---
 
 # PaperShelf — Design System Contract
@@ -62,26 +107,26 @@ should feel like a well-kept reading room:
 
 ### Role reference (values live in `src/app.css`)
 
-| Token | Role | Light theme intent | Dark theme intent |
-|---|---|---|---|
-| `--bg` | Page canvas | Warm paper (`#faf9f7`) with grain | Near-black stack (`#121212`) |
-| `--surface` | Cards, modals, dialogs | Pure white | Elevated dark (`#1e1e1e`) |
-| `--input-bg` | Fields, dropzones | Off-white | Dark input (`#1a1a1a`) |
-| `--cover-bg` | ASCII cover backdrop | Warm paper tint | Near-black (`#0c0c0c`) |
-| `--text` | Primary ink | Near-black | Off-white |
-| `--text-muted` | Secondary, metadata | Mid gray | Mid-light gray |
-| `--text-faint` | Captions, hints, placeholders | Light gray | Dim gray |
-| `--border` | Hairline separators | Warm light gray | Dark gray (`#333`) |
-| `--border-soft` | Softer separators | Very light | Very dark |
-| `--accent` | Primary button fill | Near-black | Off-white (inverted) |
-| `--accent-text` | Text on accent | White | Near-black |
-| `--brand` | Library stamp, active states | Vermilion (`#b33a1f`) | Softened vermilion (`#e07856`) |
-| `--brand-soft` | Brand tint backgrounds | 8% vermilion | 14% vermilion |
-| `--success-*` | Positive feedback | Green trio | Green translucent trio |
-| `--error-*` | Destructive / validation | Red trio | Soft red translucent trio |
-| `--dot-ok` / `--dot-warn` | Status indicators | Green / amber | Green / amber (adjusted) |
-| `--focus-ring` | Focus halo | Subtle black alpha | Subtle |
-| `--shadow` / `--shadow-hover` | Elevation | Soft gray | Dark / soft white |
+| Token                         | Role                          | Light theme intent                | Dark theme intent              |
+| ----------------------------- | ----------------------------- | --------------------------------- | ------------------------------ |
+| `--bg`                        | Page canvas                   | Warm paper (`#faf9f7`) with grain | Near-black stack (`#121212`)   |
+| `--surface`                   | Cards, modals, dialogs        | Pure white                        | Elevated dark (`#1e1e1e`)      |
+| `--input-bg`                  | Fields, dropzones             | Off-white                         | Dark input (`#1a1a1a`)         |
+| `--cover-bg`                  | ASCII cover backdrop          | Warm paper tint                   | Near-black (`#0c0c0c`)         |
+| `--text`                      | Primary ink                   | Near-black                        | Off-white                      |
+| `--text-muted`                | Secondary, metadata           | Mid gray                          | Mid-light gray                 |
+| `--text-faint`                | Captions, hints, placeholders | Light gray                        | Dim gray                       |
+| `--border`                    | Hairline separators           | Warm light gray                   | Dark gray (`#333`)             |
+| `--border-soft`               | Softer separators             | Very light                        | Very dark                      |
+| `--accent`                    | Primary button fill           | Near-black                        | Off-white (inverted)           |
+| `--accent-text`               | Text on accent                | White                             | Near-black                     |
+| `--brand`                     | Library stamp, active states  | Vermilion (`#b33a1f`)             | Softened vermilion (`#e07856`) |
+| `--brand-soft`                | Brand tint backgrounds        | 8% vermilion                      | 14% vermilion                  |
+| `--success-*`                 | Positive feedback             | Green trio                        | Green translucent trio         |
+| `--error-*`                   | Destructive / validation      | Red trio                          | Soft red translucent trio      |
+| `--dot-ok` / `--dot-warn`     | Status indicators             | Green / amber                     | Green / amber (adjusted)       |
+| `--focus-ring`                | Focus halo                    | Subtle black alpha                | Subtle                         |
+| `--shadow` / `--shadow-hover` | Elevation                     | Soft gray                         | Dark / soft white              |
 
 ### Rules
 
@@ -108,19 +153,19 @@ should feel like a well-kept reading room:
 
 ### Scale (roles; exact rem values live in `app.css`)
 
-| Token | Role | Weight | Use |
-|---|---|---|---|
-| `--text-3xl` | Display hero | 400 serif | Landing hero, public library header |
-| `--text-2xl` | Display title | 400 serif | Page titles |
-| `--text-xl` | Display work title | 400 serif | Work titles in detail view |
-| `--text-lg` | Body large | 400 serif | Card titles, emphasized body |
-| `--text-base` | Body | 400 serif | Default body |
-| `--text-sm` | Body small | 400 serif | Secondary body |
-| `--text-xs` | Caption | 400 serif italic | Hints, captions |
-| mono `--text-base` | Code | 400 mono | ASCII preview, code |
-| mono `--text-sm` | Code small | 400 mono | Buttons, inputs, metadata |
-| mono `--text-xs` | Code tiny | 400 mono | Card metadata, footer, badges |
-| mono label | Label | 600 mono uppercase +0.05em | Form labels |
+| Token              | Role               | Weight                     | Use                                 |
+| ------------------ | ------------------ | -------------------------- | ----------------------------------- |
+| `--text-3xl`       | Display hero       | 400 serif                  | Landing hero, public library header |
+| `--text-2xl`       | Display title      | 400 serif                  | Page titles                         |
+| `--text-xl`        | Display work title | 400 serif                  | Work titles in detail view          |
+| `--text-lg`        | Body large         | 400 serif                  | Card titles, emphasized body        |
+| `--text-base`      | Body               | 400 serif                  | Default body                        |
+| `--text-sm`        | Body small         | 400 serif                  | Secondary body                      |
+| `--text-xs`        | Caption            | 400 serif italic           | Hints, captions                     |
+| mono `--text-base` | Code               | 400 mono                   | ASCII preview, code                 |
+| mono `--text-sm`   | Code small         | 400 mono                   | Buttons, inputs, metadata           |
+| mono `--text-xs`   | Code tiny          | 400 mono                   | Card metadata, footer, badges       |
+| mono label         | Label              | 600 mono uppercase +0.05em | Form labels                         |
 
 ### Rules
 
@@ -135,12 +180,12 @@ should feel like a well-kept reading room:
 
 ## 4. Radius & Shapes
 
-| Token | Value | Use |
-|---|---|---|
-| `--radius-sm` | 4px | Focus rings, tight chips |
-| `--radius-md` | 8px | Buttons, inputs, alerts, ASCII preview frames |
-| `--radius-lg` | 12px | Cards, modals, editor surfaces |
-| `--radius-full` | 999px | Pills, status dots, circular icon buttons |
+| Token           | Value | Use                                           |
+| --------------- | ----- | --------------------------------------------- |
+| `--radius-sm`   | 4px   | Focus rings, tight chips                      |
+| `--radius-md`   | 8px   | Buttons, inputs, alerts, ASCII preview frames |
+| `--radius-lg`   | 12px  | Cards, modals, editor surfaces                |
+| `--radius-full` | 999px | Pills, status dots, circular icon buttons     |
 
 - Do not invent radii outside this scale.
 - Cards use `lg`; buttons and inputs use `md`; filter pills and status dots
@@ -152,14 +197,14 @@ should feel like a well-kept reading room:
 
 ## 5. Spacing
 
-| Token | Value |
-|---|---|
+| Token       | Value   |
+| ----------- | ------- |
 | `--space-1` | 0.25rem |
-| `--space-2` | 0.5rem |
+| `--space-2` | 0.5rem  |
 | `--space-3` | 0.75rem |
-| `--space-4` | 1rem |
-| `--space-6` | 1.5rem |
-| `--space-8` | 2rem |
+| `--space-4` | 1rem    |
+| `--space-6` | 1.5rem  |
+| `--space-8` | 2rem    |
 
 Use the 4px base grid. Never use arbitrary pixel values for layout gaps.
 
@@ -177,12 +222,12 @@ Use the 4px base grid. Never use arbitrary pixel values for layout gaps.
 
 ## 6. Elevation & Depth
 
-| Level | Treatment | Use |
-|---|---|---|
-| Level 0 — Flat | No shadow, no border | Page background |
-| Level 1 — Hairline | 1px `--border` on `--surface` | Cards, inputs, alerts |
-| Level 2 — Inset | `--surface` fill against `--bg` + hairline | Modals, detail cards |
-| Level 3 — Hover | `--shadow-hover` | Hovering cards, opening modals |
+| Level              | Treatment                                  | Use                            |
+| ------------------ | ------------------------------------------ | ------------------------------ |
+| Level 0 — Flat     | No shadow, no border                       | Page background                |
+| Level 1 — Hairline | 1px `--border` on `--surface`              | Cards, inputs, alerts          |
+| Level 2 — Inset    | `--surface` fill against `--bg` + hairline | Modals, detail cards           |
+| Level 3 — Hover    | `--shadow-hover`                           | Hovering cards, opening modals |
 
 Hairline-first. Shadows reserved for hover and modal elevation only.
 Never add heavy drop shadows to resting cards.
@@ -197,6 +242,7 @@ in `src/app.css`; states are defined here.
 ### Navigation
 
 **`nav-bar`** — sticky top bar, hidden on `/` and `/auth/*`.
+
 - Background `color-mix(in srgb, var(--bg) 86%, transparent)`,
   `backdrop-filter: blur(12px)`, bottom hairline `--border`.
 - Left: serif wordmark (`▤ PaperShelf`).
@@ -206,6 +252,7 @@ in `src/app.css`; states are defined here.
 - **States:** default, scrolled, authenticated vs guest, mobile menu open.
 
 **`profile-menu`** — dropdown opened from the avatar.
+
 - `--surface`, radius `lg`, hairline border, shadow `--shadow-hover`.
 - Items: user library link (`@username` or "Set username"), settings,
   language toggle, theme toggle, sign out.
@@ -213,26 +260,31 @@ in `src/app.css`; states are defined here.
 - **States:** closed, open, signing out (disabled button).
 
 **`masthead-icon`** — circular/rounded icon button for search and toggles.
+
 - Transparent background, `--text-muted`, hairline border, radius `md`.
 - **States:** default, hover (brand border/text), focus-visible, active.
 
 ### Buttons
 
 **`button-primary`** — near-black (light) / off-white (dark) fill.
+
 - Background `--accent`, text `--accent-text`, mono `--text-sm`, radius `md`.
 - **States:** default, hover (`--accent-hover`), focus-visible, disabled
   (70% opacity), loading (spinner, no label change).
 
 **`button-secondary`** — ghost with hairline.
+
 - Transparent, text `--text`, border `1px solid --border`, radius `md`.
 - **States:** default, hover (border `--text-faint`), focus-visible, disabled.
 
 **`button-submit`** — full-width form CTA.
+
 - Background `--accent`, mono `--text-sm`, radius `md`, padding `0.8rem`.
 - **States:** default, hover (`--accent-hover` + 1px lift), focus-visible,
   disabled (70% opacity), loading (spinner).
 
 **`button-icon`** — circular icon control (theme/language toggles).
+
 - Transparent, text `--text`, radius `full`, padding `space-2`.
 - **States:** default, hover (surface tint), focus-visible, active (brand
   indicator optional).
@@ -243,8 +295,9 @@ in `src/app.css`; states are defined here.
 
 **`text-input`** — `--input-bg`, `1px solid --border`, mono `--text-base`,
 radius `md`, padding `0.7rem 0.9rem`.
+
 - **States:** default, focus (border `--text-faint` + `0 0 0 3px
-  --focus-ring`, background `--surface`), disabled (60% opacity), error
+--focus-ring`, background `--surface`), disabled (60% opacity), error
   (border `--error`).
 
 **`field-hint`** — italic serif caption, faint.
@@ -254,6 +307,7 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Alerts
 
 **`alert-success` / `alert-error`** — inline feedback bars.
+
 - Flex row with bold icon, mono `--text-sm`, radius `md`, padding
   `0.75rem 1rem`, theme-specific bg/border/text.
 - **States:** default, dismissed (removed from DOM), icon-only (compact).
@@ -261,6 +315,7 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Work Card
 
 **`work-card`** — the core surface.
+
 - Background `--surface`, `1px solid --border`, radius `lg`, padding `space-4`.
 - Cover cell: `--cover-bg`, radius `md`, fixed 2:3 aspect ratio, hosts the
   full-color ASCII art.
@@ -273,6 +328,7 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Work Detail Modal
 
 **`work-detail-modal`** — full work view.
+
 - `--surface`, radius `lg`, padding `space-6`, shadow `--shadow-hover`.
 - Layout: ASCII cover, serif title, mono metadata, serif `--text-base`
   description, actions in `button-primary` / `button-secondary`.
@@ -282,17 +338,20 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### ASCII Engine Surfaces
 
 **`ascii-editor`** — image → ASCII conversion workspace.
+
 - `--surface`, radius `lg`, padding `space-4`. Contains `image-uploader`,
   `ascii-preview`, and save/regenerate controls.
 - **States:** idle, image-loaded, processing (spinner overlay), error
   (decode/conversion failure), ready (save enabled).
 
 **`ascii-preview`** — render-only view.
+
 - `--cover-bg`, mono, radius `md`, padding `space-3`.
 - **States:** empty (placeholder message), rendering, rendered, too-large
   (clipped with warning).
 
 **`image-uploader`** — dropzone / file input.
+
 - `--input-bg`, dashed `--border`, mono `--text-sm`, radius `md`, padding
   `space-4`.
 - **States:** empty, drag-over (accent border), loading (file decode),
@@ -301,6 +360,7 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Type Filter
 
 **`type-filter`** — pill row for movies / series / anime / games / books.
+
 - Pills: transparent, `--text-muted`, mono `--text-xs`, radius `full`,
   padding `0.35rem 1rem`.
 - **States:** default, hover (text brightens), active (`--text` text +
@@ -310,12 +370,14 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Status Dots
 
 **`status-dot`** — 10px circle, radius `full`.
+
 - OK: `--dot-ok` green. Warning: `--dot-warn` amber. Error: `--error` red.
 - **States:** static, pulse (transient).
 
 ### Empty State
 
 **`empty-state`** — quiet placeholder.
+
 - `--surface`, muted mono `--text-sm`, radius `lg`, padding `space-8`.
 - Copy is mono; icon or ASCII glyph optional. Never loud or colorful.
 - **States:** default (no data), filtered (no results for filter).
@@ -323,6 +385,7 @@ radius `md`, padding `0.7rem 0.9rem`.
 ### Footer
 
 **`footer`** — shared across landing and public library (`/@username`).
+
 - `--surface` background with top hairline `--border`.
 - Grid: `2fr 1fr 1fr` on desktop, single column below 720px.
 - Logo: serif `--text-lg` weight 700. Tagline: serif `--text-sm`,
@@ -339,14 +402,14 @@ radius `md`, padding `0.7rem 0.9rem`.
 
 These apply everywhere unless a component entry overrides them explicitly.
 
-| State | Visual treatment | Notes |
-|---|---|---|
-| **Loading** | Skeleton shimmer or spinner, `--surface` background | Never block the whole page; localize to the region loading |
-| **Empty** | `empty-state` component, muted mono, `space-8` padding | Quiet, no loud color, no animated illustration |
-| **Error** | `alert-error` or inline `field-error`, mono, `--error` color | Always offer retry when the error is recoverable |
-| **Disabled** | 60–70% opacity, no interaction | Keep label legible; don't gray out to invisibility |
-| **Focus** | `:focus-visible` 2px `--text-faint` outline, offset 2px | Applies to all interactive elements |
-| **Hover** | `--shadow-hover` on cards, `--accent-hover` on primary buttons | No hover-only state may be the only affordance |
+| State        | Visual treatment                                               | Notes                                                      |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Loading**  | Skeleton shimmer or spinner, `--surface` background            | Never block the whole page; localize to the region loading |
+| **Empty**    | `empty-state` component, muted mono, `space-8` padding         | Quiet, no loud color, no animated illustration             |
+| **Error**    | `alert-error` or inline `field-error`, mono, `--error` color   | Always offer retry when the error is recoverable           |
+| **Disabled** | 60–70% opacity, no interaction                                 | Keep label legible; don't gray out to invisibility         |
+| **Focus**    | `:focus-visible` 2px `--text-faint` outline, offset 2px        | Applies to all interactive elements                        |
+| **Hover**    | `--shadow-hover` on cards, `--accent-hover` on primary buttons | No hover-only state may be the only affordance             |
 
 ---
 
@@ -410,25 +473,25 @@ The ASCII cover engine is PaperShelf's differentiator. Agents touching
 
 ### Parameters & Defaults
 
-| Parameter | Default | Range | Notes |
-|---|---|---|---|
-| `columns` | ~80 | 40–120 | ASCII grid width; higher = more detail, more HTML |
-| `charset` | `default` | 6 presets | See charsets table below |
-| `contrast` | 1 | 0.5–2.0 | <1 flatter, >1 more separation |
-| `inverted` | false | bool | Flips color channels, not luminance |
-| `colorLevels` | 16 | 2–256 | 16 = 4096 colors, good fidelity/compression balance |
-| `charAspect` | 0.5 | 0.45–0.55 | Compensates mono char height |
+| Parameter     | Default   | Range     | Notes                                               |
+| ------------- | --------- | --------- | --------------------------------------------------- |
+| `columns`     | ~80       | 40–120    | ASCII grid width; higher = more detail, more HTML   |
+| `charset`     | `default` | 6 presets | See charsets table below                            |
+| `contrast`    | 1         | 0.5–2.0   | <1 flatter, >1 more separation                      |
+| `inverted`    | false     | bool      | Flips color channels, not luminance                 |
+| `colorLevels` | 16        | 2–256     | 16 = 4096 colors, good fidelity/compression balance |
+| `charAspect`  | 0.5       | 0.45–0.55 | Compensates mono char height                        |
 
 ### Charsets
 
-| Name | Ramp (dark → light) | Visual character | Recommended use |
-|---|---|---|---|
-| `default` | `@%#*+=-:·` | Balanced, classic ASCII | **Default for all covers** |
-| `detailed` | `@%B#M*+=;:·` | High-fidelity, dense | Large detail views, hero covers |
-| `blocks` | `█▓▒░` | Terminal-crude, chunky | Retro or technical aesthetic |
-| `binary` | `10` | Binary code | Easter eggs, special works |
-| `minimal` | `@·` | Ultra-clean, low detail | Minimalist covers, small cards |
-| `solid` | `█` | Single block | Silhouettes, abstract covers |
+| Name       | Ramp (dark → light) | Visual character        | Recommended use                 |
+| ---------- | ------------------- | ----------------------- | ------------------------------- |
+| `default`  | `@%#*+=-:·`         | Balanced, classic ASCII | **Default for all covers**      |
+| `detailed` | `@%B#M*+=;:·`       | High-fidelity, dense    | Large detail views, hero covers |
+| `blocks`   | `█▓▒░`              | Terminal-crude, chunky  | Retro or technical aesthetic    |
+| `binary`   | `10`                | Binary code             | Easter eggs, special works      |
+| `minimal`  | `@·`                | Ultra-clean, low detail | Minimalist covers, small cards  |
+| `solid`    | `█`                 | Single block            | Silhouettes, abstract covers    |
 
 **Rule:** use `default` unless the work's content explicitly calls for
 another aesthetic. Never mix charsets within a single cover.

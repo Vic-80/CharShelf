@@ -233,7 +233,9 @@
 				<a href={resolve('/add')} class="footer-link">{translate('landing.footer.addWork')}</a>
 				<a href={resolve('/settings')} class="footer-link">{translate('nav.auth.settings')}</a>
 			{:else}
-				<a href={resolve('/auth/signup')} class="footer-link">{translate('landing.footer.createAccount')}</a>
+				<a href={resolve('/auth/signup')} class="footer-link"
+					>{translate('landing.footer.createAccount')}</a
+				>
 				<a href={resolve('/auth/login')} class="footer-link">{translate('landing.footer.login')}</a>
 			{/if}
 		</div>

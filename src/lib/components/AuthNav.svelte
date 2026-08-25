@@ -162,13 +162,9 @@
 				</a>
 			{/if}
 
-			<a
-				href={resolve('/settings')}
-				class="profile-menu-item"
-				onclick={closeMenu}
-				role="menuitem"
-			>
-				<span aria-hidden="true">⚙</span> {translate('nav.auth.settings')}
+			<a href={resolve('/settings')} class="profile-menu-item" onclick={closeMenu} role="menuitem">
+				<span aria-hidden="true">⚙</span>
+				{translate('nav.auth.settings')}
 			</a>
 
 			<div class="profile-menu-row">
