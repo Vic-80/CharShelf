@@ -94,7 +94,7 @@
 </script>
 
 <svelte:head>
-	<title>@{data.profile.username} — PaperShelf</title>
+	<title>@{data.profile.username} — CharShelf</title>
 </svelte:head>
 
 <main class="shelf">
@@ -217,7 +217,7 @@
 <footer class="landing-footer">
 	<div class="footer-grid">
 		<div class="footer-col">
-			<span class="footer-logo">PaperShelf</span>
+			<span class="footer-logo">CharShelf</span>
 			<p class="footer-tag">{translate('landing.footer.tagline')}</p>
 		</div>
 		<div class="footer-col">

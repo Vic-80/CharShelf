@@ -23,7 +23,7 @@
 			<span class="auth-header-toggle">
 				<LanguageToggle />
 			</span>
-			<a href={resolve('/')} class="auth-logo">PaperShelf</a>
+			<a href={resolve('/')} class="auth-logo">CharShelf</a>
 		</header>
 
 		{@render children()}

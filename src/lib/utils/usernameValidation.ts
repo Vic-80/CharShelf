@@ -20,7 +20,7 @@ export interface UsernameAvailabilityResult {
 }
 
 /**
- * Validates a username against PaperShelf rules:
+ * Validates a username against CharShelf rules:
  * 3-30 chars, lowercase alphanumeric + underscores/hyphens,
  * must start with a letter or number.
  */

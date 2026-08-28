@@ -1,4 +1,4 @@
-# Project Constitution — PaperShelf
+# Project Constitution — CharShelf
 
 > Non-negotiable principles, tailored to a low-risk personal project.
 > Date: 2026-08-18 · Owner: Vic-80

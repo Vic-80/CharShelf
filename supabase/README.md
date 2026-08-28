@@ -1,7 +1,7 @@
 # Supabase Database Schema
 
 This directory contains the SQL migrations and local development config for
-PaperShelf's database.
+CharShelf's database.
 
 ## Structure
 
@@ -48,7 +48,7 @@ Library items. Each belongs to one user.
 
 ## Local Development
 
-PaperShelf uses the Supabase CLI + Docker to run a full local stack. The local
+CharShelf uses the Supabase CLI + Docker to run a full local stack. The local
 database is completely isolated from the production Supabase project, so you
 can safely test schema changes and new features.
 

@@ -23,7 +23,7 @@
 </script>
 
 <svelte:head>
-	<title>{title} — PaperShelf</title>
+	<title>{title} — CharShelf</title>
 </svelte:head>
 
 <main class="error-page">

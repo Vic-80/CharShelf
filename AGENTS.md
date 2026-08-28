@@ -1,4 +1,4 @@
-# PaperShelf — Agent Instructions
+# CharShelf — Agent Instructions
 
 ## Project Overview
 
