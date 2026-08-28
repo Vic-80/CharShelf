@@ -46,7 +46,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.work.title} — PaperShelf</title>
+	<title>{data.work.title} — CharShelf</title>
 </svelte:head>
 
 <main class="work-detail">

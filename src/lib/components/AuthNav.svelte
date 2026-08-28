@@ -100,13 +100,13 @@
 <nav
 	class="masthead"
 	class:scrolled
-	aria-label="PaperShelf"
+	aria-label="CharShelf"
 	use:clickOutside={() => (profileMenuOpen = false)}
 >
 	<div class="masthead-inner">
 		<a href={resolve('/')} class="masthead-brand" onclick={closeMenu}>
 			<span class="brand-mark" aria-hidden="true">▤</span>
-			<span>PaperShelf</span>
+			<span>CharShelf</span>
 		</a>
 
 		<div class="masthead-actions">

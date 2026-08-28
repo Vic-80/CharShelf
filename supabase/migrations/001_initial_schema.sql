@@ -1,9 +1,9 @@
 -- ============================================
--- PAPER SHELF: INITIAL DATABASE SCHEMA
+-- CHAR SHELF: INITIAL DATABASE SCHEMA
 -- Migration: 001_initial_schema.sql
 -- Date: 2026-08-10
 -- ============================================
--- This migration creates the core tables for PaperShelf:
+-- This migration creates the core tables for CharShelf:
 -- 1. profiles - Public user profiles linked to Supabase Auth
 -- 2. works - Library items (movies, series, anime, games, books)
 -- 3. Indexes for search and sort operations
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-COMMENT ON TABLE profiles IS 'Public user profiles for PaperShelf. Each user has exactly one public library.';
+COMMENT ON TABLE profiles IS 'Public user profiles for CharShelf. Each user has exactly one public library.';
 COMMENT ON COLUMN profiles.id IS 'Links to auth.users(id). Cascades on user deletion.';
 COMMENT ON COLUMN profiles.username IS 'Unique handle for public URLs. Format: /@username. Lowercase alphanumeric, underscores, hyphens. 3-30 chars.';
 
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS works (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-COMMENT ON TABLE works IS 'Core library items for PaperShelf. Stores all media types with ASCII art covers.';
+COMMENT ON TABLE works IS 'Core library items for CharShelf. Stores all media types with ASCII art covers.';
 COMMENT ON COLUMN works.id IS 'Auto-generated UUID primary key.';
 COMMENT ON COLUMN works.user_id IS 'Owner of this work. Cascades on profile deletion.';
 COMMENT ON COLUMN works.title IS 'Title of the movie/series/anime/game/book.';

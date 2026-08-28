@@ -2,7 +2,7 @@ import type { Dictionary } from '../types';
 
 export const en: Dictionary = {
 	app: {
-		name: 'PaperShelf',
+		name: 'CharShelf',
 		tagline: 'A minimalist personal library.'
 	},
 	language: {
@@ -33,7 +33,7 @@ export const en: Dictionary = {
 
 	landing: {
 		meta: {
-			title: 'PaperShelf — Your personal library'
+			title: 'CharShelf — Your personal library'
 		},
 		nav: {
 			features: 'Features',
@@ -95,7 +95,7 @@ export const en: Dictionary = {
 			addWork: 'Add work',
 			createAccount: 'Create account',
 			login: 'Log in',
-			rights: '© 2026 PaperShelf.'
+			rights: '© 2026 CharShelf.'
 		}
 	},
 
@@ -149,7 +149,7 @@ export const en: Dictionary = {
 			unexpected: 'An unexpected error occurred. Please try again.'
 		},
 		login: {
-			metaTitle: 'Log in — PaperShelf',
+			metaTitle: 'Log in — CharShelf',
 			title: 'Log in',
 			subtitle: 'Welcome back to your library.',
 			submit: 'Log in',
@@ -165,7 +165,7 @@ export const en: Dictionary = {
 			}
 		},
 		signup: {
-			metaTitle: 'Create account — PaperShelf',
+			metaTitle: 'Create account — CharShelf',
 			title: 'Create account',
 			subtitle: 'Start your minimalist personal library.',
 			submit: 'Create account',
@@ -182,7 +182,7 @@ export const en: Dictionary = {
 			}
 		},
 		username: {
-			metaTitle: 'Choose your username — PaperShelf',
+			metaTitle: 'Choose your username — CharShelf',
 			title: 'Choose your username',
 			subtitleStart: 'This will be your public identifier:',
 			placeholder: 'username',
@@ -279,14 +279,14 @@ export const en: Dictionary = {
 		}
 	},
 	addWork: {
-		metaTitle: 'Add work — PaperShelf',
+		metaTitle: 'Add work — CharShelf',
 		title: 'Add work',
 		subtitle: 'Add a new work to your personal library.',
 		submit: 'Add work',
 		success: 'Work added successfully!'
 	},
 	editWork: {
-		metaTitle: 'Edit: {title} — PaperShelf',
+		metaTitle: 'Edit: {title} — CharShelf',
 		title: 'Edit work',
 		subtitle: 'Modify the details of your work.',
 		submit: 'Save changes',
@@ -333,7 +333,7 @@ export const en: Dictionary = {
 	},
 
 	settings: {
-		metaTitle: 'Settings — PaperShelf',
+		metaTitle: 'Settings — CharShelf',
 		title: 'Settings',
 		subtitle: 'Manage your account, security, and privacy.',
 		sections: {

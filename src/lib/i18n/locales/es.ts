@@ -2,7 +2,7 @@ import type { Dictionary } from '../types';
 
 export const es: Dictionary = {
 	app: {
-		name: 'PaperShelf',
+		name: 'CharShelf',
 		tagline: 'Una biblioteca personal minimalista.'
 	},
 	language: {
@@ -33,7 +33,7 @@ export const es: Dictionary = {
 
 	landing: {
 		meta: {
-			title: 'PaperShelf — Tu biblioteca personal'
+			title: 'CharShelf — Tu biblioteca personal'
 		},
 		nav: {
 			features: 'Características',
@@ -95,7 +95,7 @@ export const es: Dictionary = {
 			addWork: 'Agregar obra',
 			createAccount: 'Crear cuenta',
 			login: 'Iniciar sesión',
-			rights: '© 2026 PaperShelf.'
+			rights: '© 2026 CharShelf.'
 		}
 	},
 
@@ -149,7 +149,7 @@ export const es: Dictionary = {
 			unexpected: 'Ocurrió un error inesperado. Intenta de nuevo.'
 		},
 		login: {
-			metaTitle: 'Iniciar sesión — PaperShelf',
+			metaTitle: 'Iniciar sesión — CharShelf',
 			title: 'Iniciar sesión',
 			subtitle: 'Bienvenido de vuelta a tu biblioteca.',
 			submit: 'Iniciar sesión',
@@ -166,7 +166,7 @@ export const es: Dictionary = {
 			}
 		},
 		signup: {
-			metaTitle: 'Crear cuenta — PaperShelf',
+			metaTitle: 'Crear cuenta — CharShelf',
 			title: 'Crear cuenta',
 			subtitle: 'Comienza tu biblioteca personal minimalista.',
 			submit: 'Crear cuenta',
@@ -183,7 +183,7 @@ export const es: Dictionary = {
 			}
 		},
 		username: {
-			metaTitle: 'Elige tu username — PaperShelf',
+			metaTitle: 'Elige tu username — CharShelf',
 			title: 'Elige tu username',
 			subtitleStart: 'Este será tu identificador público:',
 			placeholder: 'username',
@@ -280,14 +280,14 @@ export const es: Dictionary = {
 		}
 	},
 	addWork: {
-		metaTitle: 'Agregar obra — PaperShelf',
+		metaTitle: 'Agregar obra — CharShelf',
 		title: 'Agregar obra',
 		subtitle: 'Añade una nueva obra a tu biblioteca personal.',
 		submit: 'Agregar obra',
 		success: '¡Obra agregada exitosamente!'
 	},
 	editWork: {
-		metaTitle: 'Editar: {title} — PaperShelf',
+		metaTitle: 'Editar: {title} — CharShelf',
 		title: 'Editar obra',
 		subtitle: 'Modifica los detalles de tu obra.',
 		submit: 'Guardar cambios',
@@ -334,7 +334,7 @@ export const es: Dictionary = {
 	},
 
 	settings: {
-		metaTitle: 'Ajustes — PaperShelf',
+		metaTitle: 'Ajustes — CharShelf',
 		title: 'Ajustes',
 		subtitle: 'Administra tu cuenta, seguridad y privacidad.',
 		sections: {

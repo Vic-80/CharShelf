@@ -1,5 +1,5 @@
 /**
- * Database types for PaperShelf.
+ * Database types for CharShelf.
  * These match the schema defined in supabase/migrations/001_initial_schema.sql
  *
  * In the future, we can auto-generate these with:

@@ -1,6 +1,6 @@
-# Contributing to PaperShelf
+# Contributing to CharShelf
 
-Thanks for wanting to contribute to PaperShelf! This is a personal, MIT-licensed
+Thanks for wanting to contribute to CharShelf! This is a personal, MIT-licensed
 project maintained in spare time, so contributions of any kind are genuinely
 appreciated.
 

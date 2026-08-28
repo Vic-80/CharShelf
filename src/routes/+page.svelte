@@ -25,7 +25,7 @@
 
 <!-- ============ NAV ============ -->
 <header class="landing-nav">
-	<a href={resolve('/')} class="nav-logo">PaperShelf</a>
+	<a href={resolve('/')} class="nav-logo">CharShelf</a>
 	<nav class="nav-links">
 		<a href="#features" class="nav-link">{translate('landing.nav.features')}</a>
 		<a href="#how-it-works" class="nav-link">{translate('landing.nav.howItWorks')}</a>
@@ -153,7 +153,7 @@
 <footer class="landing-footer">
 	<div class="footer-grid">
 		<div class="footer-col">
-			<span class="footer-logo">PaperShelf</span>
+			<span class="footer-logo">CharShelf</span>
 			<p class="footer-tag">{translate('landing.footer.tagline')}</p>
 		</div>
 		<div class="footer-col">

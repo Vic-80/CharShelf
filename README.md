@@ -1,12 +1,12 @@
-# 📚 PaperShelf
+# 📚 CharShelf
 
-**PaperShelf** is a minimalist personal library for movies, series, anime, games, and books with full-color ASCII art covers.
+**CharShelf** is a minimalist personal library for movies, series, anime, games, and books with full-color ASCII art covers.
 
 > **Live:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
 
 ## 🚀 Quick Start (run locally)
 
-Get PaperShelf running on your machine in a few minutes using a local
+Get CharShelf running on your machine in a few minutes using a local
 Supabase instance. No Supabase cloud account or production credentials
 required.
 
@@ -184,7 +184,7 @@ For more details, see [supabase/README.md](./supabase/README.md).
 
 ## 🔐 Security
 
-PaperShelf uses Supabase **Row Level Security (RLS)**:
+CharShelf uses Supabase **Row Level Security (RLS)**:
 
 - Libraries are **public** (anyone can view them at `/@username`)
 - Only the **owner** can add, edit, or delete their works
@@ -193,7 +193,7 @@ PaperShelf uses Supabase **Row Level Security (RLS)**:
 
 ## 🚀 Deploy
 
-PaperShelf deploys automatically to [Cloudflare Pages](https://pages.cloudflare.com/).
+CharShelf deploys automatically to [Cloudflare Pages](https://pages.cloudflare.com/).
 
 - **Every push to `main`** → production deploy
 - **Every push to another branch** → temporary preview deployment
@@ -223,7 +223,7 @@ The following variables must be configured in Cloudflare Pages → Settings → 
 
 ## 🔐 Authentication
 
-PaperShelf uses Supabase Auth with email and password.
+CharShelf uses Supabase Auth with email and password.
 
 ### Signup flow:
 
@@ -248,7 +248,7 @@ PaperShelf uses Supabase Auth with email and password.
 
 ## 🔄 Full CRUD Cycle
 
-PaperShelf implements complete operations on works:
+CharShelf implements complete operations on works:
 
 | Operation  | Route              | Access             | Description                    |
 | ---------- | ------------------ | ------------------ | ------------------------------ |
@@ -266,7 +266,7 @@ PaperShelf implements complete operations on works:
 
 ## 🎨 ASCII Art Engine
 
-PaperShelf converts cover images into full-color ASCII art, **100% in the browser**.
+CharShelf converts cover images into full-color ASCII art, **100% in the browser**.
 
 ### Principles:
 

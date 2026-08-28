@@ -2,7 +2,7 @@
 
 ## Name
 
-PaperShelf
+CharShelf
 
 ## Summary
 
