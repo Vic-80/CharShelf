@@ -8,23 +8,20 @@
 
 	let email = $state('');
 	let password = $state('');
-	let confirmPassword = $state('');
-
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let successMessage = $state('');
 	let fieldErrors = $state<{
 		email?: string;
 		password?: string;
-		confirmPassword?: string;
 	}>({});
 	let translate = $state<(key: string) => string>(get(t));
+	let showPassword = $state(false);
 
 	onMount(() => {
 		const unsubscribe = t.subscribe((value) => {
 			translate = value;
 		});
-
 		return unsubscribe;
 	});
 
@@ -44,30 +41,20 @@
 		return null;
 	}
 
-	function validateConfirmPassword(value: string): string | null {
-		if (!value) return 'auth.validation.confirmPasswordRequired';
-		if (value !== password) return 'auth.validation.confirmPasswordMismatch';
-		return null;
-	}
-
 	function validateForm(): boolean {
 		fieldErrors = {
 			email: validateEmail(email) ?? undefined,
-			password: validatePassword(password) ?? undefined,
-			confirmPassword: validateConfirmPassword(confirmPassword) ?? undefined
+			password: validatePassword(password) ?? undefined
 		};
-		return !fieldErrors.email && !fieldErrors.password && !fieldErrors.confirmPassword;
+		return !fieldErrors.email && !fieldErrors.password;
 	}
 
 	async function handleSignup(event: Event) {
 		event.preventDefault();
 		errorMessage = '';
 		successMessage = '';
-
 		if (!validateForm()) return;
-
 		isLoading = true;
-
 		try {
 			const origin = typeof window !== 'undefined' ? window.location.origin : '';
 			const { data, error } = await supabase.auth.signUp({
@@ -77,7 +64,6 @@
 					emailRedirectTo: `${origin}/auth/callback`
 				}
 			});
-
 			if (error) {
 				if (error.message.includes('already registered')) {
 					errorMessage = 'auth.signup.errors.alreadyRegistered';
@@ -88,13 +74,11 @@
 				}
 				return;
 			}
-
 			if (data?.user) {
 				if (data.user.identities?.length === 0) {
 					errorMessage = 'auth.signup.errors.otherProvider';
 					return;
 				}
-
 				if (data.user.email_confirmed_at) {
 					successMessage = 'auth.signup.successRedirect';
 					setTimeout(() => goto(resolve('/auth/login')), 1500);
@@ -113,39 +97,29 @@
 	function handleEmailBlur() {
 		if (email) fieldErrors.email = validateEmail(email) ?? undefined;
 	}
-
 	function handlePasswordBlur() {
 		if (password) fieldErrors.password = validatePassword(password) ?? undefined;
-	}
-
-	function handleConfirmBlur() {
-		if (confirmPassword)
-			fieldErrors.confirmPassword = validateConfirmPassword(confirmPassword) ?? undefined;
 	}
 </script>
 
 <svelte:head>
 	<title>{translate('auth.signup.metaTitle')}</title>
 </svelte:head>
-
 <div class="signup-content">
 	<h1 class="page-title">{translate('auth.signup.title')}</h1>
 	<p class="page-subtitle">{translate('auth.signup.subtitle')}</p>
-
 	{#if successMessage}
 		<div class="alert alert-success" role="alert">
 			<span class="alert-icon">✓</span>
 			<span>{translate(successMessage)}</span>
 		</div>
 	{/if}
-
 	{#if errorMessage}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
 			<span>{translate(errorMessage)}</span>
 		</div>
 	{/if}
-
 	<form onsubmit={handleSignup} class="stack-form" novalidate>
 		<div class="form-group">
 			<label for="email" class="form-label">{translate('auth.common.email')}</label>
@@ -166,50 +140,78 @@
 				<span class="field-error">{translate(fieldErrors.email)}</span>
 			{/if}
 		</div>
-
 		<div class="form-group">
 			<label for="password" class="form-label">{translate('auth.common.password')}</label>
-			<input
-				type="password"
-				id="password"
-				name="password"
-				bind:value={password}
-				onblur={handlePasswordBlur}
-				class="form-input"
-				class:input-error={fieldErrors.password}
-				placeholder={translate('auth.common.passwordPlaceholder')}
-				autocomplete="new-password"
-				required
-				disabled={isLoading}
-			/>
+			<div class="password-wrapper">
+				<input
+					type={showPassword ? 'text' : 'password'}
+					id="password"
+					name="password"
+					bind:value={password}
+					onblur={handlePasswordBlur}
+					class="form-input"
+					class:input-error={fieldErrors.password}
+					placeholder={translate('auth.common.passwordPlaceholder')}
+					autocomplete="new-password"
+					required
+					disabled={isLoading}
+				/>
+				<button
+					type="button"
+					class="password-toggle"
+					onclick={() => (showPassword = !showPassword)}
+					aria-label={showPassword
+						? translate('auth.common.hidePassword')
+						: translate('auth.common.showPassword')}
+					disabled={isLoading}
+					tabindex="-1"
+				>
+					{#if showPassword}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="1.2em"
+							height="1.2em"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M2 10s3.5 4 10 4s10-4 10-4M4 11.645L2 14m20 0l-1.996-2.352M8.914 13.68L8 16.5m7.063-2.812L16 16.5"
+							/>
+						</svg>
+					{:else}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="1.2em"
+							height="1.2em"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<g
+								fill="none"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+							>
+								<path
+									d="M21.257 10.962c.474.62.474 1.457 0 2.076C19.764 14.987 16.182 19 12 19s-7.764-4.013-9.257-5.962a1.69 1.69 0 0 1 0-2.076C4.236 9.013 7.818 5 12 5s7.764 4.013 9.257 5.962"
+								/>
+								<circle cx="12" cy="12" r="3" />
+							</g>
+						</svg>
+					{/if}
+				</button>
+			</div>
 			{#if fieldErrors.password}
 				<span class="field-error">{translate(fieldErrors.password)}</span>
 			{/if}
 			<span class="field-hint">{translate('auth.signup.passwordHint')}</span>
 		</div>
-
-		<div class="form-group">
-			<label for="confirmPassword" class="form-label">
-				{translate('auth.common.confirmPassword')}
-			</label>
-			<input
-				type="password"
-				id="confirmPassword"
-				name="confirmPassword"
-				bind:value={confirmPassword}
-				onblur={handleConfirmBlur}
-				class="form-input"
-				class:input-error={fieldErrors.confirmPassword}
-				placeholder={translate('auth.common.passwordPlaceholder')}
-				autocomplete="new-password"
-				required
-				disabled={isLoading}
-			/>
-			{#if fieldErrors.confirmPassword}
-				<span class="field-error">{translate(fieldErrors.confirmPassword)}</span>
-			{/if}
-		</div>
-
 		<button type="submit" class="btn-submit" disabled={isLoading}>
 			{#if isLoading}
 				<span class="btn-loading"
@@ -220,7 +222,6 @@
 			{/if}
 		</button>
 	</form>
-
 	<div class="auth-switch">
 		<p>
 			{translate('auth.signup.switchText')}
@@ -239,7 +240,6 @@
 		color: var(--text);
 		margin: 0 0 0.5rem;
 	}
-
 	.page-subtitle {
 		font-family: var(--font-body);
 		font-size: 0.9rem;
@@ -248,10 +248,39 @@
 		margin: 0 0 1.5rem;
 		font-weight: 300;
 	}
-
 	.stack-form {
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
+	}
+	.password-wrapper {
+		position: relative;
+	}
+	.password-wrapper .form-input {
+		width: 100%;
+		padding-right: 3rem;
+	}
+	.password-toggle {
+		position: absolute;
+		top: 50%;
+		right: 0.75rem;
+		transform: translateY(-50%);
+		background: transparent;
+		border: none;
+		padding: 0.25rem;
+		cursor: pointer;
+		color: var(--text-muted);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		transition: color 0.2s var(--ease-smooth);
+		line-height: 1;
+	}
+	.password-toggle:hover:not(:disabled) {
+		color: var(--brand);
+	}
+	.password-toggle:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 </style>
