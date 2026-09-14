@@ -3,53 +3,18 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import WorkDetailModal from '$lib/components/WorkDetailModal.svelte';
-	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
-	import { applyFilters, sortWorks } from '$lib/utils/search';
-	import type { SortKey } from '$lib/utils/search';
 	import { t } from '$lib/i18n';
+	import { ShelfFilters } from '$lib/shelf/filters.svelte';
+	import WorkDetailModal from '$lib/components/WorkDetailModal.svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
 	import ShelfHeader from '$lib/components/shelf/ShelfHeader.svelte';
 	import ShelfToolbar from '$lib/components/shelf/ShelfToolbar.svelte';
-	import EmptyState from '$lib/components/shelf/EmptyState.svelte';
 	import WorksGrid from '$lib/components/shelf/WorksGrid.svelte';
-	import SiteFooter from '$lib/components/SiteFooter.svelte';
+	import EmptyState from '$lib/components/shelf/EmptyState.svelte';
 
-	let searchQuery = $state('');
-	let typeFilter = $state<TypeFilterValue>('all');
-	let sortKey = $state<SortKey>('added');
+	let { data }: { data: PageData } = $props();
 
-	let { data } = $props<{ data: PageData }>();
-
-	let filteredWorks = $derived(applyFilters(data.works, { query: searchQuery, type: typeFilter }));
-	let visibleWorks = $derived(sortWorks(filteredWorks, sortKey));
-	let isFiltering = $derived(searchQuery.trim() !== '' || typeFilter !== 'all');
-	let showFeatured = $derived(!isFiltering && visibleWorks.length > 1);
-
-	let stats = $derived.by(() => {
-		const counts = { movie: 0, series: 0, anime: 0, game: 0, book: 0 };
-
-		for (const work of data.works) {
-			switch (work.type) {
-				case 'movie':
-					counts.movie += 1;
-					break;
-				case 'series':
-					counts.series += 1;
-					break;
-				case 'anime':
-					counts.anime += 1;
-					break;
-				case 'game':
-					counts.game += 1;
-					break;
-				case 'book':
-					counts.book += 1;
-					break;
-			}
-		}
-
-		return counts;
-	});
+	let filters = new ShelfFilters(() => data.works);
 
 	let activeWorkId = $derived(page.url.searchParams.get('work'));
 	let activeWork = $derived(
@@ -79,17 +44,17 @@
 
 <main class="shelf">
 	<ShelfHeader
-		bind:typeFilter
+		bind:typeFilter={filters.typeFilter}
 		username={data.profile.username}
 		worksCount={data.works.length}
-		filteredCount={filteredWorks.length}
-		{stats}
-		{isFiltering}
+		filteredCount={filters.filteredWorks.length}
+		stats={filters.stats}
+		isFiltering={filters.isFiltering}
 		isOwner={data.isOwner}
 	/>
 
 	{#if data.works.length > 0}
-		<ShelfToolbar bind:searchQuery bind:sortKey />
+		<ShelfToolbar bind:searchQuery={filters.searchQuery} bind:sortKey={filters.sortKey} />
 	{/if}
 
 	{#if data.works.length === 0}
@@ -101,10 +66,14 @@
 				<a class="empty-cta" href={resolve('/add')}>{$t('nav.auth.addWork')}</a>
 			{/if}
 		</EmptyState>
-	{:else if filteredWorks.length === 0}
+	{:else if filters.filteredWorks.length === 0}
 		<EmptyState icon="⌕" title={$t('library.noResults')} />
 	{:else}
-		<WorksGrid works={visibleWorks} {showFeatured} onOpen={openModal} />
+		<WorksGrid
+			works={filters.visibleWorks}
+			showFeatured={filters.showFeatured}
+			onOpen={openModal}
+		/>
 	{/if}
 </main>
 
