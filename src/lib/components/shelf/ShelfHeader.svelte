@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
 	import type { WorkType } from '$lib/types/database';
-	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
+	import type { TypeFilterValue } from '$lib/shelf/types';
 
 	interface Props {
 		username: string;

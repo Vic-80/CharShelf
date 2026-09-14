@@ -1,7 +1,7 @@
 import { applyFilters, sortWorks } from '$lib/utils/search';
 import type { LibraryWork, SortKey } from '$lib/utils/search';
 import type { WorkType } from '$lib/types/database';
-import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
+import type { TypeFilterValue } from '$lib/shelf/types';
 
 /**
  * Reactive filter/sort state for a user's public shelf.
