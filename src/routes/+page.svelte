@@ -5,6 +5,7 @@
 	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
+	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	let { data } = $props<{ data: PageData }>();
 
@@ -149,39 +150,7 @@
 	</div>
 </section>
 
-<!-- ============ FOOTER ============ -->
-<footer class="landing-footer">
-	<div class="footer-grid">
-		<div class="footer-col">
-			<span class="footer-logo">CharShelf</span>
-			<p class="footer-tag">{translate('landing.footer.tagline')}</p>
-		</div>
-		<div class="footer-col">
-			<span class="footer-heading">{translate('landing.footer.product')}</span>
-			<a href="#features" class="footer-link">{translate('landing.footer.features')}</a>
-			<a href="#how-it-works" class="footer-link">{translate('landing.footer.howItWorks')}</a>
-		</div>
-		<div class="footer-col">
-			<span class="footer-heading">{translate('landing.footer.account')}</span>
-			{#if data.user}
-				<a href={resolve('/@[username]', { username: data.username ?? '' })} class="footer-link">
-					{translate('landing.footer.myLibrary')}
-				</a>
-				<a href={resolve('/add')} class="footer-link">{translate('landing.footer.addWork')}</a>
-			{:else}
-				<a href={resolve('/auth/signup')} class="footer-link">
-					{translate('landing.footer.createAccount')}
-				</a>
-				<a href={resolve('/auth/login')} class="footer-link">
-					{translate('landing.footer.login')}
-				</a>
-			{/if}
-		</div>
-	</div>
-	<div class="footer-bottom">
-		<span>{translate('landing.footer.rights')}</span>
-	</div>
-</footer>
+<SiteFooter variant="landing" username={data.username ?? ''} isLoggedIn={!!data.user} />
 
 <style>
 	/* ---------- NAV ---------- */
@@ -448,78 +417,6 @@
 		margin-bottom: 0.75rem;
 	}
 
-	/* ---------- FOOTER ---------- */
-	.landing-footer {
-		border-top: 1px solid var(--border);
-		background: var(--surface);
-	}
-
-	.footer-grid {
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: 2.5rem 1.5rem;
-		display: grid;
-		grid-template-columns: 2fr 1fr 1fr;
-		gap: 2rem;
-	}
-
-	.footer-logo {
-		font-family: var(--font-serif);
-		font-size: 1.1rem;
-		font-weight: 700;
-		color: var(--text);
-	}
-
-	.footer-tag {
-		font-family: var(--font-serif);
-		font-size: 0.85rem;
-		color: var(--text-muted);
-		margin: 0.5rem 0 0;
-		max-width: 280px;
-	}
-
-	.footer-heading {
-		display: block;
-		font-family: var(--font-body);
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		color: var(--text-faint);
-		margin-bottom: 0.75rem;
-		font-weight: 500;
-	}
-
-	.footer-col {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		align-items: flex-start;
-	}
-
-	.footer-link {
-		font-family: var(--font-body);
-		font-size: 0.8rem;
-		color: var(--text-muted);
-		text-decoration: none;
-		transition: color 0.3s var(--ease-smooth);
-	}
-
-	.footer-link:hover {
-		color: var(--brand);
-	}
-
-	.footer-bottom {
-		display: flex;
-		justify-content: center;
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: 1rem 1.5rem;
-		border-top: 1px solid var(--border-soft);
-		font-family: var(--font-body);
-		font-size: 0.7rem;
-		color: var(--text-faint);
-	}
-
 	@media (max-width: 720px) {
 		.nav-links {
 			display: none;
@@ -527,10 +424,6 @@
 
 		.hero-title {
 			font-size: clamp(2rem, 4.5vw, 3.25rem);
-		}
-
-		.footer-grid {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>
