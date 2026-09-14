@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 
 	type Variant = 'landing' | 'profile';
@@ -19,17 +17,6 @@
 
 	let { variant, username = '', isLoggedIn = false, isOwner = false }: Props = $props();
 
-	// TODO(A2): replace with useT() helper once available.
-	let translate = $state<(key: string) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
-
 	let profileHref = $derived(resolve('/@[username]', { username }));
 </script>
 
@@ -37,40 +24,40 @@
 	<div class="footer-grid">
 		<div class="footer-col">
 			<span class="footer-logo">CharShelf</span>
-			<p class="footer-tag">{translate('landing.footer.tagline')}</p>
+			<p class="footer-tag">{$t('landing.footer.tagline')}</p>
 		</div>
 
 		<div class="footer-col">
-			<span class="footer-heading">{translate('landing.footer.product')}</span>
+			<span class="footer-heading">{$t('landing.footer.product')}</span>
 			{#if variant === 'landing'}
-				<a href="#features" class="footer-link">{translate('landing.footer.features')}</a>
-				<a href="#how-it-works" class="footer-link">{translate('landing.footer.howItWorks')}</a>
+				<a href="#features" class="footer-link">{$t('landing.footer.features')}</a>
+				<a href="#how-it-works" class="footer-link">{$t('landing.footer.howItWorks')}</a>
 			{:else}
-				<a href={resolve('/')} class="footer-link">{translate('landing.footer.howItWorks')}</a>
-				<a href={profileHref} class="footer-link">{translate('landing.footer.myLibrary')}</a>
+				<a href={resolve('/')} class="footer-link">{$t('landing.footer.howItWorks')}</a>
+				<a href={profileHref} class="footer-link">{$t('landing.footer.myLibrary')}</a>
 			{/if}
 		</div>
 
 		<div class="footer-col">
-			<span class="footer-heading">{translate('landing.footer.account')}</span>
+			<span class="footer-heading">{$t('landing.footer.account')}</span>
 			{#if variant === 'landing' && isLoggedIn}
-				<a href={profileHref} class="footer-link">{translate('landing.footer.myLibrary')}</a>
-				<a href={resolve('/add')} class="footer-link">{translate('landing.footer.addWork')}</a>
+				<a href={profileHref} class="footer-link">{$t('landing.footer.myLibrary')}</a>
+				<a href={resolve('/add')} class="footer-link">{$t('landing.footer.addWork')}</a>
 			{:else if variant === 'profile' && isOwner}
-				<a href={resolve('/add')} class="footer-link">{translate('landing.footer.addWork')}</a>
-				<a href={resolve('/settings')} class="footer-link">{translate('nav.auth.settings')}</a>
+				<a href={resolve('/add')} class="footer-link">{$t('landing.footer.addWork')}</a>
+				<a href={resolve('/settings')} class="footer-link">{$t('nav.auth.settings')}</a>
 			{:else}
 				<a href={resolve('/auth/signup')} class="footer-link">
-					{translate('landing.footer.createAccount')}
+					{$t('landing.footer.createAccount')}
 				</a>
 				<a href={resolve('/auth/login')} class="footer-link">
-					{translate('landing.footer.login')}
+					{$t('landing.footer.login')}
 				</a>
 			{/if}
 		</div>
 	</div>
 	<div class="footer-bottom">
-		<span>{translate('landing.footer.rights')}</span>
+		<span>{$t('landing.footer.rights')}</span>
 	</div>
 </footer>
 

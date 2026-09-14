@@ -8,16 +8,12 @@
 	import type { TypeFilterValue } from '$lib/components/TypeFilter.svelte';
 	import { applyFilters, sortWorks } from '$lib/utils/search';
 	import type { SortKey } from '$lib/utils/search';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
-	import type { TranslateParams } from '$lib/i18n/types';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	let searchQuery = $state('');
 	let typeFilter = $state<TypeFilterValue>('all');
 	let sortKey = $state<SortKey>('added');
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
 	let { data } = $props<{ data: PageData }>();
 
@@ -59,14 +55,6 @@
 			: null
 	);
 
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
-
 	function handleSortChange(event: Event) {
 		sortKey = (event.currentTarget as HTMLSelectElement).value as SortKey;
 	}
@@ -105,28 +93,28 @@
 			<p class="shelf-subtitle">
 				{#if isFiltering}
 					{#if filteredWorks.length === 1}
-						{translate('library.subtitle.filteredOne', {
+						{$t('library.subtitle.filteredOne', {
 							visible: filteredWorks.length,
 							total: data.works.length
 						})}
 					{:else}
-						{translate('library.subtitle.filteredOther', {
+						{$t('library.subtitle.filteredOther', {
 							visible: filteredWorks.length,
 							total: data.works.length
 						})}
 					{/if}
 				{:else if data.works.length === 0}
-					{translate(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
+					{$t(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
 				{:else if data.works.length === 1}
-					{translate('library.subtitle.one', { count: data.works.length })}
+					{$t('library.subtitle.one', { count: data.works.length })}
 				{:else}
-					{translate('library.subtitle.other', { count: data.works.length })}
+					{$t('library.subtitle.other', { count: data.works.length })}
 				{/if}
 			</p>
 		</div>
 
 		{#if data.works.length > 0}
-			<div class="shelf-index" role="group" aria-label={translate('library.filters.ariaLabel')}>
+			<div class="shelf-index" role="group" aria-label={$t('library.filters.ariaLabel')}>
 				<button
 					type="button"
 					class="index-row"
@@ -135,7 +123,7 @@
 					onclick={() => (typeFilter = 'all')}
 				>
 					<span class="index-count">{data.works.length}</span>
-					<span class="index-label">{translate('library.filters.all')}</span>
+					<span class="index-label">{$t('library.filters.all')}</span>
 				</button>
 				{#each Object.entries(stats) as [type, count] (type)}
 					<button
@@ -146,7 +134,7 @@
 						onclick={() => setTypeFilter(type as TypeFilterValue)}
 					>
 						<span class="index-count">{count}</span>
-						<span class="index-label">{translate(`workType.${type}`)}</span>
+						<span class="index-label">{$t(`workType.${type}`)}</span>
 					</button>
 				{/each}
 			</div>
@@ -160,16 +148,16 @@
 				<input
 					type="search"
 					class="search-input"
-					placeholder={translate('library.searchPlaceholder')}
+					placeholder={$t('library.searchPlaceholder')}
 					bind:value={searchQuery}
-					aria-label={translate('library.searchAriaLabel')}
+					aria-label={$t('library.searchAriaLabel')}
 				/>
 				{#if searchQuery !== ''}
 					<button
 						type="button"
 						class="search-clear"
 						onclick={clearSearch}
-						aria-label={translate('library.searchClear')}
+						aria-label={$t('library.searchClear')}
 					>
 						<span aria-hidden="true">×</span>
 					</button>
@@ -177,12 +165,12 @@
 			</div>
 
 			<div class="sort-control">
-				<label for="sort" class="form-label">{translate('library.sortLabel')}</label>
+				<label for="sort" class="form-label">{$t('library.sortLabel')}</label>
 				<select id="sort" class="sort-select" value={sortKey} onchange={handleSortChange}>
-					<option value="added">{translate('library.sort.added')}</option>
-					<option value="updated">{translate('library.sort.updated')}</option>
-					<option value="title">{translate('library.sort.title')}</option>
-					<option value="year">{translate('library.sort.year')}</option>
+					<option value="added">{$t('library.sort.added')}</option>
+					<option value="updated">{$t('library.sort.updated')}</option>
+					<option value="title">{$t('library.sort.title')}</option>
+					<option value="year">{$t('library.sort.year')}</option>
 				</select>
 			</div>
 		</div>
@@ -192,16 +180,16 @@
 		<div class="empty-state">
 			<div class="empty-icon" aria-hidden="true">▤</div>
 			<h2 class="empty-title">
-				{translate(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
+				{$t(data.isOwner ? 'library.subtitle.empty' : 'library.subtitle.emptyVisitor')}
 			</h2>
 			{#if data.isOwner}
-				<a class="empty-cta" href={resolve('/add')}>{translate('nav.auth.addWork')}</a>
+				<a class="empty-cta" href={resolve('/add')}>{$t('nav.auth.addWork')}</a>
 			{/if}
 		</div>
 	{:else if filteredWorks.length === 0}
 		<div class="empty-state">
 			<div class="empty-icon" aria-hidden="true">⌕</div>
-			<h2 class="empty-title">{translate('library.noResults')}</h2>
+			<h2 class="empty-title">{$t('library.noResults')}</h2>
 		</div>
 	{:else}
 		<div class="shelf-grid">

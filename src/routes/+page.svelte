@@ -1,35 +1,23 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
 
 	let { data } = $props<{ data: PageData }>();
-
-	let translate = $state<(key: string) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 </script>
 
 <svelte:head>
-	<title>{translate('landing.meta.title')}</title>
+	<title>{$t('landing.meta.title')}</title>
 </svelte:head>
 
 <!-- ============ NAV ============ -->
 <header class="landing-nav">
 	<a href={resolve('/')} class="nav-logo">CharShelf</a>
 	<nav class="nav-links">
-		<a href="#features" class="nav-link">{translate('landing.nav.features')}</a>
-		<a href="#how-it-works" class="nav-link">{translate('landing.nav.howItWorks')}</a>
+		<a href="#features" class="nav-link">{$t('landing.nav.features')}</a>
+		<a href="#how-it-works" class="nav-link">{$t('landing.nav.howItWorks')}</a>
 	</nav>
 	<div class="nav-auth">
 		<LanguageToggle />
@@ -38,113 +26,113 @@
 				@{data.username}
 			</a>
 		{:else}
-			<a href={resolve('/auth/login')} class="nav-link">{translate('landing.nav.login')}</a>
-			<a href={resolve('/auth/signup')} class="nav-cta">{translate('landing.nav.signup')}</a>
+			<a href={resolve('/auth/login')} class="nav-link">{$t('landing.nav.login')}</a>
+			<a href={resolve('/auth/signup')} class="nav-cta">{$t('landing.nav.signup')}</a>
 		{/if}
 	</div>
 </header>
 
 <!-- ============ HERO ============ -->
 <section class="hero reveal">
-	<p class="hero-eyebrow">{translate('landing.hero.eyebrow')}</p>
+	<p class="hero-eyebrow">{$t('landing.hero.eyebrow')}</p>
 	<h1 class="hero-title">
-		{translate('landing.hero.titleLine1')}<br />
-		{translate('landing.hero.titleLine2')}
+		{$t('landing.hero.titleLine1')}<br />
+		{$t('landing.hero.titleLine2')}
 	</h1>
-	<p class="hero-subtitle">{translate('landing.hero.subtitle')}</p>
+	<p class="hero-subtitle">{$t('landing.hero.subtitle')}</p>
 	<div class="hero-ctas">
 		{#if data.user}
 			<a
 				href={resolve('/@[username]', { username: data.username ?? '' })}
 				class="btn btn-primary btn-large"
 			>
-				{translate('landing.hero.goToLibrary')}
+				{$t('landing.hero.goToLibrary')}
 			</a>
 			<a href={resolve('/add')} class="btn btn-secondary btn-large">
-				{translate('landing.hero.addWork')}
+				{$t('landing.hero.addWork')}
 			</a>
 		{:else}
 			<a href={resolve('/auth/signup')} class="btn btn-primary btn-large">
-				{translate('landing.hero.getStarted')}
+				{$t('landing.hero.getStarted')}
 			</a>
 			<a href="#how-it-works" class="btn btn-secondary btn-large">
-				{translate('landing.hero.seeHowItWorks')}
+				{$t('landing.hero.seeHowItWorks')}
 			</a>
 		{/if}
 	</div>
 	<div class="hero-stats">
 		<div class="stat">
 			<span class="stat-value">100%</span>
-			<span class="stat-label">{translate('landing.hero.statsBrowser')}</span>
+			<span class="stat-label">{$t('landing.hero.statsBrowser')}</span>
 		</div>
 		<div class="stat">
 			<span class="stat-value">0</span>
-			<span class="stat-label">{translate('landing.hero.statsImages')}</span>
+			<span class="stat-label">{$t('landing.hero.statsImages')}</span>
 		</div>
 		<div class="stat">
 			<span class="stat-value">5</span>
-			<span class="stat-label">{translate('landing.hero.statsTypes')}</span>
+			<span class="stat-label">{$t('landing.hero.statsTypes')}</span>
 		</div>
 	</div>
 </section>
 
 <!-- ============ FEATURES ============ -->
 <section id="features" class="features reveal">
-	<h2 class="section-heading">{translate('landing.features.heading')}</h2>
-	<p class="section-subheading">{translate('landing.features.subheading')}</p>
+	<h2 class="section-heading">{$t('landing.features.heading')}</h2>
+	<p class="section-subheading">{$t('landing.features.subheading')}</p>
 	<div class="features-grid">
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.asciiEngineTitle')}</h3>
-			<p class="feature-text">{translate('landing.features.asciiEngineText')}</p>
+			<h3 class="feature-title">{$t('landing.features.asciiEngineTitle')}</h3>
+			<p class="feature-text">{$t('landing.features.asciiEngineText')}</p>
 		</article>
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.publicLibraryTitle')}</h3>
+			<h3 class="feature-title">{$t('landing.features.publicLibraryTitle')}</h3>
 			<p class="feature-text">
-				{translate('landing.features.publicLibraryTextStart')}
-				<code class="inline-code">{translate('landing.features.publicLibraryCode')}</code>
-				{translate('landing.features.publicLibraryTextEnd')}
+				{$t('landing.features.publicLibraryTextStart')}
+				<code class="inline-code">{$t('landing.features.publicLibraryCode')}</code>
+				{$t('landing.features.publicLibraryTextEnd')}
 			</p>
 		</article>
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.privacyTitle')}</h3>
-			<p class="feature-text">{translate('landing.features.privacyText')}</p>
+			<h3 class="feature-title">{$t('landing.features.privacyTitle')}</h3>
+			<p class="feature-text">{$t('landing.features.privacyText')}</p>
 		</article>
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.authTitle')}</h3>
-			<p class="feature-text">{translate('landing.features.authText')}</p>
+			<h3 class="feature-title">{$t('landing.features.authTitle')}</h3>
+			<p class="feature-text">{$t('landing.features.authText')}</p>
 		</article>
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.searchTitle')}</h3>
-			<p class="feature-text">{translate('landing.features.searchText')}</p>
+			<h3 class="feature-title">{$t('landing.features.searchTitle')}</h3>
+			<p class="feature-text">{$t('landing.features.searchText')}</p>
 		</article>
 		<article class="feature-card reveal">
-			<h3 class="feature-title">{translate('landing.features.adjustableTitle')}</h3>
-			<p class="feature-text">{translate('landing.features.adjustableText')}</p>
+			<h3 class="feature-title">{$t('landing.features.adjustableTitle')}</h3>
+			<p class="feature-text">{$t('landing.features.adjustableText')}</p>
 		</article>
 	</div>
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
 <section id="how-it-works" class="how reveal">
-	<h2 class="section-heading">{translate('landing.how.heading')}</h2>
+	<h2 class="section-heading">{$t('landing.how.heading')}</h2>
 	<div class="how-grid">
 		<div class="how-step reveal">
 			<span class="how-number">1</span>
-			<h3 class="feature-title">{translate('landing.how.uploadTitle')}</h3>
-			<p class="feature-text">{translate('landing.how.uploadText')}</p>
+			<h3 class="feature-title">{$t('landing.how.uploadTitle')}</h3>
+			<p class="feature-text">{$t('landing.how.uploadText')}</p>
 		</div>
 		<div class="how-step reveal">
 			<span class="how-number">2</span>
-			<h3 class="feature-title">{translate('landing.how.adjustTitle')}</h3>
-			<p class="feature-text">{translate('landing.how.adjustText')}</p>
+			<h3 class="feature-title">{$t('landing.how.adjustTitle')}</h3>
+			<p class="feature-text">{$t('landing.how.adjustText')}</p>
 		</div>
 		<div class="how-step reveal">
 			<span class="how-number">3</span>
-			<h3 class="feature-title">{translate('landing.how.shareTitle')}</h3>
+			<h3 class="feature-title">{$t('landing.how.shareTitle')}</h3>
 			<p class="feature-text">
-				{translate('landing.how.shareTextStart')}
-				<code class="inline-code">{translate('landing.how.shareCode')}</code>
-				{translate('landing.how.shareTextEnd')}
+				{$t('landing.how.shareTextStart')}
+				<code class="inline-code">{$t('landing.how.shareCode')}</code>
+				{$t('landing.how.shareTextEnd')}
 			</p>
 		</div>
 	</div>
