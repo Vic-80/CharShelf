@@ -148,24 +148,29 @@ function sanitizeNode(node: Node, doc: Document): DocumentFragment | null {
  * Returns `null` when:
  * - The input is null / empty / undefined
  * - The input exceeds MAX_ASCII_ART_LENGTH
- * - Running on the server (DOMParser unavailable)
+ * - Running on the server (document unavailable)
  */
 export function sanitizeAsciiHtml(html: string | null | undefined): string | null {
 	if (html == null || html === '') return null;
 	if (html.length > MAX_ASCII_ART_LENGTH) return null;
 
-	// SSR guard: DOMParser is a browser API.
-	if (typeof DOMParser === 'undefined') return null;
+	// SSR guard: `document` is a browser API.
+	if (typeof document === 'undefined') return null;
 
-	const doc = new DOMParser().parseFromString(html, 'text/html');
+	// Use a <template> to parse the input. Unlike DOMParser.parseFromString
+	// with 'text/html', the template fragment parser preserves leading and
+	// trailing whitespace — which matters because ASCII art uses whitespace
+	// meaningfully (rendered with white-space: pre).
+	const template = document.createElement('template');
+	template.innerHTML = html;
 
-	const result = doc.createDocumentFragment();
-	for (const child of Array.from(doc.body.childNodes)) {
-		const sanitized = sanitizeNode(child, doc);
+	const result = document.createDocumentFragment();
+	for (const child of Array.from(template.content.childNodes)) {
+		const sanitized = sanitizeNode(child, document);
 		if (sanitized) result.appendChild(sanitized);
 	}
 
-	const container = doc.createElement('div');
+	const container = document.createElement('div');
 	container.appendChild(result);
 	return container.innerHTML || null;
 }
