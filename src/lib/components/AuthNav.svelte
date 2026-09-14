@@ -4,7 +4,6 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
@@ -15,7 +14,6 @@
 	let isSigningOut = $state(false);
 	let profileMenuOpen = $state(false);
 	let scrolled = $state(false);
-	let translate = $state<(key: string) => string>(get(t));
 
 	let initial = $derived(username ? username.charAt(0).toUpperCase() : '@');
 
@@ -46,13 +44,8 @@
 			}, 0);
 		});
 
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
 		return () => {
 			sub.subscription.unsubscribe();
-			unsubscribe();
 			window.removeEventListener('scroll', handleScroll);
 		};
 	});
@@ -95,7 +88,7 @@
 	}
 </script>
 
-<a class="skip-link" href="#main-content">{translate('common.skipToContent')}</a>
+<a class="skip-link" href="#main-content">{$t('common.skipToContent')}</a>
 
 <nav
 	class="masthead"
@@ -115,8 +108,8 @@
 					type="button"
 					class="masthead-icon"
 					onclick={goToSearch}
-					aria-label={translate('nav.auth.search')}
-					title={translate('nav.auth.search')}
+					aria-label={$t('nav.auth.search')}
+					title={$t('nav.auth.search')}
 				>
 					<span aria-hidden="true">⌕</span>
 				</button>
@@ -127,16 +120,16 @@
 					aria-current={page.url.pathname === '/add' ? 'page' : undefined}
 					onclick={closeMenu}
 				>
-					{translate('nav.auth.addWork')}
+					{$t('nav.auth.addWork')}
 				</a>
 
 				<button
 					type="button"
 					class="masthead-avatar"
 					onclick={() => (profileMenuOpen = !profileMenuOpen)}
-					aria-label={translate('nav.auth.menu')}
+					aria-label={$t('nav.auth.menu')}
 					aria-expanded={profileMenuOpen}
-					title={username ?? translate('nav.auth.setUsername')}
+					title={username ?? $t('nav.auth.setUsername')}
 				>
 					<span class="avatar-initial" aria-hidden="true">{initial}</span>
 				</button>
@@ -144,10 +137,10 @@
 				<LanguageToggle />
 				<ThemeToggle />
 				<a href={resolve('/auth/login')} class="masthead-signout">
-					{translate('landing.nav.login')}
+					{$t('landing.nav.login')}
 				</a>
 				<a href={resolve('/auth/signup')} class="masthead-add">
-					{translate('landing.nav.signup')}
+					{$t('landing.nav.signup')}
 				</a>
 			{/if}
 		</div>
@@ -171,13 +164,13 @@
 					onclick={closeMenu}
 					role="menuitem"
 				>
-					{translate('nav.auth.setUsername')}
+					{$t('nav.auth.setUsername')}
 				</a>
 			{/if}
 
 			<a href={resolve('/settings')} class="profile-menu-item" onclick={closeMenu} role="menuitem">
 				<span aria-hidden="true">⚙</span>
-				{translate('nav.auth.settings')}
+				{$t('nav.auth.settings')}
 			</a>
 
 			<div class="profile-menu-row">
@@ -191,7 +184,7 @@
 				disabled={isSigningOut}
 				role="menuitem"
 			>
-				{isSigningOut ? translate('nav.auth.signingOut') : translate('nav.auth.signOut')}
+				{isSigningOut ? $t('nav.auth.signingOut') : $t('nav.auth.signOut')}
 			</button>
 		</div>
 	{/if}

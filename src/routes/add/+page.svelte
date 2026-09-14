@@ -6,10 +6,7 @@
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
 	import type { PageData } from './$types';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
-	import type { TranslateParams } from '$lib/i18n/types';
 	import { isValidAsciiHtml } from '$lib/utils/sanitizeAscii';
 
 	let { data } = $props<{ data: PageData }>();
@@ -24,18 +21,9 @@
 	let errorMessage = $state('');
 	let successMessage = $state('');
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
 	let asciiHtml = $state<string | null>(null);
 	let asciiMeta = $state<AsciiMetadata | null>(null);
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 
 	function handleAsciiChange(html: string | null, metadata: AsciiMetadata) {
 		asciiHtml = html;
@@ -124,32 +112,32 @@
 </script>
 
 <svelte:head>
-	<title>{translate('addWork.metaTitle')}</title>
+	<title>{$t('addWork.metaTitle')}</title>
 </svelte:head>
 
 <main class="add-work-container">
 	<div class="add-work-card">
-		<h1 class="page-title">{translate('addWork.title')}</h1>
-		<p class="page-subtitle">{translate('addWork.subtitle')}</p>
+		<h1 class="page-title">{$t('addWork.title')}</h1>
+		<p class="page-subtitle">{$t('addWork.subtitle')}</p>
 
 		{#if successMessage}
 			<div class="alert alert-success" role="alert">
 				<span class="alert-icon">✓</span>
-				<span>{translate(successMessage)}</span>
+				<span>{$t(successMessage)}</span>
 			</div>
 		{/if}
 
 		{#if errorMessage}
 			<div class="alert alert-error" role="alert">
 				<span class="alert-icon">✕</span>
-				<span>{translate(errorMessage)}</span>
+				<span>{$t(errorMessage)}</span>
 			</div>
 		{/if}
 
 		<form onsubmit={handleSubmit} class="stack-form" novalidate>
 			<div class="form-group">
 				<label for="title" class="form-label">
-					{translate('workForm.fields.title')} *
+					{$t('workForm.fields.title')} *
 				</label>
 				<input
 					type="text"
@@ -158,17 +146,17 @@
 					bind:value={title}
 					class="form-input"
 					class:input-error={fieldErrors.title}
-					placeholder={translate('workForm.placeholders.title')}
+					placeholder={$t('workForm.placeholders.title')}
 					required
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.title}
-					<span class="field-error">{translate(fieldErrors.title)}</span>
+					<span class="field-error">{$t(fieldErrors.title)}</span>
 				{/if}
 			</div>
 
 			<div class="form-group">
-				<label for="type" class="form-label">{translate('workForm.fields.type')} *</label>
+				<label for="type" class="form-label">{$t('workForm.fields.type')} *</label>
 				<select
 					id="type"
 					name="type"
@@ -179,14 +167,14 @@
 				>
 					{#each WORK_TYPES as workType (workType.value)}
 						<option value={workType.value}>
-							{translate(`workType.${workType.value}`)}
+							{$t(`workType.${workType.value}`)}
 						</option>
 					{/each}
 				</select>
 			</div>
 
 			<div class="form-group">
-				<label for="year" class="form-label">{translate('workForm.fields.year')}</label>
+				<label for="year" class="form-label">{$t('workForm.fields.year')}</label>
 				<input
 					type="number"
 					id="year"
@@ -194,54 +182,54 @@
 					bind:value={year}
 					class="form-input"
 					class:input-error={fieldErrors.year}
-					placeholder={translate('workForm.placeholders.year')}
+					placeholder={$t('workForm.placeholders.year')}
 					disabled={isLoading}
 				/>
 				{#if fieldErrors.year}
-					<span class="field-error">{translate(fieldErrors.year)}</span>
+					<span class="field-error">{$t(fieldErrors.year)}</span>
 				{/if}
-				<span class="field-hint">{translate('workForm.hints.year')}</span>
+				<span class="field-hint">{$t('workForm.hints.year')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="synopsis" class="form-label">{translate('workForm.fields.synopsis')}</label>
+				<label for="synopsis" class="form-label">{$t('workForm.fields.synopsis')}</label>
 				<textarea
 					id="synopsis"
 					name="synopsis"
 					bind:value={synopsis}
 					class="form-input form-textarea"
-					placeholder={translate('workForm.placeholders.synopsis')}
+					placeholder={$t('workForm.placeholders.synopsis')}
 					rows="4"
 					disabled={isLoading}></textarea>
-				<span class="field-hint">{translate('workForm.hints.synopsis')}</span>
+				<span class="field-hint">{$t('workForm.hints.synopsis')}</span>
 			</div>
 
 			<div class="form-group">
-				<label for="notes" class="form-label">{translate('workForm.fields.notes')}</label>
+				<label for="notes" class="form-label">{$t('workForm.fields.notes')}</label>
 				<textarea
 					id="notes"
 					name="notes"
 					bind:value={notes}
 					class="form-input form-textarea"
-					placeholder={translate('workForm.placeholders.notes')}
+					placeholder={$t('workForm.placeholders.notes')}
 					rows="4"
 					disabled={isLoading}></textarea>
-				<span class="field-hint">{translate('workForm.hints.notes')}</span>
+				<span class="field-hint">{$t('workForm.hints.notes')}</span>
 			</div>
 
 			<div class="form-group">
-				<span class="form-label">{translate('workForm.fields.cover')}</span>
+				<span class="form-label">{$t('workForm.fields.cover')}</span>
 				<AsciiEditor onChange={handleAsciiChange} />
-				<span class="field-hint">{translate('workForm.hints.coverAdd')}</span>
+				<span class="field-hint">{$t('workForm.hints.coverAdd')}</span>
 			</div>
 
 			<button type="submit" class="btn-submit" disabled={isLoading}>
 				{#if isLoading}
 					<span class="btn-loading"
-						><span class="spinner"></span>{translate('workForm.buttons.saving')}</span
+						><span class="spinner"></span>{$t('workForm.buttons.saving')}</span
 					>
 				{:else}
-					{translate('addWork.submit')}
+					{$t('addWork.submit')}
 				{/if}
 			</button>
 		</form>

@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import { sanitizeAsciiHtml } from '$lib/utils/sanitizeAscii';
 
@@ -10,15 +8,6 @@
 	}
 
 	let { html, isProcessing = false }: Props = $props();
-	let translate = $state<(key: string) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 
 	// Same as in WorkCard: avoid $derived because sanitizeAsciiHtml relies on
 	// DOMParser, which does not exist on the server. With $state + $effect the
@@ -34,18 +23,18 @@
 {#if isProcessing}
 	<div class="ascii-state ascii-state-loading">
 		<span class="spinner"></span>
-		<span>{translate('ascii.preview.processing')}</span>
+		<span>{$t('ascii.preview.processing')}</span>
 	</div>
 {:else if html}
 	<div class="ascii-frame">
 		<header class="ascii-frame-header">
-			<span class="ascii-frame-title">{translate('ascii.preview.finalPreview')}</span>
-			<span class="ascii-frame-hint">{translate('ascii.preview.savedHint')}</span>
+			<span class="ascii-frame-title">{$t('ascii.preview.finalPreview')}</span>
+			<span class="ascii-frame-hint">{$t('ascii.preview.savedHint')}</span>
 		</header>
 		<!-- SANITIZED: html is sanitized with sanitizeAsciiHtml after mount.
 			 See src/lib/utils/sanitizeAscii.ts. -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<pre class="ascii-preview" aria-label={translate('ascii.preview.ariaLabel')}>{@html safeHtml ??
+		<pre class="ascii-preview" aria-label={$t('ascii.preview.ariaLabel')}>{@html safeHtml ??
 				''}</pre>
 	</div>
 {/if}

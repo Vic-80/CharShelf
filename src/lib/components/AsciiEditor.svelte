@@ -4,10 +4,8 @@
 	import ImageUploader from '$lib/components/ImageUploader.svelte';
 	import AsciiPreview from '$lib/components/AsciiPreview.svelte';
 	import type { AsciiMetadata } from '$lib/types/database';
-	import { onMount, untrack } from 'svelte';
-	import { get } from 'svelte/store';
+	import { untrack } from 'svelte';
 	import { t } from '$lib/i18n';
-	import type { TranslateParams } from '$lib/i18n/types';
 
 	interface Props {
 		initialHtml?: string | null;
@@ -27,15 +25,6 @@
 	let isProcessing = $state(false);
 	let asciiHtml = $state<string | null>(untrack(() => initialHtml));
 	let regenTimeout: ReturnType<typeof setTimeout> | null = null;
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 
 	function emitChange() {
 		onChange(asciiHtml, { columns, charset: charsetName, contrast, inverted });
@@ -85,7 +74,7 @@
 		<div class="ascii-controls">
 			<div class="control-group">
 				<label for="columns" class="form-label">
-					{translate('ascii.controls.columns', { count: columns })}
+					{$t('ascii.controls.columns', { count: columns })}
 				</label>
 				<input
 					type="range"
@@ -101,7 +90,7 @@
 
 			<div class="control-group">
 				<label for="contrast" class="form-label">
-					{translate('ascii.controls.contrast', { value: contrast.toFixed(1) })}
+					{$t('ascii.controls.contrast', { value: contrast.toFixed(1) })}
 				</label>
 				<input
 					type="range"
@@ -116,7 +105,7 @@
 			</div>
 
 			<div class="control-group">
-				<label for="charset" class="form-label">{translate('ascii.controls.charset')}</label>
+				<label for="charset" class="form-label">{$t('ascii.controls.charset')}</label>
 				<select
 					id="charset"
 					bind:value={charsetName}
@@ -124,7 +113,7 @@
 					class="form-input"
 				>
 					{#each Object.keys(CHARSETS) as name (name)}
-						<option value={name}>{translate(`ascii.charset.${name}`)}</option>
+						<option value={name}>{$t(`ascii.charset.${name}`)}</option>
 					{/each}
 				</select>
 			</div>
@@ -137,7 +126,7 @@
 						onchange={scheduleRegenerate}
 						class="checkbox-input"
 					/>
-					<span>{translate('ascii.controls.invertColors')}</span>
+					<span>{$t('ascii.controls.invertColors')}</span>
 				</label>
 			</div>
 		</div>

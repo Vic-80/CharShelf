@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import type { TranslateParams } from '$lib/i18n/types';
 
@@ -12,19 +10,10 @@
 	let errorKey = $state('');
 	let errorParams = $state<TranslateParams | undefined>(undefined);
 	let isLoading = $state(false);
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
 
 	const MAX_SIZE_MB = 5;
 	const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 	const ACCEPT_ATTR = ACCEPTED_TYPES.join(',');
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 
 	function setError(key: string, params?: TranslateParams) {
 		errorKey = key;
@@ -92,11 +81,11 @@
 <div class="uploader">
 	{#if previewUrl}
 		<div class="preview-container">
-			<img src={previewUrl} alt={translate('uploader.previewAlt')} class="preview-image" />
+			<img src={previewUrl} alt={$t('uploader.previewAlt')} class="preview-image" />
 			<div class="preview-info">
 				<span class="preview-name">{fileName}</span>
 				<button type="button" class="btn-remove" onclick={clearImage}>
-					✕ {translate('uploader.remove')}
+					✕ {$t('uploader.remove')}
 				</button>
 			</div>
 		</div>
@@ -105,13 +94,13 @@
 			{#if isLoading}
 				<span class="upload-loading">
 					<span class="spinner"></span>
-					{translate('uploader.reading')}
+					{$t('uploader.reading')}
 				</span>
 			{:else}
 				<span class="upload-icon">🖼️</span>
-				<span class="upload-text">{translate('uploader.uploadText')}</span>
+				<span class="upload-text">{$t('uploader.uploadText')}</span>
 				<span class="upload-hint">
-					{translate('uploader.uploadHint', { max: MAX_SIZE_MB })}
+					{$t('uploader.uploadHint', { max: MAX_SIZE_MB })}
 				</span>
 			{/if}
 		</label>
@@ -127,7 +116,7 @@
 	{/if}
 
 	{#if errorKey}
-		<span class="field-error">{translate(errorKey, errorParams)}</span>
+		<span class="field-error">{$t(errorKey, errorParams)}</span>
 	{/if}
 </div>
 

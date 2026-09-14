@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 
 	type Theme = 'light' | 'dark';
 
 	let theme = $state<Theme>('light');
-	let translate = $state<(key: string) => string>(get(t));
 
 	function getCurrentTheme(): Theme {
 		if (typeof window === 'undefined') return 'light';
@@ -20,12 +18,6 @@
 
 	onMount(() => {
 		theme = getCurrentTheme();
-
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
 	});
 
 	function toggle() {
@@ -34,9 +26,7 @@
 		document.documentElement.dataset.theme = theme;
 	}
 
-	let label = $derived(
-		theme === 'light' ? translate('theme.toggleToDark') : translate('theme.toggleToLight')
-	);
+	let label = $derived(theme === 'light' ? $t('theme.toggleToDark') : $t('theme.toggleToLight'));
 </script>
 
 <button type="button" class="theme-toggle" onclick={toggle} aria-label={label} title={label}>

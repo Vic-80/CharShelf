@@ -1,7 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { locale, t } from '$lib/i18n';
 	import type { Locale } from '$lib/i18n/types';
 	import type { WorkType } from '$lib/types/database';
@@ -22,9 +20,6 @@
 	}
 
 	let { work, onOpen }: Props = $props();
-
-	let translate = $state<(key: string) => string>(get(t));
-	let currentLocale = $state<Locale>('en');
 
 	// IMPORTANT: do not use $derived here.
 	// `sanitizeAsciiHtml` relies on DOMParser, which does not exist on the server.
@@ -76,21 +71,6 @@
 
 	type RelativeUnit = 'day' | 'week' | 'month' | 'year';
 
-	onMount(() => {
-		const unsubscribeT = t.subscribe((translateFn) => {
-			translate = translateFn;
-		});
-
-		const unsubscribeLocale = locale.subscribe((value) => {
-			currentLocale = value;
-		});
-
-		return () => {
-			unsubscribeT();
-			unsubscribeLocale();
-		};
-	});
-
 	function getRelativeTimeParts(iso: string): { value: number; unit: RelativeUnit } {
 		const date = new Date(iso);
 		const now = new Date();
@@ -115,8 +95,8 @@
 		}
 	}
 
-	let typeLabel = $derived(translate(`workType.${work.type}`));
-	let relativeDate = $derived(formatRelativeDate(work.created_at, currentLocale));
+	let typeLabel = $derived($t(`workType.${work.type}`));
+	let relativeDate = $derived(formatRelativeDate(work.created_at, $locale));
 
 	function handleClick(event: MouseEvent) {
 		if (

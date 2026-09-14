@@ -4,7 +4,6 @@
 	import { page } from '$app/stores';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 
 	let email = $state('');
@@ -12,16 +11,12 @@
 	let isLoading = $state(false);
 	let errorMessage = $state('');
 	let fieldErrors = $state<{ email?: string; password?: string }>({});
-	let translate = $state<(key: string) => string>(get(t));
 	let showPassword = $state(false);
 
 	let confirmed = $derived($page.url.searchParams.get('confirmed') === 'true');
 	let urlError = $derived($page.url.searchParams.get('error') !== null);
 
 	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
 		async function load() {
 			const { data } = await supabase.auth.getSession();
 			if (data.session) {
@@ -32,7 +27,6 @@
 			}
 		}
 		load();
-		return unsubscribe;
 	});
 
 	function validateEmail(value: string): string | null {
@@ -86,32 +80,32 @@
 </script>
 
 <svelte:head>
-	<title>{translate('auth.login.metaTitle')}</title>
+	<title>{$t('auth.login.metaTitle')}</title>
 </svelte:head>
 <div class="login-content">
-	<h1 class="page-title">{translate('auth.login.title')}</h1>
-	<p class="page-subtitle">{translate('auth.login.subtitle')}</p>
+	<h1 class="page-title">{$t('auth.login.title')}</h1>
+	<p class="page-subtitle">{$t('auth.login.subtitle')}</p>
 	{#if confirmed}
 		<div class="alert alert-success" role="alert">
 			<span class="alert-icon">✓</span>
-			<span>{translate('auth.login.confirmed')}</span>
+			<span>{$t('auth.login.confirmed')}</span>
 		</div>
 	{/if}
 	{#if urlError}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{translate('auth.login.confirmationFailed')}</span>
+			<span>{$t('auth.login.confirmationFailed')}</span>
 		</div>
 	{/if}
 	{#if errorMessage}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{translate(errorMessage)}</span>
+			<span>{$t(errorMessage)}</span>
 		</div>
 	{/if}
 	<form onsubmit={handleLogin} class="stack-form" novalidate>
 		<div class="form-group">
-			<label for="email" class="form-label">{translate('auth.common.email')}</label>
+			<label for="email" class="form-label">{$t('auth.common.email')}</label>
 			<input
 				type="email"
 				id="email"
@@ -119,17 +113,17 @@
 				bind:value={email}
 				class="form-input"
 				class:input-error={fieldErrors.email}
-				placeholder={translate('auth.common.emailPlaceholder')}
+				placeholder={$t('auth.common.emailPlaceholder')}
 				autocomplete="email"
 				required
 				disabled={isLoading}
 			/>
 			{#if fieldErrors.email}
-				<span class="field-error">{translate(fieldErrors.email)}</span>
+				<span class="field-error">{$t(fieldErrors.email)}</span>
 			{/if}
 		</div>
 		<div class="form-group">
-			<label for="password" class="form-label">{translate('auth.common.password')}</label>
+			<label for="password" class="form-label">{$t('auth.common.password')}</label>
 			<div class="password-wrapper">
 				<input
 					type={showPassword ? 'text' : 'password'}
@@ -138,7 +132,7 @@
 					bind:value={password}
 					class="form-input"
 					class:input-error={fieldErrors.password}
-					placeholder={translate('auth.common.passwordPlaceholder')}
+					placeholder={$t('auth.common.passwordPlaceholder')}
 					autocomplete="current-password"
 					required
 					disabled={isLoading}
@@ -148,8 +142,8 @@
 					class="password-toggle"
 					onclick={() => (showPassword = !showPassword)}
 					aria-label={showPassword
-						? translate('auth.common.hidePassword')
-						: translate('auth.common.showPassword')}
+						? $t('auth.common.hidePassword')
+						: $t('auth.common.showPassword')}
 					disabled={isLoading}
 					tabindex="-1"
 				>
@@ -195,24 +189,22 @@
 				</button>
 			</div>
 			{#if fieldErrors.password}
-				<span class="field-error">{translate(fieldErrors.password)}</span>
+				<span class="field-error">{$t(fieldErrors.password)}</span>
 			{/if}
 		</div>
 		<button type="submit" class="btn-submit" disabled={isLoading}>
 			{#if isLoading}
-				<span class="btn-loading"
-					><span class="spinner"></span>{translate('auth.login.submitting')}</span
-				>
+				<span class="btn-loading"><span class="spinner"></span>{$t('auth.login.submitting')}</span>
 			{:else}
-				{translate('auth.login.submit')}
+				{$t('auth.login.submit')}
 			{/if}
 		</button>
 	</form>
 	<div class="auth-switch">
 		<p>
-			{translate('auth.login.switchText')}
+			{$t('auth.login.switchText')}
 			<a href={resolve('/auth/signup')} class="auth-link">
-				{translate('auth.login.switchLink')}
+				{$t('auth.login.switchLink')}
 			</a>
 		</p>
 	</div>

@@ -1,32 +1,11 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { locale, t, toggleLocale } from '$lib/i18n';
-	import type { Locale } from '$lib/i18n/types';
 
-	let currentLocale = $state<Locale>('en');
-
-	function translateKey(key: string): string {
-		return get(t)(key);
-	}
-
-	// aria-label/title announce the action (what clicking will do).
 	let label = $derived(
-		currentLocale === 'en'
-			? translateKey('language.switchToSpanish')
-			: translateKey('language.switchToEnglish')
+		$locale === 'en' ? $t('language.switchToSpanish') : $t('language.switchToEnglish')
 	);
 
-	// Visible text shows the CURRENT locale, not the target.
-	let currentCode = $derived(currentLocale === 'en' ? 'EN' : 'ES');
-
-	onMount(() => {
-		const unsubscribe = locale.subscribe((value) => {
-			currentLocale = value;
-		});
-
-		return unsubscribe;
-	});
+	let currentCode = $derived($locale === 'en' ? 'EN' : 'ES');
 </script>
 
 <button

@@ -1,20 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 
 	let { children } = $props();
-	let translate = $state<(key: string) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 </script>
 
 <div class="auth-container">
@@ -29,7 +18,7 @@
 		{@render children()}
 
 		<footer class="auth-footer">
-			<p>{translate('auth.layout.tagline')}</p>
+			<p>{$t('auth.layout.tagline')}</p>
 		</footer>
 	</div>
 </div>

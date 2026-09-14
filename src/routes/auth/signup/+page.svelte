@@ -2,8 +2,6 @@
 	import { supabase } from '$lib/supabase';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 
 	let email = $state('');
@@ -15,15 +13,7 @@
 		email?: string;
 		password?: string;
 	}>({});
-	let translate = $state<(key: string) => string>(get(t));
 	let showPassword = $state(false);
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-		return unsubscribe;
-	});
 
 	function validateEmail(value: string): string | null {
 		if (!value.trim()) return 'auth.validation.emailRequired';
@@ -103,26 +93,26 @@
 </script>
 
 <svelte:head>
-	<title>{translate('auth.signup.metaTitle')}</title>
+	<title>{$t('auth.signup.metaTitle')}</title>
 </svelte:head>
 <div class="signup-content">
-	<h1 class="page-title">{translate('auth.signup.title')}</h1>
-	<p class="page-subtitle">{translate('auth.signup.subtitle')}</p>
+	<h1 class="page-title">{$t('auth.signup.title')}</h1>
+	<p class="page-subtitle">{$t('auth.signup.subtitle')}</p>
 	{#if successMessage}
 		<div class="alert alert-success" role="alert">
 			<span class="alert-icon">✓</span>
-			<span>{translate(successMessage)}</span>
+			<span>{$t(successMessage)}</span>
 		</div>
 	{/if}
 	{#if errorMessage}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{translate(errorMessage)}</span>
+			<span>{$t(errorMessage)}</span>
 		</div>
 	{/if}
 	<form onsubmit={handleSignup} class="stack-form" novalidate>
 		<div class="form-group">
-			<label for="email" class="form-label">{translate('auth.common.email')}</label>
+			<label for="email" class="form-label">{$t('auth.common.email')}</label>
 			<input
 				type="email"
 				id="email"
@@ -131,17 +121,17 @@
 				onblur={handleEmailBlur}
 				class="form-input"
 				class:input-error={fieldErrors.email}
-				placeholder={translate('auth.common.emailPlaceholder')}
+				placeholder={$t('auth.common.emailPlaceholder')}
 				autocomplete="email"
 				required
 				disabled={isLoading}
 			/>
 			{#if fieldErrors.email}
-				<span class="field-error">{translate(fieldErrors.email)}</span>
+				<span class="field-error">{$t(fieldErrors.email)}</span>
 			{/if}
 		</div>
 		<div class="form-group">
-			<label for="password" class="form-label">{translate('auth.common.password')}</label>
+			<label for="password" class="form-label">{$t('auth.common.password')}</label>
 			<div class="password-wrapper">
 				<input
 					type={showPassword ? 'text' : 'password'}
@@ -151,7 +141,7 @@
 					onblur={handlePasswordBlur}
 					class="form-input"
 					class:input-error={fieldErrors.password}
-					placeholder={translate('auth.common.passwordPlaceholder')}
+					placeholder={$t('auth.common.passwordPlaceholder')}
 					autocomplete="new-password"
 					required
 					disabled={isLoading}
@@ -161,8 +151,8 @@
 					class="password-toggle"
 					onclick={() => (showPassword = !showPassword)}
 					aria-label={showPassword
-						? translate('auth.common.hidePassword')
-						: translate('auth.common.showPassword')}
+						? $t('auth.common.hidePassword')
+						: $t('auth.common.showPassword')}
 					disabled={isLoading}
 					tabindex="-1"
 				>
@@ -208,25 +198,23 @@
 				</button>
 			</div>
 			{#if fieldErrors.password}
-				<span class="field-error">{translate(fieldErrors.password)}</span>
+				<span class="field-error">{$t(fieldErrors.password)}</span>
 			{/if}
-			<span class="field-hint">{translate('auth.signup.passwordHint')}</span>
+			<span class="field-hint">{$t('auth.signup.passwordHint')}</span>
 		</div>
 		<button type="submit" class="btn-submit" disabled={isLoading}>
 			{#if isLoading}
-				<span class="btn-loading"
-					><span class="spinner"></span>{translate('auth.signup.submitting')}</span
-				>
+				<span class="btn-loading"><span class="spinner"></span>{$t('auth.signup.submitting')}</span>
 			{:else}
-				{translate('auth.signup.submit')}
+				{$t('auth.signup.submit')}
 			{/if}
 		</button>
 	</form>
 	<div class="auth-switch">
 		<p>
-			{translate('auth.signup.switchText')}
+			{$t('auth.signup.switchText')}
 			<a href={resolve('/auth/login')} class="auth-link">
-				{translate('auth.signup.switchLink')}
+				{$t('auth.signup.switchLink')}
 			</a>
 		</p>
 	</div>

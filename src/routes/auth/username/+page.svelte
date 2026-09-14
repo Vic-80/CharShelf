@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { supabase } from '$lib/supabase';
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import { validateUsername, checkUsernameAvailability } from '$lib/utils/usernameValidation';
 
@@ -10,7 +9,6 @@
 	let errorMessage = $state('');
 	let availabilityStatus = $state<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
 	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
-	let translate = $state<(key: string) => string>(get(t));
 
 	function handleUsernameInput() {
 		if (debounceTimeout) clearTimeout(debounceTimeout);
@@ -100,38 +98,33 @@
 	}
 
 	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
 		return () => {
 			if (debounceTimeout) clearTimeout(debounceTimeout);
-			unsubscribe();
 		};
 	});
 </script>
 
 <svelte:head>
-	<title>{translate('auth.username.metaTitle')}</title>
+	<title>{$t('auth.username.metaTitle')}</title>
 </svelte:head>
 
 <div class="username-content">
-	<h1 class="page-title">{translate('auth.username.title')}</h1>
+	<h1 class="page-title">{$t('auth.username.title')}</h1>
 	<p class="page-subtitle">
-		{translate('auth.username.subtitleStart')}
-		<code class="url-preview">/@{username || translate('auth.username.placeholder')}</code>
+		{$t('auth.username.subtitleStart')}
+		<code class="url-preview">/@{username || $t('auth.username.placeholder')}</code>
 	</p>
 
 	{#if errorMessage}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{translate(errorMessage)}</span>
+			<span>{$t(errorMessage)}</span>
 		</div>
 	{/if}
 
 	<form onsubmit={handleSubmit} class="stack-form" novalidate>
 		<div class="form-group">
-			<label for="username" class="form-label">{translate('auth.common.username')}</label>
+			<label for="username" class="form-label">{$t('auth.common.username')}</label>
 			<input
 				type="text"
 				id="username"
@@ -151,14 +144,14 @@
 				{#if availabilityStatus === 'checking'}
 					<span class="status-text checking">
 						<span class="spinner small"></span>
-						{translate('auth.username.checking')}
+						{$t('auth.username.checking')}
 					</span>
 				{:else if availabilityStatus === 'available'}
-					<span class="status-text available">✓ {translate('auth.username.available')}</span>
+					<span class="status-text available">✓ {$t('auth.username.available')}</span>
 				{:else if availabilityStatus === 'taken'}
-					<span class="status-text taken">✕ {translate('auth.username.taken')}</span>
+					<span class="status-text taken">✕ {$t('auth.username.taken')}</span>
 				{:else if availabilityStatus === 'invalid' && errorMessage}
-					<span class="status-text invalid">⚠ {translate(errorMessage)}</span>
+					<span class="status-text invalid">⚠ {$t(errorMessage)}</span>
 				{/if}
 			</div>
 		</div>
@@ -170,10 +163,10 @@
 		>
 			{#if isLoading}
 				<span class="btn-loading"
-					><span class="spinner"></span>{translate('auth.username.submitting')}</span
+					><span class="spinner"></span>{$t('auth.username.submitting')}</span
 				>
 			{:else}
-				{translate('auth.username.submit')}
+				{$t('auth.username.submit')}
 			{/if}
 		</button>
 	</form>

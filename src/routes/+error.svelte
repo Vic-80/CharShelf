@@ -1,25 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/stores';
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
-	import type { TranslateParams } from '$lib/i18n/types';
-
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 
 	let status = $derived($page.status);
 	let notFound = $derived(status === 404);
-	let title = $derived(translate(notFound ? 'common.notFoundTitle' : 'common.errorTitle'));
-	let text = $derived(translate(notFound ? 'common.notFoundText' : 'common.errorText'));
+	let title = $derived($t(notFound ? 'common.notFoundTitle' : 'common.errorTitle'));
+	let text = $derived($t(notFound ? 'common.notFoundText' : 'common.errorText'));
 </script>
 
 <svelte:head>
@@ -31,7 +18,7 @@
 		<span class="error-status">{status}</span>
 		<h1 class="error-title">{title}</h1>
 		<p class="error-text">{text}</p>
-		<a href={resolve('/')} class="btn btn-primary">{translate('common.goHome')}</a>
+		<a href={resolve('/')} class="btn btn-primary">{$t('common.goHome')}</a>
 	</div>
 </main>
 

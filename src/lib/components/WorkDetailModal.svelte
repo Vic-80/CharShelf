@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { locale, t } from '$lib/i18n';
-	import type { Locale, TranslateParams } from '$lib/i18n/types';
+	import type { Locale } from '$lib/i18n/types';
 	import type { WorkType } from '$lib/types/database';
 
 	interface WorkDetail {
@@ -26,31 +25,15 @@
 
 	let { work, ownerUsername, isOwner = false, onClose }: Props = $props();
 
-	let translate = $state<(key: string, params?: TranslateParams) => string>(get(t));
-	let currentLocale = $state<Locale>('en');
-
 	let panel = $state<HTMLElement>();
 	let opener = $state<HTMLElement | null>(null);
 
 	onMount(() => {
-		const unsubscribeT = t.subscribe((value) => {
-			translate = value;
-		});
-
-		const unsubscribeLocale = locale.subscribe((value) => {
-			currentLocale = value;
-		});
-
 		opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		panel?.focus();
-
-		return () => {
-			unsubscribeT();
-			unsubscribeLocale();
-		};
 	});
 
-	let typeLabel = $derived(translate(`workType.${work.type}`));
+	let typeLabel = $derived($t(`workType.${work.type}`));
 
 	function formatDate(iso: string, localeValue: Locale): string {
 		try {
@@ -64,8 +47,8 @@
 		}
 	}
 
-	let createdDate = $derived(formatDate(work.created_at, currentLocale));
-	let updatedDate = $derived(formatDate(work.updated_at, currentLocale));
+	let createdDate = $derived(formatDate(work.created_at, $locale));
+	let updatedDate = $derived(formatDate(work.updated_at, $locale));
 
 	function handleClose() {
 		if (opener?.isConnected) {
@@ -104,7 +87,7 @@
 		<button
 			type="button"
 			class="close-button"
-			aria-label={translate('common.close')}
+			aria-label={$t('common.close')}
 			onclick={handleClose}
 		>
 			✕
@@ -129,28 +112,28 @@
 			<div class="work-body">
 				{#if work.synopsis}
 					<section class="work-section">
-						<h3 class="section-title">{translate('workDetail.synopsis')}</h3>
+						<h3 class="section-title">{$t('workDetail.synopsis')}</h3>
 						<p class="section-body">{work.synopsis}</p>
 					</section>
 				{/if}
 
 				{#if work.notes}
 					<section class="work-section">
-						<h3 class="section-title">{translate('workDetail.notes')}</h3>
+						<h3 class="section-title">{$t('workDetail.notes')}</h3>
 						<p class="section-body notes-body">{work.notes}</p>
 					</section>
 				{/if}
 			</div>
 
 			<footer class="work-footer">
-				<span>{translate('workDetail.addedOn', { date: createdDate })}</span>
+				<span>{$t('workDetail.addedOn', { date: createdDate })}</span>
 				{#if work.updated_at !== work.created_at}
-					<span>· {translate('workDetail.updatedOn', { date: updatedDate })}</span>
+					<span>· {$t('workDetail.updatedOn', { date: updatedDate })}</span>
 				{/if}
 				{#if isOwner}
 					<div class="owner-actions">
 						<a href={resolve('/works/[id]/edit', { id: work.id })} class="btn-edit">
-							✎ {translate('workDetail.edit')}
+							✎ {$t('workDetail.edit')}
 						</a>
 					</div>
 				{/if}

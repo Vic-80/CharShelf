@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { get } from 'svelte/store';
 	import { t } from '$lib/i18n';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	let deleteConfirmation = $state('');
-	let translate = $state<(key: string, params?: Record<string, string | number>) => string>(get(t));
 
 	let canDelete = $derived(
 		!!data.username && deleteConfirmation.trim().toLowerCase() === data.username.toLowerCase()
@@ -42,34 +39,26 @@
 	let changePasswordSuccess = $derived(resultSuccess(form?.changePassword));
 
 	let deleteAccountError = $derived(resultError(form?.deleteAccount));
-
-	onMount(() => {
-		const unsubscribe = t.subscribe((value) => {
-			translate = value;
-		});
-
-		return unsubscribe;
-	});
 </script>
 
 <svelte:head>
-	<title>{translate('settings.metaTitle')}</title>
+	<title>{$t('settings.metaTitle')}</title>
 </svelte:head>
 
 <div class="settings-content">
-	<h1 class="page-title">{translate('settings.title')}</h1>
-	<p class="page-subtitle">{translate('settings.subtitle')}</p>
+	<h1 class="page-title">{$t('settings.title')}</h1>
+	<p class="page-subtitle">{$t('settings.subtitle')}</p>
 
 	<section class="settings-section" aria-labelledby="username-heading">
 		<div class="section-header">
-			<h2 id="username-heading">{translate('settings.sections.username.title')}</h2>
-			<p>{translate('settings.sections.username.description')}</p>
+			<h2 id="username-heading">{$t('settings.sections.username.title')}</h2>
+			<p>{$t('settings.sections.username.description')}</p>
 		</div>
 
 		<form method="POST" action="?/updateUsername" class="stack-form">
 			<div class="form-group">
 				<label class="form-label" for="settings-username">
-					{translate('auth.common.username')}
+					{$t('auth.common.username')}
 				</label>
 				<input
 					id="settings-username"
@@ -83,7 +72,7 @@
 					required
 				/>
 				{#if updateUsernameError}
-					<span class="field-error">{translate(updateUsernameError)}</span>
+					<span class="field-error">{$t(updateUsernameError)}</span>
 				{/if}
 			</div>
 
@@ -91,7 +80,7 @@
 				<div class="alert alert-success" role="status">
 					<span class="alert-icon">✓</span>
 					<span>
-						{translate('settings.sections.username.success', {
+						{$t('settings.sections.username.success', {
 							username: updateUsernameResult
 						})}
 					</span>
@@ -99,21 +88,21 @@
 			{/if}
 
 			<button type="submit" class="btn-submit">
-				{translate('settings.sections.username.save')}
+				{$t('settings.sections.username.save')}
 			</button>
 		</form>
 	</section>
 
 	<section class="settings-section" aria-labelledby="email-heading">
 		<div class="section-header">
-			<h2 id="email-heading">{translate('settings.sections.email.title')}</h2>
-			<p>{translate('settings.sections.email.description')}</p>
+			<h2 id="email-heading">{$t('settings.sections.email.title')}</h2>
+			<p>{$t('settings.sections.email.description')}</p>
 		</div>
 
 		<form method="POST" action="?/changeEmail" class="stack-form">
 			<div class="form-group">
 				<label class="form-label" for="settings-email">
-					{translate('auth.common.email')}
+					{$t('auth.common.email')}
 				</label>
 				<input
 					id="settings-email"
@@ -125,33 +114,33 @@
 					required
 				/>
 				{#if changeEmailError}
-					<span class="field-error">{translate(changeEmailError)}</span>
+					<span class="field-error">{$t(changeEmailError)}</span>
 				{/if}
 			</div>
 
 			{#if changeEmailSuccess}
 				<div class="alert alert-success" role="status">
 					<span class="alert-icon">✓</span>
-					<span>{translate('settings.sections.email.confirmationSent')}</span>
+					<span>{$t('settings.sections.email.confirmationSent')}</span>
 				</div>
 			{/if}
 
 			<button type="submit" class="btn-submit">
-				{translate('settings.sections.email.save')}
+				{$t('settings.sections.email.save')}
 			</button>
 		</form>
 	</section>
 
 	<section class="settings-section" aria-labelledby="password-heading">
 		<div class="section-header">
-			<h2 id="password-heading">{translate('settings.sections.password.title')}</h2>
-			<p>{translate('settings.sections.password.description')}</p>
+			<h2 id="password-heading">{$t('settings.sections.password.title')}</h2>
+			<p>{$t('settings.sections.password.description')}</p>
 		</div>
 
 		<form method="POST" action="?/changePassword" class="stack-form">
 			<div class="form-group">
 				<label class="form-label" for="settings-current-password">
-					{translate('settings.sections.password.currentPassword')}
+					{$t('settings.sections.password.currentPassword')}
 				</label>
 				<input
 					id="settings-current-password"
@@ -165,7 +154,7 @@
 
 			<div class="form-group">
 				<label class="form-label" for="settings-new-password">
-					{translate('settings.sections.password.newPassword')}
+					{$t('settings.sections.password.newPassword')}
 				</label>
 				<input
 					id="settings-new-password"
@@ -180,7 +169,7 @@
 
 			<div class="form-group">
 				<label class="form-label" for="settings-confirm-password">
-					{translate('settings.sections.password.confirmPassword')}
+					{$t('settings.sections.password.confirmPassword')}
 				</label>
 				<input
 					id="settings-confirm-password"
@@ -192,33 +181,33 @@
 					required
 				/>
 				{#if changePasswordError}
-					<span class="field-error">{translate(changePasswordError)}</span>
+					<span class="field-error">{$t(changePasswordError)}</span>
 				{/if}
 			</div>
 
 			{#if changePasswordSuccess}
 				<div class="alert alert-success" role="status">
 					<span class="alert-icon">✓</span>
-					<span>{translate('settings.sections.password.success')}</span>
+					<span>{$t('settings.sections.password.success')}</span>
 				</div>
 			{/if}
 
 			<button type="submit" class="btn-submit">
-				{translate('settings.sections.password.save')}
+				{$t('settings.sections.password.save')}
 			</button>
 		</form>
 	</section>
 
 	<section class="settings-section settings-danger" aria-labelledby="delete-heading">
 		<div class="section-header">
-			<h2 id="delete-heading">{translate('settings.sections.delete.title')}</h2>
-			<p>{translate('settings.sections.delete.description')}</p>
+			<h2 id="delete-heading">{$t('settings.sections.delete.title')}</h2>
+			<p>{$t('settings.sections.delete.description')}</p>
 		</div>
 
 		<form method="POST" action="?/deleteAccount" class="stack-form">
 			<div class="form-group">
 				<label class="form-label" for="settings-delete-confirmation">
-					{translate('settings.sections.delete.confirmLabel')}
+					{$t('settings.sections.delete.confirmLabel')}
 				</label>
 				<input
 					id="settings-delete-confirmation"
@@ -226,21 +215,21 @@
 					name="usernameConfirmation"
 					type="text"
 					bind:value={deleteConfirmation}
-					placeholder={translate('settings.sections.delete.confirmPlaceholder')}
+					placeholder={$t('settings.sections.delete.confirmPlaceholder')}
 					autocomplete="off"
 					spellcheck="false"
 					autocapitalize="none"
 					required
 				/>
 				{#if deleteAccountError}
-					<span class="field-error">{translate(deleteAccountError)}</span>
+					<span class="field-error">{$t(deleteAccountError)}</span>
 				{/if}
 			</div>
 
-			<p class="danger-warning">{translate('settings.sections.delete.warning')}</p>
+			<p class="danger-warning">{$t('settings.sections.delete.warning')}</p>
 
 			<button type="submit" class="btn-danger" disabled={!canDelete}>
-				{translate('settings.sections.delete.button')}
+				{$t('settings.sections.delete.button')}
 			</button>
 		</form>
 	</section>
