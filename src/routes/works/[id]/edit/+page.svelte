@@ -1,17 +1,15 @@
 <script lang="ts">
-	import { supabase } from '$lib/supabase';
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import type { PageData } from './$types';
-	import type { WorkType } from '$lib/types/database';
+	import type { PageData, ActionData } from './$types';
+	import type { WorkType, AsciiMetadata } from '$lib/types/database';
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
-	import type { AsciiMetadata } from '$lib/types/database';
 	import { untrack } from 'svelte';
 	import { t } from '$lib/i18n';
-	import { isValidAsciiHtml } from '$lib/utils/sanitizeAscii';
 
-	let { data } = $props<{ data: PageData }>();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let title = $state(untrack(() => data.work.title));
 	let type = $state<WorkType>(untrack(() => data.work.type));
@@ -22,8 +20,6 @@
 	let asciiMeta = $state<AsciiMetadata | null>(untrack(() => data.work.ascii_metadata));
 
 	let isLoading = $state(false);
-	let errorMessage = $state('');
-	let successMessage = $state('');
 	let showDeleteModal = $state(false);
 	let isDeleting = $state(false);
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
@@ -36,96 +32,25 @@
 		return !fieldErrors.title && !fieldErrors.year;
 	}
 
-	async function handleSubmit(event: Event) {
-		event.preventDefault();
-		errorMessage = '';
-		successMessage = '';
-		if (!validateForm()) return;
-		if (asciiHtml && !isValidAsciiHtml(asciiHtml)) {
-			errorMessage = 'workForm.errors.invalidAscii';
-			return;
-		}
-		isLoading = true;
-		try {
-			const { error } = await supabase
-				.from('works')
-				.update({
-					title: title.trim(),
-					type,
-					year: year === '' ? null : Number(year),
-					synopsis: synopsis.trim() || null,
-					notes: notes.trim() || null,
-					ascii_art: asciiHtml,
-					ascii_metadata: asciiMeta
-				})
-				.eq('id', data.work.id);
-			if (error) {
-				errorMessage = error.message;
-				return;
-			}
-			successMessage = 'editWork.success';
-			setTimeout(() => {
-				if (data.username) {
-					window.location.href = `/@${encodeURIComponent(data.username)}?work=${data.work.id}`;
-				} else {
-					window.location.href = '/';
-				}
-			}, 800);
-		} catch (err) {
-			console.error('Error updating work:', err);
-			errorMessage = 'workForm.errors.unexpected';
-		} finally {
-			isLoading = false;
-		}
-	}
-
 	function handleAsciiChange(html: string | null, metadata: AsciiMetadata) {
 		asciiHtml = html;
 		asciiMeta = metadata;
-	}
-
-	async function handleDelete() {
-		isDeleting = true;
-		errorMessage = '';
-		try {
-			const { error } = await supabase.from('works').delete().eq('id', data.work.id);
-			if (error) {
-				errorMessage = error.message;
-				showDeleteModal = false;
-				return;
-			}
-			window.location.href = '/';
-		} catch (err) {
-			console.error('Error deleting work:', err);
-			errorMessage = 'workForm.errors.deleteFailed';
-			showDeleteModal = false;
-		} finally {
-			isDeleting = false;
-		}
-	}
-
-	function openDeleteModal() {
-		showDeleteModal = true;
-	}
-
-	function closeDeleteModal() {
-		showDeleteModal = false;
 	}
 </script>
 
 <svelte:head>
 	<title>{$t('editWork.metaTitle', { title: data.work.title })}</title>
 </svelte:head>
+
 <main class="edit-container">
 	<div class="edit-card">
-		<!-- Breadcrumb -->
 		<nav class="breadcrumb" aria-label="Breadcrumb">
 			<a href={resolve('/@[username]', { username: data.username ?? '' })} class="breadcrumb-link">
 				@{data.username}
 			</a>
 			<span class="breadcrumb-separator">›</span>
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve --><a
-				href={resolve('/@[username]', { username: data.username ?? '' }) + '?work=' + data.work.id}
+			<a
+				href="{resolve('/@[username]', { username: data.username ?? '' })}?work={data.work.id}"
 				class="breadcrumb-link"
 			>
 				{data.work.title}
@@ -133,21 +58,41 @@
 			<span class="breadcrumb-separator">›</span>
 			<span class="breadcrumb-current">{$t('workDetail.edit')}</span>
 		</nav>
+
 		<h1 class="page-title">{$t('editWork.title')}</h1>
 		<p class="page-subtitle">{$t('editWork.subtitle')}</p>
-		{#if successMessage}
-			<div class="alert alert-success" role="alert">
-				<span class="alert-icon">✓</span>
-				<span>{$t(successMessage)}</span>
-			</div>
-		{/if}
-		{#if errorMessage}
+
+		{#if form?.error}
 			<div class="alert alert-error" role="alert">
 				<span class="alert-icon">✕</span>
-				<span>{$t(errorMessage)}</span>
+				<span>{$t(form.error)}</span>
 			</div>
 		{/if}
-		<form onsubmit={handleSubmit} class="stack-form" novalidate>
+
+		<form
+			method="POST"
+			action="?/update"
+			use:enhance={({ cancel }) => {
+				if (!validateForm()) {
+					cancel();
+					return;
+				}
+				isLoading = true;
+				return async ({ update }) => {
+					isLoading = false;
+					await update();
+				};
+			}}
+			class="stack-form"
+			novalidate
+		>
+			<input type="hidden" name="ascii_art" value={asciiHtml ?? ''} />
+			<input
+				type="hidden"
+				name="ascii_metadata"
+				value={asciiMeta ? JSON.stringify(asciiMeta) : ''}
+			/>
+
 			<div class="form-group">
 				<label for="title" class="form-label">
 					{$t('workForm.fields.title')} *
@@ -166,6 +111,7 @@
 					<span class="field-error">{$t(fieldErrors.title)}</span>
 				{/if}
 			</div>
+
 			<div class="form-group">
 				<label for="type" class="form-label">{$t('workForm.fields.type')} *</label>
 				<select
@@ -183,6 +129,7 @@
 					{/each}
 				</select>
 			</div>
+
 			<div class="form-group">
 				<label for="year" class="form-label">{$t('workForm.fields.year')}</label>
 				<input
@@ -198,6 +145,7 @@
 					<span class="field-error">{$t(fieldErrors.year)}</span>
 				{/if}
 			</div>
+
 			<div class="form-group">
 				<label for="synopsis" class="form-label">{$t('workForm.fields.synopsis')}</label>
 				<textarea
@@ -208,6 +156,7 @@
 					rows="4"
 					disabled={isLoading}></textarea>
 			</div>
+
 			<div class="form-group">
 				<label for="notes" class="form-label">{$t('workForm.fields.notes')}</label>
 				<textarea
@@ -218,6 +167,7 @@
 					rows="4"
 					disabled={isLoading}></textarea>
 			</div>
+
 			<div class="form-group">
 				<span class="form-label">{$t('workForm.fields.cover')}</span>
 				<AsciiEditor
@@ -227,6 +177,7 @@
 				/>
 				<span class="field-hint">{$t('workForm.hints.coverEdit')}</span>
 			</div>
+
 			<div class="form-actions">
 				<button type="submit" class="btn-submit" disabled={isLoading}>
 					{#if isLoading}
@@ -245,13 +196,20 @@
 				</a>
 			</div>
 		</form>
+
 		<div class="delete-section">
-			<button type="button" class="btn-delete" onclick={openDeleteModal} disabled={isLoading}>
+			<button
+				type="button"
+				class="btn-delete"
+				onclick={() => (showDeleteModal = true)}
+				disabled={isLoading}
+			>
 				🗑️ {$t('workForm.delete.button')}
 			</button>
 		</div>
 	</div>
 </main>
+
 {#if showDeleteModal}
 	<div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
 		<div class="modal-content">
@@ -262,16 +220,27 @@
 				{$t('workForm.delete.textStart')}
 				<strong>"{data.work.title}"</strong>{$t('workForm.delete.textEnd')}
 			</p>
-			<div class="modal-actions">
+			<form
+				method="POST"
+				action="?/delete"
+				use:enhance={() => {
+					isDeleting = true;
+					return async ({ update }) => {
+						isDeleting = false;
+						await update();
+					};
+				}}
+				class="modal-actions"
+			>
 				<button
 					type="button"
 					class="btn btn-secondary"
-					onclick={closeDeleteModal}
+					onclick={() => (showDeleteModal = false)}
 					disabled={isDeleting}
 				>
 					{$t('common.cancel')}
 				</button>
-				<button type="button" class="btn btn-danger" onclick={handleDelete} disabled={isDeleting}>
+				<button type="submit" class="btn btn-danger" disabled={isDeleting}>
 					{#if isDeleting}
 						<span class="btn-loading"
 							><span class="spinner"></span>{$t('workForm.delete.deleting')}</span
@@ -280,7 +249,7 @@
 						{$t('workForm.delete.confirm')}
 					{/if}
 				</button>
-			</div>
+			</form>
 		</div>
 	</div>
 {/if}
@@ -302,7 +271,6 @@
 		border-radius: 12px;
 		box-shadow: var(--shadow);
 	}
-	/* Breadcrumb */
 	.breadcrumb {
 		display: flex;
 		align-items: center;
@@ -364,7 +332,6 @@
 	.btn-cancel {
 		text-align: center;
 	}
-	/* Delete Section */
 	.delete-section {
 		margin-top: 2rem;
 		padding-top: 2rem;
@@ -390,7 +357,6 @@
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
-	/* Modal */
 	.modal-overlay {
 		position: fixed;
 		inset: 0;
@@ -446,7 +412,6 @@
 		opacity: 0.7;
 		cursor: not-allowed;
 	}
-	/* Dark mode modal (driven by data-theme, not OS preference) */
 	:root[data-theme='dark'] .modal-overlay {
 		background: rgba(0, 0, 0, 0.7);
 	}
