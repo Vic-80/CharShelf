@@ -2,8 +2,9 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { SvelteURL } from 'svelte/reactivity';
 	import type { PageData } from './$types';
-	import { t } from '$lib/i18n';
+	import { locale, t } from '$lib/i18n';
 	import { ShelfFilters } from '$lib/shelf/filters.svelte';
 	import WorkDetailModal from '$lib/components/WorkDetailModal.svelte';
 	import SiteFooter from '$lib/components/SiteFooter.svelte';
@@ -14,7 +15,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	let filters = new ShelfFilters(() => data.works);
+	let filters = new ShelfFilters(() => data.works, page.url.searchParams);
 
 	let activeWorkId = $derived(page.url.searchParams.get('work'));
 	let activeWork = $derived(
@@ -23,19 +24,101 @@
 			: null
 	);
 
+	let activeIndex = $derived(
+		activeWorkId ? filters.visibleWorks.findIndex((work) => work.id === activeWorkId) : -1
+	);
+
+	let hasPrev = $derived(activeIndex > 0);
+	let hasNext = $derived(activeIndex >= 0 && activeIndex < filters.visibleWorks.length - 1);
+
+	let noResultsDescription = $derived.by(() => {
+		const query = filters.searchQuery.trim();
+		const hasType = filters.typeFilter !== 'all';
+		const typeName = hasType ? $t(`workType.${filters.typeFilter}`) : '';
+
+		if ($locale === 'es') {
+			if (query && hasType) {
+				return `No se encontraron obras que coincidan con "${query}" en la categoría ${typeName}.`;
+			}
+			if (query) {
+				return `No se encontraron obras que coincidan con "${query}".`;
+			}
+			if (hasType) {
+				return `Aún no hay obras registradas en la categoría ${typeName}.`;
+			}
+			return 'No se encontraron resultados con los filtros actuales.';
+		} else {
+			if (query && hasType) {
+				return `No works found matching "${query}" in ${typeName}.`;
+			}
+			if (query) {
+				return `No works found matching "${query}".`;
+			}
+			if (hasType) {
+				return `No works found in ${typeName}.`;
+			}
+			return 'No works found with the current filters.';
+		}
+	});
+
+	let resetLabel = $derived($locale === 'es' ? 'Restablecer filtros' : 'Reset filters');
+
 	function openModal(id: string) {
-		const url = new URL(page.url);
+		const url = new SvelteURL(page.url);
 		url.searchParams.set('work', id);
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(url, { keepFocus: true, noScroll: true });
 	}
 
 	function closeModal() {
-		goto(resolve('/@[username]', { username: data.profile.username }), {
+		const url = new SvelteURL(page.url);
+		url.searchParams.delete('work');
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(url, {
 			replaceState: true,
 			noScroll: true
 		});
 	}
+
+	function handlePrev() {
+		if (hasPrev) {
+			const prevWork = filters.visibleWorks[activeIndex - 1];
+			if (prevWork) openModal(prevWork.id);
+		}
+	}
+
+	function handleNext() {
+		if (hasNext) {
+			const nextWork = filters.visibleWorks[activeIndex + 1];
+			if (nextWork) openModal(nextWork.id);
+		}
+	}
+
+	$effect(() => {
+		void filters.searchQuery;
+		void filters.typeFilter;
+		void filters.sortKey;
+		void filters.sortOrder;
+
+		if (typeof window === 'undefined') return;
+
+		const nextParams = filters.toSearchParams(page.url.searchParams);
+		if (activeWorkId) {
+			nextParams.set('work', activeWorkId);
+		} else {
+			nextParams.delete('work');
+		}
+
+		const currentSearch = page.url.searchParams.toString();
+		const nextSearch = nextParams.toString();
+
+		if (currentSearch !== nextSearch) {
+			const nextUrl = new SvelteURL(page.url);
+			nextUrl.search = nextSearch;
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
+			goto(nextUrl, { replaceState: true, keepFocus: true, noScroll: true });
+		}
+	});
 </script>
 
 <svelte:head>
@@ -54,7 +137,12 @@
 	/>
 
 	{#if data.works.length > 0}
-		<ShelfToolbar bind:searchQuery={filters.searchQuery} bind:sortKey={filters.sortKey} />
+		<ShelfToolbar
+			bind:searchQuery={filters.searchQuery}
+			bind:sortKey={filters.sortKey}
+			bind:sortOrder={filters.sortOrder}
+			isOwner={data.isOwner}
+		/>
 	{/if}
 
 	{#if data.works.length === 0}
@@ -67,13 +155,13 @@
 			{/if}
 		</EmptyState>
 	{:else if filters.filteredWorks.length === 0}
-		<EmptyState icon="⌕" title={$t('library.noResults')} />
+		<EmptyState icon="⌕" title={$t('library.noResults')} description={noResultsDescription}>
+			<button type="button" class="empty-cta" onclick={() => filters.resetFilters()}>
+				{resetLabel}
+			</button>
+		</EmptyState>
 	{:else}
-		<WorksGrid
-			works={filters.visibleWorks}
-			showFeatured={filters.showFeatured}
-			onOpen={openModal}
-		/>
+		<WorksGrid works={filters.visibleWorks} isOwner={data.isOwner} onOpen={openModal} />
 	{/if}
 </main>
 
@@ -84,6 +172,12 @@
 		work={activeWork}
 		ownerUsername={data.profile.username}
 		isOwner={data.isOwner}
+		{hasPrev}
+		{hasNext}
+		currentIndex={activeIndex}
+		totalCount={filters.visibleWorks.length}
+		onPrev={handlePrev}
+		onNext={handleNext}
 		onClose={closeModal}
 	/>
 {/if}
