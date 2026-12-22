@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { supabase } from '$lib/supabase';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -7,58 +6,23 @@
 	import { t } from '$lib/i18n';
 	import LanguageToggle from '$lib/components/LanguageToggle.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import type { User } from '@supabase/supabase-js';
 
-	let user = $state<User | null>(null);
-	let username = $state<string | null>(null);
-	let isSigningOut = $state(false);
+	let user = $derived(page.data.user);
+	let username = $derived(page.data.user?.username ?? null);
 	let profileMenuOpen = $state(false);
 	let scrolled = $state(false);
 
 	let initial = $derived(username ? username.charAt(0).toUpperCase() : '@');
 
-	async function loadUsername(userId: string) {
-		const { data } = await supabase.from('profiles').select('username').eq('id', userId).single();
-		username = data?.username ?? null;
-	}
-
 	onMount(() => {
-		async function load() {
-			const { data } = await supabase.auth.getSession();
-			user = data.session?.user ?? null;
-			if (user) await loadUsername(user.id);
-		}
-
-		load();
-
 		window.addEventListener('scroll', handleScroll, { passive: true });
-
-		const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-			setTimeout(async () => {
-				user = session?.user ?? null;
-				if (user) {
-					await loadUsername(user.id);
-				} else {
-					username = null;
-				}
-			}, 0);
-		});
-
 		return () => {
-			sub.subscription.unsubscribe();
 			window.removeEventListener('scroll', handleScroll);
 		};
 	});
 
 	function handleScroll() {
 		scrolled = window.scrollY > 60;
-	}
-
-	async function handleSignOut() {
-		isSigningOut = true;
-		await supabase.auth.signOut();
-		profileMenuOpen = false;
-		await goto(resolve('/'));
 	}
 
 	function closeMenu() {
@@ -71,6 +35,7 @@
 			goto(resolve('/@[username]', { username }));
 		}
 	}
+
 	function clickOutside(node: HTMLElement, callback: () => void) {
 		const handler = (event: MouseEvent) => {
 			if (!node.contains(event.target as Node)) {
@@ -178,14 +143,11 @@
 				<ThemeToggle />
 			</div>
 
-			<button
-				class="profile-menu-signout"
-				onclick={handleSignOut}
-				disabled={isSigningOut}
-				role="menuitem"
-			>
-				{isSigningOut ? $t('nav.auth.signingOut') : $t('nav.auth.signOut')}
-			</button>
+			<form method="POST" action="/auth/logout">
+				<button type="submit" class="profile-menu-signout" role="menuitem">
+					{$t('nav.auth.signOut')}
+				</button>
+			</form>
 		</div>
 	{/if}
 </nav>
@@ -376,11 +338,6 @@
 		border-color: var(--brand);
 	}
 
-	.masthead-signout:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
-
 	.profile-menu {
 		position: absolute;
 		top: calc(3.5rem + 1px);
@@ -443,6 +400,7 @@
 	}
 
 	.profile-menu-signout {
+		width: 100%;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -461,11 +419,6 @@
 	.profile-menu-signout:hover:not(:disabled) {
 		color: var(--brand);
 		border-color: var(--brand);
-	}
-
-	.profile-menu-signout:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
 	}
 
 	@media (max-width: 640px) {

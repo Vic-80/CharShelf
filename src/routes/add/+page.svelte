@@ -1,15 +1,13 @@
 <script lang="ts">
-	import { supabase } from '$lib/supabase';
-	import type { WorkCreateInput, WorkType } from '$lib/types/database';
+	import { enhance } from '$app/forms';
+	import type { WorkType, AsciiMetadata } from '$lib/types/database';
 	import { WORK_TYPES } from '$lib/types/database';
 	import { validateTitle, validateYear } from '$lib/utils/validation';
 	import AsciiEditor from '$lib/components/AsciiEditor.svelte';
-	import type { AsciiMetadata } from '$lib/types/database';
-	import type { PageData } from './$types';
 	import { t } from '$lib/i18n';
-	import { isValidAsciiHtml } from '$lib/utils/sanitizeAscii';
+	import type { ActionData } from './$types';
 
-	let { data } = $props<{ data: PageData }>();
+	let { form }: { form: ActionData } = $props();
 
 	let title = $state('');
 	let type = $state<WorkType>('movie');
@@ -18,8 +16,6 @@
 	let year = $state<number | ''>('');
 
 	let isLoading = $state(false);
-	let errorMessage = $state('');
-	let successMessage = $state('');
 	let fieldErrors = $state<{ title?: string; year?: string }>({});
 
 	let asciiHtml = $state<string | null>(null);
@@ -37,78 +33,6 @@
 		};
 		return !fieldErrors.title && !fieldErrors.year;
 	}
-
-	async function handleSubmit(event: Event) {
-		event.preventDefault();
-		errorMessage = '';
-		successMessage = '';
-
-		if (!validateForm()) return;
-		// Defense-in-depth: reject ascii_art that doesn't match the expected
-		// safe structure before it reaches the database.
-		if (asciiHtml && !isValidAsciiHtml(asciiHtml)) {
-			errorMessage = 'workForm.errors.invalidAscii';
-			return;
-		}
-		isLoading = true;
-
-		try {
-			const workData: WorkCreateInput = {
-				title: title.trim(),
-				type: type,
-				synopsis: synopsis.trim() || undefined,
-				notes: notes.trim() || undefined,
-				year: year === '' ? undefined : Number(year),
-				ascii_art: asciiHtml || undefined,
-				ascii_metadata: asciiHtml ? (asciiMeta ?? undefined) : undefined
-			};
-
-			const { data: newWork, error } = await supabase
-				.from('works')
-				.insert({
-					user_id: data.userId,
-					...workData
-				})
-				.select('id')
-				.single();
-
-			if (error) {
-				if (error.code === '23505') {
-					errorMessage = 'workForm.errors.duplicate';
-				} else {
-					errorMessage = error.message;
-				}
-				return;
-			}
-
-			successMessage = 'addWork.success';
-
-			title = '';
-			type = 'movie';
-			synopsis = '';
-			notes = '';
-			year = '';
-			asciiHtml = null;
-			asciiMeta = null;
-
-			setTimeout(() => {
-				if (newWork) {
-					if (data.username) {
-						window.location.href = `/@${encodeURIComponent(data.username)}?work=${newWork.id}`;
-					} else {
-						window.location.href = '/';
-					}
-				} else {
-					window.location.href = '/';
-				}
-			}, 1500);
-		} catch (err) {
-			console.error('Error creating work:', err);
-			errorMessage = 'workForm.errors.unexpected';
-		} finally {
-			isLoading = false;
-		}
-	}
 </script>
 
 <svelte:head>
@@ -120,21 +44,36 @@
 		<h1 class="page-title">{$t('addWork.title')}</h1>
 		<p class="page-subtitle">{$t('addWork.subtitle')}</p>
 
-		{#if successMessage}
-			<div class="alert alert-success" role="alert">
-				<span class="alert-icon">✓</span>
-				<span>{$t(successMessage)}</span>
-			</div>
-		{/if}
-
-		{#if errorMessage}
+		{#if form?.error}
 			<div class="alert alert-error" role="alert">
 				<span class="alert-icon">✕</span>
-				<span>{$t(errorMessage)}</span>
+				<span>{$t(form.error)}</span>
 			</div>
 		{/if}
 
-		<form onsubmit={handleSubmit} class="stack-form" novalidate>
+		<form
+			method="POST"
+			use:enhance={({ cancel }) => {
+				if (!validateForm()) {
+					cancel();
+					return;
+				}
+				isLoading = true;
+				return async ({ update }) => {
+					isLoading = false;
+					await update();
+				};
+			}}
+			class="stack-form"
+			novalidate
+		>
+			<input type="hidden" name="ascii_art" value={asciiHtml ?? ''} />
+			<input
+				type="hidden"
+				name="ascii_metadata"
+				value={asciiMeta ? JSON.stringify(asciiMeta) : ''}
+			/>
+
 			<div class="form-group">
 				<label for="title" class="form-label">
 					{$t('workForm.fields.title')} *

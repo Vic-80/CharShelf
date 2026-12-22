@@ -1,38 +1,27 @@
-import { createSupabaseServerClient } from '$lib/supabaseServer';
 import type { Handle } from '@sveltejs/kit';
+import { validateSessionToken } from '$lib/server/auth/session';
+import { setSessionTokenCookie, deleteSessionTokenCookie } from '$lib/server/auth/cookies';
 
-/**
- * Runs on EVERY request.
- * Creates a server-side Supabase client bound to cookies,
- * verifies the user via getUser() (server-authenticated),
- * and exposes it via event.locals.
- *
- * After this hook, any load function can use:
- *   locals.supabase / locals.session / locals.user
- *
- * Note: We use getUser() instead of getSession().user because
- * getUser() verifies the JWT against the Supabase Auth server,
- * while getSession() only reads the locally-stored cookie.
- * This eliminates the "insecure getSession()" warning.
- */
 export const handle: Handle = async ({ event, resolve }) => {
-	event.locals.supabase = createSupabaseServerClient(event.cookies);
+	const token = event.cookies.get('session') ?? null;
 
-	// Verify the user against the Supabase Auth server.
-	// This makes an HTTP request but guarantees the user is authentic.
-	const {
-		data: { user }
-	} = await event.locals.supabase.auth.getUser();
+	if (!token) {
+		event.locals.user = null;
+		event.locals.session = null;
+		return resolve(event);
+	}
 
-	// Keep session available for code that needs access_token or refresh_token.
-	const {
-		data: { session }
-	} = await event.locals.supabase.auth.getSession();
+	const { session, user } = await validateSessionToken(token);
 
+	if (session) {
+		// Keep cookie expiry in sync when sessions are renewed
+		setSessionTokenCookie(event, token, session.expiresAt);
+	} else {
+		deleteSessionTokenCookie(event);
+	}
+
+	event.locals.user = user;
 	event.locals.session = session;
-	event.locals.user = user ?? null;
 
-	return resolve(event, {
-		filterSerializedResponseHeaders: (name) => name === 'set-cookie' || name === 'content-range'
-	});
+	return resolve(event);
 };

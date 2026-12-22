@@ -1,33 +1,16 @@
 <script lang="ts">
-	import { supabase } from '$lib/supabase';
-	import { redirectToAppropriatePage } from '$lib/utils/auth';
-	import { page } from '$app/stores';
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
+	import type { ActionData } from './$types';
+
+	let { form }: { form: ActionData } = $props();
 
 	let email = $state('');
 	let password = $state('');
 	let isLoading = $state(false);
-	let errorMessage = $state('');
 	let fieldErrors = $state<{ email?: string; password?: string }>({});
 	let showPassword = $state(false);
-
-	let confirmed = $derived($page.url.searchParams.get('confirmed') === 'true');
-	let urlError = $derived($page.url.searchParams.get('error') !== null);
-
-	onMount(() => {
-		async function load() {
-			const { data } = await supabase.auth.getSession();
-			if (data.session) {
-				const target = await redirectToAppropriatePage();
-				if (target !== '/auth/login') {
-					window.location.href = target;
-				}
-			}
-		}
-		load();
-	});
 
 	function validateEmail(value: string): string | null {
 		if (!value.trim()) return 'auth.validation.emailRequired';
@@ -43,67 +26,39 @@
 		};
 		return !fieldErrors.email && !fieldErrors.password;
 	}
-
-	async function handleLogin(event: Event) {
-		event.preventDefault();
-		errorMessage = '';
-		if (!validateForm()) return;
-		isLoading = true;
-		try {
-			const { data, error } = await supabase.auth.signInWithPassword({
-				email: email.trim().toLowerCase(),
-				password
-			});
-			if (error) {
-				if (error.message.includes('Invalid login credentials')) {
-					errorMessage = 'auth.login.errors.invalidCredentials';
-				} else if (error.message.includes('Email not confirmed')) {
-					errorMessage = 'auth.login.errors.emailNotConfirmed';
-				} else if (error.message.includes('rate limit')) {
-					errorMessage = 'auth.login.errors.rateLimit';
-				} else {
-					errorMessage = error.message;
-				}
-				return;
-			}
-			if (data.session) {
-				const target = await redirectToAppropriatePage();
-				window.location.href = target;
-			}
-		} catch (err) {
-			console.error('Login error:', err);
-			errorMessage = 'auth.errors.unexpected';
-		} finally {
-			isLoading = false;
-		}
-	}
 </script>
 
 <svelte:head>
 	<title>{$t('auth.login.metaTitle')}</title>
 </svelte:head>
+
 <div class="login-content">
 	<h1 class="page-title">{$t('auth.login.title')}</h1>
 	<p class="page-subtitle">{$t('auth.login.subtitle')}</p>
-	{#if confirmed}
-		<div class="alert alert-success" role="alert">
-			<span class="alert-icon">✓</span>
-			<span>{$t('auth.login.confirmed')}</span>
-		</div>
-	{/if}
-	{#if urlError}
+
+	{#if form?.error}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{$t('auth.login.confirmationFailed')}</span>
+			<span>{$t(form.error)}</span>
 		</div>
 	{/if}
-	{#if errorMessage}
-		<div class="alert alert-error" role="alert">
-			<span class="alert-icon">✕</span>
-			<span>{$t(errorMessage)}</span>
-		</div>
-	{/if}
-	<form onsubmit={handleLogin} class="stack-form" novalidate>
+
+	<form
+		method="POST"
+		use:enhance={({ cancel }) => {
+			if (!validateForm()) {
+				cancel();
+				return;
+			}
+			isLoading = true;
+			return async ({ update }) => {
+				isLoading = false;
+				await update();
+			};
+		}}
+		class="stack-form"
+		novalidate
+	>
 		<div class="form-group">
 			<label for="email" class="form-label">{$t('auth.common.email')}</label>
 			<input
@@ -122,6 +77,7 @@
 				<span class="field-error">{$t(fieldErrors.email)}</span>
 			{/if}
 		</div>
+
 		<div class="form-group">
 			<label for="password" class="form-label">{$t('auth.common.password')}</label>
 			<div class="password-wrapper">
@@ -192,6 +148,7 @@
 				<span class="field-error">{$t(fieldErrors.password)}</span>
 			{/if}
 		</div>
+
 		<button type="submit" class="btn-submit" disabled={isLoading}>
 			{#if isLoading}
 				<span class="btn-loading"><span class="spinner"></span>{$t('auth.login.submitting')}</span>
@@ -200,6 +157,7 @@
 			{/if}
 		</button>
 	</form>
+
 	<div class="auth-switch">
 		<p>
 			{$t('auth.login.switchText')}

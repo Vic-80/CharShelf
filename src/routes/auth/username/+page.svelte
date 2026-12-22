@@ -1,107 +1,23 @@
 <script lang="ts">
-	import { supabase } from '$lib/supabase';
-	import { onMount } from 'svelte';
+	import { enhance } from '$app/forms';
+	import { untrack } from 'svelte';
 	import { t } from '$lib/i18n';
-	import { validateUsername, checkUsernameAvailability } from '$lib/utils/usernameValidation';
+	import { validateUsername } from '$lib/utils/usernameValidation';
+	import type { ActionData, PageData } from './$types';
 
-	let username = $state('');
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	let username = $state(untrack(() => data.username ?? ''));
 	let isLoading = $state(false);
-	let errorMessage = $state('');
-	let availabilityStatus = $state<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
-	let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+	let clientError = $state('');
 
-	function handleUsernameInput() {
-		if (debounceTimeout) clearTimeout(debounceTimeout);
-
-		username = username.toLowerCase();
-
-		debounceTimeout = setTimeout(async () => {
-			if (username.length < 3) {
-				const validation = validateUsername(username);
-				if (!validation.valid) {
-					availabilityStatus = 'invalid';
-					errorMessage = validation.message || '';
-				} else {
-					availabilityStatus = 'idle';
-					errorMessage = '';
-				}
-				return;
-			}
-
-			const validation = validateUsername(username);
-			if (!validation.valid) {
-				availabilityStatus = 'invalid';
-				errorMessage = validation.message || '';
-				return;
-			}
-
-			availabilityStatus = 'checking';
-			errorMessage = '';
-
-			const result = await checkUsernameAvailability(username);
-			if (result.status === 'available') {
-				availabilityStatus = 'available';
-				errorMessage = '';
-			} else if (result.status === 'taken') {
-				availabilityStatus = 'taken';
-				errorMessage = result.message || 'auth.validation.usernameTaken';
-			} else {
-				availabilityStatus = 'invalid';
-				errorMessage = result.message || 'auth.validation.usernameCheckError';
-			}
-		}, 500);
-	}
-
-	async function handleSubmit(event: Event) {
-		event.preventDefault();
-
-		if (availabilityStatus !== 'available') {
-			errorMessage = 'auth.validation.usernameChooseAvailable';
-			return;
-		}
-
-		isLoading = true;
-		errorMessage = '';
-
-		try {
-			const {
-				data: { user }
-			} = await supabase.auth.getUser();
-
-			if (!user) {
-				errorMessage = 'auth.validation.notAuthenticated';
-				return;
-			}
-
-			const { error } = await supabase
-				.from('profiles')
-				.update({ username: username.toLowerCase() })
-				.eq('id', user.id);
-
-			if (error) {
-				if (error.code === '23505') {
-					errorMessage = 'auth.validation.usernameTaken';
-					availabilityStatus = 'taken';
-				} else {
-					throw error;
-				}
-				return;
-			}
-
-			window.location.href = `/@${username.toLowerCase()}`;
-		} catch (err) {
-			console.error('Error updating username:', err);
-			errorMessage = 'auth.errors.unexpected';
-		} finally {
-			isLoading = false;
+	function handleInput() {
+		clientError = '';
+		const validation = validateUsername(username);
+		if (!validation.valid && username.length >= 3) {
+			clientError = validation.message ?? '';
 		}
 	}
-
-	onMount(() => {
-		return () => {
-			if (debounceTimeout) clearTimeout(debounceTimeout);
-		};
-	});
 </script>
 
 <svelte:head>
@@ -115,14 +31,31 @@
 		<code class="url-preview">/@{username || $t('auth.username.placeholder')}</code>
 	</p>
 
-	{#if errorMessage}
+	{#if form?.error || clientError}
 		<div class="alert alert-error" role="alert">
 			<span class="alert-icon">✕</span>
-			<span>{$t(errorMessage)}</span>
+			<span>{$t(form?.error || clientError)}</span>
 		</div>
 	{/if}
 
-	<form onsubmit={handleSubmit} class="stack-form" novalidate>
+	<form
+		method="POST"
+		use:enhance={({ cancel }) => {
+			const validation = validateUsername(username);
+			if (!validation.valid) {
+				clientError = validation.message ?? '';
+				cancel();
+				return;
+			}
+			isLoading = true;
+			return async ({ update }) => {
+				isLoading = false;
+				await update();
+			};
+		}}
+		class="stack-form"
+		novalidate
+	>
 		<div class="form-group">
 			<label for="username" class="form-label">{$t('auth.common.username')}</label>
 			<input
@@ -130,37 +63,17 @@
 				id="username"
 				name="username"
 				bind:value={username}
-				oninput={handleUsernameInput}
+				oninput={handleInput}
 				class="form-input"
-				class:input-error={availabilityStatus === 'invalid' || availabilityStatus === 'taken'}
-				class:input-success={availabilityStatus === 'available'}
 				autocomplete="username"
 				required
 				disabled={isLoading}
 				spellcheck="false"
 				autocapitalize="none"
 			/>
-			<div class="status-indicator">
-				{#if availabilityStatus === 'checking'}
-					<span class="status-text checking">
-						<span class="spinner small"></span>
-						{$t('auth.username.checking')}
-					</span>
-				{:else if availabilityStatus === 'available'}
-					<span class="status-text available">✓ {$t('auth.username.available')}</span>
-				{:else if availabilityStatus === 'taken'}
-					<span class="status-text taken">✕ {$t('auth.username.taken')}</span>
-				{:else if availabilityStatus === 'invalid' && errorMessage}
-					<span class="status-text invalid">⚠ {$t(errorMessage)}</span>
-				{/if}
-			</div>
 		</div>
 
-		<button
-			type="submit"
-			class="btn-submit"
-			disabled={isLoading || availabilityStatus !== 'available'}
-		>
+		<button type="submit" class="btn-submit" disabled={isLoading || !!clientError}>
 			{#if isLoading}
 				<span class="btn-loading"
 					><span class="spinner"></span>{$t('auth.username.submitting')}</span
@@ -203,44 +116,5 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;
-	}
-
-	.input-success {
-		border-color: var(--dot-ok) !important;
-	}
-
-	.status-indicator {
-		margin-top: 0.25rem;
-		min-height: 1.2rem;
-	}
-
-	.status-text {
-		font-size: 0.75rem;
-		font-family: var(--font-mono);
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-	}
-
-	.status-text.checking {
-		color: var(--text-faint);
-	}
-
-	.status-text.available {
-		color: var(--dot-ok);
-	}
-
-	.status-text.taken {
-		color: var(--error);
-	}
-
-	.status-text.invalid {
-		color: var(--error);
-	}
-
-	.spinner.small {
-		width: 10px;
-		height: 10px;
-		border-width: 1.5px;
 	}
 </style>

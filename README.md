@@ -2,288 +2,63 @@
 
 **CharShelf** is a minimalist personal library for movies, series, anime, games, and books with full-color ASCII art covers.
 
-> **Live:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
+All covers are generated locally in the browser via the HTML5 Canvas API and stored as colored text. Data and sessions are persisted locally using SQLite and Drizzle ORM.
 
-## 🚀 Quick Start (run locally)
-
-Get CharShelf running on your machine in a few minutes using a local
-Supabase instance. No Supabase cloud account or production credentials
-required.
+## 🚀 Quick Start
 
 ### Prerequisites
 
-- Git
 - Node.js >= 22
 - pnpm
-- Docker (with the Docker daemon running)
 
 ### 1. Clone and install
 
 ```bash
-git clone git@github.com:Vic-80/PaperShelf.git
-cd PaperShelf
+git clone git@github.com:Vic-80/CharShelf.git
+cd CharShelf
 pnpm install
 ```
 
-If pnpm blocks build scripts, approve `esbuild` and `workerd`:
+### 2. Prepare database and seed demo data
 
 ```bash
-pnpm approve-builds
-# Select esbuild and workerd (Space to toggle, Enter to confirm)
-pnpm install
+pnpm db:migrate
+pnpm db:seed
 ```
 
-### 2. Start local Supabase
-
-```bash
-pnpm db:start
-```
-
-The first run downloads the Docker images and can take a few minutes.
-
-### 3. Apply migrations and local grants
-
-```bash
-pnpm db:reset
-```
-
-This applies the migrations in `supabase/migrations/` and the local-only
-`supabase/seed.sql` (table privileges for local development).
-
-### 4. Configure `.env`
-
-Copy the example and fill it with the local values from
-`pnpm db:status`:
-
-```bash
-cp .env.example .env
-pnpm db:status
-```
-
-Set in `.env`:
-
-```
-PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
-PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
-SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
-```
-
-### 5. Run the app
+### 3. Run development server
 
 ```bash
 pnpm dev
 ```
 
-Open http://localhost:5173, sign up, choose a username, and add works.
-Local Supabase runs in Docker and is completely isolated from production.
+Open [http://localhost:5173](http://localhost:5173). You can sign in with the pre-seeded account:
 
-### Useful commands
+- **Username:** `demo`
+- **Email:** `demo@charshelf.local`
+- **Password:** `demo1234`
 
-| Command          | What it does                   |
-| ---------------- | ------------------------------ |
-| `pnpm db:start`  | Start the local Supabase stack |
-| `pnpm db:reset`  | Apply migrations + local seed  |
-| `pnpm db:status` | Show local URLs and keys       |
-| `pnpm db:stop`   | Stop the local Supabase stack  |
-| `pnpm dev`       | Start the SvelteKit dev server |
+Or browse the public demo shelf directly at `/@demo`.
 
-> Prefer your own Supabase Cloud project instead of Docker? Create a free
-> project at <https://supabase.com>, run the migrations in
-> `supabase/migrations/` via the SQL Editor, then put its URL and keys in
-> `.env`.
+## 🛠️ Tech Stack
 
-## 🚀 Tech Stack
+- **Frontend:** SvelteKit 2 + Svelte 5 (Runes) + TypeScript
+- **Database & ORM:** SQLite (`@libsql/client`) + Drizzle ORM
+- **Runtime:** Node.js (`@sveltejs/adapter-node`)
+- **Testing:** Vitest
 
-- **Frontend:** SvelteKit + TypeScript
-- **Backend:** Supabase (Auth + PostgreSQL)
-- **Deployment:** Cloudflare Pages
+## 🗄️ Database Commands
 
-## 🛠️ Development
+| Command            | Description                                    |
+| ------------------ | ---------------------------------------------- |
+| `pnpm db:generate` | Generate SQL migrations from `schema.ts`       |
+| `pnpm db:migrate`  | Apply pending migrations to `charshelf.db`     |
+| `pnpm db:seed`     | Reset and load sample `@demo` user and library |
+| `pnpm db:studio`   | Open Drizzle Studio visual database inspector  |
 
-```bash
-# Install dependencies
-pnpm install
+## 🔐 Architecture & Security
 
-# Start the development server
-pnpm dev
-
-# Build for production
-pnpm build
-```
-
-### ⚠️ Important: Build Scripts Approval
-
-When running `pnpm dev` for the first time, you might encounter this error:
-
-```
-[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.28.1, workerd@1.20260801.1
-```
-
-This happens because `pnpm` blocks potentially unsafe install scripts by default. However, **both `esbuild` and `workerd` are essential** for this project:
-
-- **`esbuild`** – The ultra-fast bundler used by Vite to transform and optimize your Svelte/TypeScript code. Without it, the development server and production builds won't work.
-- **`workerd`** – Cloudflare's JavaScript/Wasm runtime, used by `@sveltejs/adapter-cloudflare` to emulate the Cloudflare Pages environment locally. Without it, you can't properly test Cloudflare-specific APIs or run the dev server with the Cloudflare adapter.
-
-To resolve the error, simply approve the build scripts:
-
-```bash
-pnpm approve-builds
-# Select both esbuild and workerd (press Space to toggle, Enter to confirm)
-pnpm install
-pnpm dev
-```
-
-After this, the development server will start normally.
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-1. Copy the example file and fill in your Supabase credentials:
-
-```
-cp .env.example .env
-```
-
-2. Then edit `.env` with the following values:
-
-```
-# Your Supabase project URL (Settings → API Keys)
-PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-
-# Public anon key (Settings → API Keys)
-PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-
-# Server-only service_role key (Settings → API Keys → service_role)
-# Required only for account deletion
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
-```
-
-## 🗄️ Database Schema
-
-The SQL schema lives in [`supabase/migrations/`](./supabase/).
-
-### Tables
-
-| Table      | Description                                         |
-| ---------- | --------------------------------------------------- |
-| `profiles` | Public user profiles (linked to Supabase Auth)      |
-| `works`    | Library works (movies, series, anime, games, books) |
-
-### Content types
-
-| Type       | DB value |
-| ---------- | -------- |
-| Movie      | `movie`  |
-| Series     | `series` |
-| Anime      | `anime`  |
-| Game       | `game`   |
-| Book/Manga | `book`   |
-
-For more details, see [supabase/README.md](./supabase/README.md).
-
-## 🔐 Security
-
-CharShelf uses Supabase **Row Level Security (RLS)**:
-
-- Libraries are **public** (anyone can view them at `/@username`)
-- Only the **owner** can add, edit, or delete their works
-- RLS policies apply automatically on every query
-- More details in [supabase/README.md](./supabase/README.md)
-
-## 🚀 Deploy
-
-CharShelf deploys automatically to [Cloudflare Pages](https://pages.cloudflare.com/).
-
-- **Every push to `main`** → production deploy
-- **Every push to another branch** → temporary preview deployment
-- **Production URL:** [https://papershelf-bd5.pages.dev/](https://papershelf-bd5.pages.dev/)
-
-### Build Configuration
-
-| Setting          | Value                    |
-| ---------------- | ------------------------ |
-| Framework        | SvelteKit                |
-| Build command    | `pnpm run build`         |
-| Output directory | `.svelte-kit/cloudflare` |
-| Node version     | 22                       |
-
-### Environment Variables in Cloudflare
-
-The following variables must be configured in Cloudflare Pages → Settings → Environment variables:
-
-- `PUBLIC_SUPABASE_URL` — Supabase project URL
-- `PUBLIC_SUPABASE_ANON_KEY` — Supabase public key
-- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service_role key (server-only)
-
-> ⚠️ These variables must match the ones in your local `.env` file.
->
-> 🔒 `SUPABASE_SERVICE_ROLE_KEY` is only used for account deletion (`admin.deleteUser`).
-> It must remain server-side and never be exposed to the client.
-
-## 🔐 Authentication
-
-CharShelf uses Supabase Auth with email and password.
-
-### Signup flow:
-
-1. The user fills out the form at `/auth/signup`
-2. Supabase creates the user and sends a confirmation email
-3. The user confirms their email by clicking the link
-4. Supabase redirects to `/auth/callback` → `/auth/login`
-5. The user signs in
-
-### App routes:
-
-| Route              | Description      | Access             |
-| ------------------ | ---------------- | ------------------ |
-| `/`                | Landing page     | Public             |
-| `/auth/signup`     | Create account   | Public             |
-| `/auth/login`      | Sign in          | Public             |
-| `/auth/username`   | Choose username  | Authenticated only |
-| `/settings`        | Account settings | Authenticated only |
-| `/add`             | Add a work       | Authenticated only |
-| `/works/[id]`      | Work detail      | Public             |
-| `/works/[id]/edit` | Edit a work      | Owner only         |
-
-## 🔄 Full CRUD Cycle
-
-CharShelf implements complete operations on works:
-
-| Operation  | Route              | Access             | Description                    |
-| ---------- | ------------------ | ------------------ | ------------------------------ |
-| **Create** | `/add`             | Authenticated only | Form to add a new work         |
-| **Read**   | `/works/[id]`      | Public             | Detail page (public read)      |
-| **Update** | `/works/[id]/edit` | Owner only         | Prefilled form for editing     |
-| **Delete** | `/works/[id]/edit` | Owner only         | Button with confirmation modal |
-
-### Security
-
-- **RLS (Row Level Security):** Database-level policies ensure only the owner can modify/delete their works
-- **Ownership checks:** Server-side guards prevent unauthorized access
-- **Delete confirmation:** Inline modal prevents accidental deletions
-- **404 vs 403:** Non-owners receive a 404 (it does not reveal the work's existence)
-
-## 🎨 ASCII Art Engine
-
-CharShelf converts cover images into full-color ASCII art, **100% in the browser**.
-
-### Principles:
-
-- **Privacy:** Images are never uploaded to the server; only the ASCII text is stored
-- **Local processing:** The Canvas API reads pixels on the client
-- **Lightweight:** ASCII is stored as text (HTML with colors)
-
-### Pipeline:
-
-1. **Upload** (`ImageUploader`): HTML5 input with type/size validation
-2. **Canvas**: draw the image and read RGB pixels
-3. **Mapping**: luminance → ASCII character
-4. **Color**: preserve RGB in `<span style="color:rgb()">`
-5. **Controls**: columns, contrast, charset, invert
-6. **Preview**: real-time preview
-7. **Serialization**: save the HTML in `works.ascii_art`
-
-### Supported formats:
-
-JPG, PNG, WEBP, GIF · Maximum 5MB
+- **Client-Side Processing:** Images are decoded and converted to colored ASCII art strictly inside the browser via the Canvas API. Binary image files are never stored or uploaded.
+- **XSS Defense-in-Depth:** HTML ASCII strings are validated on submission and sanitized through an allowlist parser before rendering (`{@html safeHtml}`).
+- **Custom Session Auth:** Session tokens are securely hashed with SHA-256 before database insertion. Passwords are salted and hashed using Node's native `scrypt` and compared in constant time (`timingSafeEqual`).
+- **Cascade Isolation:** All session and library records cascade cleanly upon account deletion.

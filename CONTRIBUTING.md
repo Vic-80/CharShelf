@@ -25,8 +25,8 @@ https://docs.github.com/en/code-security/security-advisories/guidance-on-reporti
 This includes anything that could expose user data, such as:
 
 - XSS through ASCII art rendering
-- Auth bypasses
-- RLS misconfigurations
+- Auth or session bypasses
+- Authorization or access control vulnerabilities
 
 I'll acknowledge the report as soon as I can and fix it before any public disclosure.
 

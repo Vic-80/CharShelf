@@ -41,3 +41,11 @@ pnpm-workspace.yaml
 # Supabase local runtime
 supabase/.temp/
 supabase/.branches/
+
+# SQLite local databases
+charshelf.db
+charshelf.db-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
