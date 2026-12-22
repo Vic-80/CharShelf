@@ -67,6 +67,13 @@
 			class="stack-form"
 			novalidate
 		>
+			<input type="hidden" name="ascii_art" value={asciiHtml ?? ''} />
+			<input
+				type="hidden"
+				name="ascii_metadata"
+				value={asciiMeta ? JSON.stringify(asciiMeta) : ''}
+			/>
+
 			<div class="form-group">
 				<label for="title" class="form-label">
 					{$t('workForm.fields.title')} *
