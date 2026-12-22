@@ -16,13 +16,12 @@
 
 	interface Props {
 		work: WorkSummary;
+		isOwner?: boolean;
 		onOpen?: (id: string) => void;
 	}
 
-	let { work, onOpen }: Props = $props();
+	let { work, isOwner = false, onOpen }: Props = $props();
 
-	// IMPORTANT: do not use $derived here.
-	// `sanitizeAsciiHtml` relies on DOMParser, which does not exist on the server.
 	// eslint-disable-next-line svelte/prefer-writable-derived
 	let safeAsciiArt = $state<string | null>(null);
 
@@ -30,7 +29,6 @@
 		safeAsciiArt = work.ascii_art ? sanitizeAsciiHtml(work.ascii_art) : null;
 	});
 
-	// ASCII fitting state
 	let coverEl = $state<HTMLElement>();
 	let asciiEl = $state<HTMLElement>();
 	let asciiTransform = $state('scale(1)');
@@ -114,10 +112,19 @@
 	}
 </script>
 
-<a href={resolve('/works/[id]', { id: work.id })} class="work-card" onclick={handleClick}>
+<article class="work-card">
+	{#if isOwner}
+		<a
+			href={resolve('/works/[id]/edit', { id: work.id })}
+			class="card-edit-btn"
+			aria-label={$t('workDetail.edit')}
+			title={$t('workDetail.edit')}
+		>
+			<span aria-hidden="true">✎</span>
+		</a>
+	{/if}
+
 	{#if work.ascii_art}
-		<!-- SANITIZED: ascii_art is sanitized with sanitizeAsciiHtml after mount. -->
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		<div class="card-cover" bind:this={coverEl} aria-hidden="true">
 			<div
 				class="ascii-inner"
@@ -144,13 +151,21 @@
 			{/if}
 		</header>
 
-		<h3 class="card-title">{work.title}</h3>
+		<h3 class="card-title">
+			<a
+				href={resolve('/works/[id]', { id: work.id })}
+				class="card-title-link"
+				onclick={handleClick}
+			>
+				{work.title}
+			</a>
+		</h3>
 
 		<footer class="card-footer">
 			<span class="card-date">{relativeDate}</span>
 		</footer>
 	</div>
-</a>
+</article>
 
 <style>
 	.work-card {
@@ -160,18 +175,49 @@
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
-		text-decoration: none;
 		overflow: hidden;
 		box-shadow: var(--shadow);
 		transition: all 0.4s var(--ease-smooth);
 	}
 
 	.work-card:hover,
-	.work-card:focus-visible {
+	.work-card:focus-within {
 		border-color: var(--brand);
 		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
 		transform: translateY(-4px);
-		outline: none;
+	}
+
+	.card-edit-btn {
+		position: absolute;
+		top: 0.65rem;
+		right: 0.65rem;
+		z-index: 2;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.95rem;
+		height: 1.95rem;
+		border-radius: var(--radius-full);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--text-muted);
+		text-decoration: none;
+		font-size: 0.8rem;
+		line-height: 1;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+		transition: all 0.2s var(--ease-smooth);
+	}
+
+	.card-edit-btn:hover {
+		color: var(--brand);
+		border-color: var(--brand);
+		background: var(--brand-soft);
+		transform: scale(1.08);
+	}
+
+	.card-edit-btn:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: 2px;
 	}
 
 	.card-header {
@@ -195,7 +241,8 @@
 		transition: all 0.3s var(--ease-smooth);
 	}
 
-	.work-card:hover .card-type {
+	.work-card:hover .card-type,
+	.work-card:focus-within .card-type {
 		border-color: var(--brand);
 		color: var(--brand);
 	}
@@ -214,11 +261,32 @@
 		margin: 0 0 1rem;
 		line-height: 1.3;
 		letter-spacing: -0.015em;
+	}
+
+	.card-title-link {
+		color: inherit;
+		text-decoration: none;
+		outline: none;
 		transition: color 0.3s var(--ease-smooth);
 	}
 
-	.work-card:hover .card-title {
+	/* El enlace estirado cubre toda la tarjeta manteniendo z-index inferior al botón de editar */
+	.card-title-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		cursor: pointer;
+	}
+
+	.work-card:hover .card-title-link,
+	.work-card:focus-within .card-title-link {
 		color: var(--brand);
+	}
+
+	.card-title-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	.card-footer {

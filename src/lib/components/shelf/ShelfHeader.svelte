@@ -71,6 +71,8 @@
 					type="button"
 					class="index-row"
 					class:active={typeFilter === (type as TypeFilterValue)}
+					class:is-empty={count === 0 && typeFilter !== type}
+					disabled={count === 0 && typeFilter !== type}
 					aria-pressed={typeFilter === (type as TypeFilterValue)}
 					onclick={() => setTypeFilter(type as TypeFilterValue)}
 				>
@@ -145,14 +147,14 @@
 		font-size: 0.78rem;
 		text-align: left;
 		cursor: pointer;
-		transition: all 0.3s var(--ease-smooth);
+		transition: all 0.25s var(--ease-smooth);
 	}
 
 	.index-row + .index-row {
 		border-top: 1px solid var(--border-soft);
 	}
 
-	.index-row:hover {
+	.index-row:hover:not(:disabled) {
 		color: var(--text);
 		background: var(--cover-bg);
 	}
@@ -161,6 +163,11 @@
 		color: var(--text);
 		background: var(--brand-soft);
 		border-left-color: var(--brand);
+	}
+
+	.index-row.is-empty {
+		opacity: 0.4;
+		cursor: not-allowed;
 	}
 
 	.index-count {
@@ -184,7 +191,7 @@
 		font-weight: 500;
 	}
 
-	@media (max-width: 600px) {
+	@media (max-width: 720px) {
 		.shelf-head {
 			grid-template-columns: 1fr;
 			align-items: start;
@@ -194,20 +201,30 @@
 		.shelf-index {
 			flex-direction: row;
 			flex-wrap: wrap;
+			gap: 0.35rem;
+			border: none;
+			background: transparent;
 			min-width: 0;
 		}
 
 		.index-row {
 			flex: 1 1 auto;
 			grid-template-columns: auto 1fr;
-			gap: 0.5rem;
-			border-left: none;
-			border-bottom: 3px solid transparent;
+			gap: 0.45rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-sm);
+			background: var(--surface);
+			padding: 0.45rem 0.75rem;
+		}
+
+		.index-row + .index-row {
+			border-top: 1px solid var(--border);
 		}
 
 		.index-row.active {
-			border-bottom-color: var(--brand);
-			border-left-color: transparent;
+			border-color: var(--brand);
+			background: var(--brand-soft);
+			border-left-color: var(--brand);
 		}
 	}
 </style>
