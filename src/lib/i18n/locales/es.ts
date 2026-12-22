@@ -67,8 +67,8 @@ export const es: Dictionary = {
 			publicLibraryTextEnd: ', lista para compartirse y visitarse.',
 			privacyTitle: 'Privacidad primero',
 			privacyText: 'Las imágenes nunca se suben. Solo se guarda el texto ASCII resultante.',
-			authTitle: 'Auth con RLS',
-			authText: 'Cuentas con email y contraseña, protegidas por Row Level Security de Supabase.',
+			authTitle: 'Sesiones y auth propia',
+			authText: 'Cuentas con email y contraseña protegidas con scrypt y tokens de sesión SHA-256.',
 			searchTitle: 'Búsqueda y filtros',
 			searchText: 'Encuentra cualquier obra por título o por tipo al instante.',
 			adjustableTitle: 'ASCII ajustable',
@@ -346,9 +346,9 @@ export const es: Dictionary = {
 			},
 			email: {
 				title: 'Email',
-				description: 'Tu email de acceso. Se enviará una confirmación a la nueva dirección.',
+				description: 'Tu dirección de correo de acceso.',
 				save: 'Cambiar email',
-				confirmationSent: 'Email de confirmación enviado a la nueva dirección.',
+				confirmationSent: 'Email actualizado correctamente.',
 				unchanged: 'Ingresa un email nuevo para cambiarlo.',
 				alreadyRegistered: 'Este email ya está registrado.'
 			},
@@ -372,7 +372,6 @@ export const es: Dictionary = {
 				warning: 'Esta acción es irreversible.',
 				button: 'Eliminar mi cuenta',
 				mismatch: 'El username ingresado no coincide.',
-				missingKey: 'No se puede eliminar la cuenta: falta la clave requerida en el servidor.',
 				failed: 'No se pudo eliminar la cuenta. Intenta de nuevo.'
 			}
 		}

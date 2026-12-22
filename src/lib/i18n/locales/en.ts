@@ -67,8 +67,8 @@ export const en: Dictionary = {
 			publicLibraryTextEnd: ', ready to be shared and visited.',
 			privacyTitle: 'Privacy first',
 			privacyText: 'Images are never uploaded. Only the resulting ASCII text is stored.',
-			authTitle: 'Auth with RLS',
-			authText: 'Email and password accounts, protected by Supabase Row Level Security.',
+			authTitle: 'Custom session auth',
+			authText: 'Email and password accounts secured with scrypt and SHA-256 session tokens.',
 			searchTitle: 'Search and filters',
 			searchText: 'Find any work by title or type instantly.',
 			adjustableTitle: 'Adjustable ASCII',
@@ -345,9 +345,9 @@ export const en: Dictionary = {
 			},
 			email: {
 				title: 'Email',
-				description: 'Your login email. A confirmation will be sent to the new address.',
+				description: 'Your login email address.',
 				save: 'Change email',
-				confirmationSent: 'Confirmation email sent to the new address.',
+				confirmationSent: 'Email updated successfully.',
 				unchanged: 'Enter a new email to change it.',
 				alreadyRegistered: 'This email is already registered.'
 			},
@@ -371,7 +371,6 @@ export const en: Dictionary = {
 				warning: 'This action is irreversible.',
 				button: 'Delete my account',
 				mismatch: 'Typed username does not match.',
-				missingKey: 'Cannot delete account: server is missing the required key.',
 				failed: 'Could not delete account. Please try again.'
 			}
 		}

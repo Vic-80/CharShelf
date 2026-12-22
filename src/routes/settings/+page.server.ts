@@ -59,77 +59,63 @@ export const actions: Actions = {
 
 		return { updateUsername: { success: true, username } };
 	},
+
 	changeEmail: async ({ request, locals }) => {
 		if (!locals.user)
 			return fail(401, { changeEmail: { error: 'auth.validation.notAuthenticated' } });
-
 		const formData = await request.formData();
 		const email = String(formData.get('email') ?? '')
 			.trim()
 			.toLowerCase();
-
 		const validationError = validateEmail(email);
 		if (validationError) return fail(400, { changeEmail: { error: validationError } });
-
 		if (email === locals.user.email) {
-			return fail(400, { changeEmail: { error: 'settings.email.unchanged' } });
+			return fail(400, { changeEmail: { error: 'settings.sections.email.unchanged' } });
 		}
-
 		const taken = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).get();
 		if (taken) {
-			return fail(400, { changeEmail: { error: 'settings.email.alreadyRegistered' } });
+			return fail(400, { changeEmail: { error: 'settings.sections.email.alreadyRegistered' } });
 		}
-
 		await db
 			.update(users)
 			.set({ email, updatedAt: new Date().toISOString() })
 			.where(eq(users.id, locals.user.id));
-
 		return { changeEmail: { success: true } };
 	},
 	changePassword: async ({ request, locals }) => {
 		if (!locals.user)
 			return fail(401, { changePassword: { error: 'auth.validation.notAuthenticated' } });
-
 		const formData = await request.formData();
 		const currentPassword = String(formData.get('currentPassword') ?? '');
 		const newPassword = String(formData.get('newPassword') ?? '');
 		const confirmPassword = String(formData.get('confirmPassword') ?? '');
-
 		if (newPassword.length < 6)
-			return fail(400, { changePassword: { error: 'settings.password.minLength' } });
+			return fail(400, { changePassword: { error: 'settings.sections.password.minLength' } });
 		if (newPassword !== confirmPassword)
-			return fail(400, { changePassword: { error: 'settings.password.mismatch' } });
-
+			return fail(400, { changePassword: { error: 'settings.sections.password.mismatch' } });
 		const user = await db.select().from(users).where(eq(users.id, locals.user.id)).get();
 		if (!user) return fail(400, { changePassword: { error: 'auth.errors.unexpected' } });
-
 		const validPassword = await verifyPassword(currentPassword, user.passwordHash);
 		if (!validPassword)
-			return fail(400, { changePassword: { error: 'settings.password.wrongCurrent' } });
-
+			return fail(400, { changePassword: { error: 'settings.sections.password.wrongCurrent' } });
 		const newHash = await hashPassword(newPassword);
 		await db
 			.update(users)
 			.set({ passwordHash: newHash, updatedAt: new Date().toISOString() })
 			.where(eq(users.id, locals.user.id));
-
 		return { changePassword: { success: true } };
 	},
 	deleteAccount: async (event) => {
 		const { request, locals } = event;
 		if (!locals.user)
 			return fail(401, { deleteAccount: { error: 'auth.validation.notAuthenticated' } });
-
 		const formData = await request.formData();
 		const typedUsername = String(formData.get('usernameConfirmation') ?? '')
 			.trim()
 			.toLowerCase();
-
 		if (typedUsername !== locals.user.username.toLowerCase()) {
-			return fail(400, { deleteAccount: { error: 'settings.delete.mismatch' } });
+			return fail(400, { deleteAccount: { error: 'settings.sections.delete.mismatch' } });
 		}
-
 		await db.delete(users).where(eq(users.id, locals.user.id));
 		deleteSessionTokenCookie(event);
 		redirect(303, '/');
