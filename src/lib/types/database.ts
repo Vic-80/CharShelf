@@ -1,9 +1,6 @@
 /**
  * Database types for CharShelf.
- * These match the schema defined in supabase/migrations/001_initial_schema.sql
- *
- * In the future, we can auto-generate these with:
- * npx supabase gen types typescript --project-id=YOUR_PROJECT_ID > src/lib/types/database.ts
+ * Generated from schema in src/lib/server/db/schema.ts
  */
 
 // ============================================
@@ -19,7 +16,7 @@ export type WorkType = 'movie' | 'series' | 'anime' | 'game' | 'book';
 /**
  * Public user profile.
  * Table: profiles
- * One per registered user. Linked to Supabase Auth.
+ * One per registered user. Linked to auth system.
  */
 export interface Profile {
 	id: string;

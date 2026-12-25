@@ -23,9 +23,6 @@ vite.config.ts.timestamp-*
 # Playwright
 test-results
 
-# Cloudflare
-.wrangler/
-
 # Logs
 *.log
 npm-debug.log*
@@ -38,9 +35,6 @@ pnpm-debug.log*
 
 # Prevent pnpm workspace file from being committed
 pnpm-workspace.yaml
-# Supabase local runtime
-supabase/.temp/
-supabase/.branches/
 
 # SQLite local databases
 charshelf.db
